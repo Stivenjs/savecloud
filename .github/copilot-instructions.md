@@ -7,7 +7,7 @@ description: Comprehensive workspace instructions for SaveCloud project - cloud 
 
 SaveCloud is a **full-stack cloud save synchronization platform** for video games, consisting of three applications: Backend API (Fastify), CLI (TypeScript + TUI), and Desktop App (Tauri + React).
 
-**Runtime**: Bun 1.3.10 | **Backend**: Fastify on AWS Lambda | **Desktop**: Tauri 2 + React 19
+**Runtime**: Bun 1.5.0 | **Backend**: Fastify on AWS Lambda | **Desktop**: Tauri 2 + React 19
 
 ---
 
@@ -269,4 +269,4 @@ See [Deployment Guide](../doc/DEPLOYMENT.md) for full setup.
 
 ---
 
-**Last updated**: April 2026 | **Package Manager**: Bun 1.3.10 | **Node Runtime**: 24.x (Lambda)
+**Last updated**: December 2026 | **Package Manager**: Bun 1.5.0 | **Node Runtime**: 24.x (Lambda)

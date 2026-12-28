@@ -1,5 +1,5 @@
 const QUICK_CONTEXT =
-  'SaveCloud project initialized | Runtime: Bun 1.3.10 | Backend: Fastify/AWS Lambda | Desktop: Tauri 2 | No tests configured - manual testing only';
+  'SaveCloud project initialized | Runtime: Bun 1.5.0 | Backend: Fastify/AWS Lambda | Desktop: Tauri 2 | No tests configured - manual testing only';
 const CONTEXT_FILE_URL = new URL('../copilot-instructions.md', import.meta.url);
 const MAX_CONTEXT_CHARS = 15000;
 
