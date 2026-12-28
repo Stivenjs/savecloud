@@ -4,12 +4,41 @@ $utf8Encoding = [System.Text.UTF8Encoding]::new($false)
 $OutputEncoding = $utf8Encoding
 $envPath = Join-Path (Get-Location) ".env"
 $examplePath = Join-Path (Get-Location) ".env.docker.example"
+$maxEnvFileSizeBytes = 1MB
+
+function Assert-SafeEnvFile {
+  if (-not (Test-Path -LiteralPath $envPath -PathType Leaf)) { return }
+
+  $envFile = Get-Item -LiteralPath $envPath
+  if ($envFile.Length -gt $maxEnvFileSizeBytes) {
+    throw ".env es anormalmente grande ($([Math]::Round($envFile.Length / 1MB, 2)) MB). El asistente no lo modificó. Renombra o elimina .env y vuelve a ejecutar docker-setup.ps1."
+  }
+}
+
+function Read-EnvLines {
+  Assert-SafeEnvFile
+  if (-not (Test-Path -LiteralPath $envPath -PathType Leaf)) { return @() }
+
+  $bytes = [System.IO.File]::ReadAllBytes($envPath)
+  if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+    $text = [System.Text.UTF8Encoding]::new($false, $true).GetString($bytes, 3, $bytes.Length - 3)
+  } elseif ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) {
+    $text = [System.Text.UnicodeEncoding]::new($false, $true).GetString($bytes, 2, $bytes.Length - 2)
+  } elseif ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFE -and $bytes[1] -eq 0xFF) {
+    $text = [System.Text.UnicodeEncoding]::new($true, $true).GetString($bytes, 2, $bytes.Length - 2)
+  } else {
+    $text = [System.Text.UTF8Encoding]::new($false, $true).GetString($bytes)
+  }
+
+  if ($text.Length -eq 0) { return @() }
+  return [System.Text.RegularExpressions.Regex]::Split($text, "`r`n|`r|`n")
+}
 
 function Get-EnvValue {
   param([Parameter(Mandatory = $true)][string]$Name)
 
   if (-not (Test-Path -LiteralPath $envPath)) { return "" }
-  foreach ($line in Get-Content -LiteralPath $envPath) {
+  foreach ($line in Read-EnvLines) {
     if ($line -match "^\s*$([regex]::Escape($Name))\s*=\s*(.*?)\s*$") {
       return $Matches[1].Trim('"', "'")
     }
@@ -23,7 +52,7 @@ function Set-EnvValue {
     [Parameter(Mandatory = $true)][string]$Value
   )
 
-  $lines = if (Test-Path -LiteralPath $envPath) { @(Get-Content -LiteralPath $envPath) } else { @() }
+  $lines = @(Read-EnvLines)
   $pattern = "^\s*$([regex]::Escape($Name))\s*="
   $found = $false
   for ($index = 0; $index -lt $lines.Count; $index++) {
@@ -33,7 +62,16 @@ function Set-EnvValue {
     }
   }
   if (-not $found) { $lines += "$Name=$Value" }
-  [System.IO.File]::WriteAllLines($envPath, [string[]]$lines, [System.Text.UTF8Encoding]::new($false))
+
+  $tempPath = "$envPath.setup-$PID.tmp"
+  try {
+    [System.IO.File]::WriteAllLines($tempPath, [string[]]$lines, [System.Text.UTF8Encoding]::new($false))
+    Move-Item -LiteralPath $tempPath -Destination $envPath -Force
+  } finally {
+    if (Test-Path -LiteralPath $tempPath) {
+      Remove-Item -LiteralPath $tempPath -Force
+    }
+  }
 }
 
 function New-HexSecret {
@@ -95,6 +133,8 @@ if (-not (Test-Path -LiteralPath $envPath)) {
   if (-not (Test-Path -LiteralPath $examplePath)) { throw "No se encontró .env.docker.example en la raíz del repositorio." }
   Copy-Item -LiteralPath $examplePath -Destination $envPath
   Write-Host "Se creó .env desde .env.docker.example."
+} else {
+  Assert-SafeEnvFile
 }
 
 Write-Host ""
