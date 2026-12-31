@@ -385,6 +385,14 @@ pub mod windows_listener {
 
             if mouse_hook.is_null() || kb_hook.is_null() {
                 log::error!("[InputListener] No se pudo instalar hook de ratón o teclado WH_MOUSE_LL / WH_KEYBOARD_LL");
+                unsafe {
+                    if !mouse_hook.is_null() {
+                        UnhookWindowsHookEx(mouse_hook);
+                    }
+                    if !kb_hook.is_null() {
+                        UnhookWindowsHookEx(kb_hook);
+                    }
+                }
                 return;
             }
 

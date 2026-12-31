@@ -29,12 +29,19 @@ read_env() {
 set_env() {
   key=$1
   value=$2
+  case "$value" in
+    *"
+"*)
+      printf 'Valor inválido para %s: no se permiten saltos de línea.\n' "$key" >&2
+      return 1
+      ;;
+  esac
   temp_file="${env_file}.setup-tmp"
-  awk -v key="$key" -v value="$value" '
-    BEGIN { prefix = key "=" }
-    substr($0, 1, length(prefix)) == prefix { print prefix value; found = 1; next }
+  ENV_KEY="$key" ENV_VAL="$value" awk '
+    BEGIN { prefix = ENVIRON["ENV_KEY"] "="; val = ENVIRON["ENV_VAL"] }
+    substr($0, 1, length(prefix)) == prefix { print prefix val; found = 1; next }
     { print }
-    END { if (!found) print prefix value }
+    END { if (!found) print prefix val }
   ' "$env_file" > "$temp_file"
   chmod 600 "$temp_file"
   mv "$temp_file" "$env_file"

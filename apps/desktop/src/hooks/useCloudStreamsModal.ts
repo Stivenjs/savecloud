@@ -227,7 +227,13 @@ export function useCloudStreamsModal({ isOpen, onClose, modalRef }: UseCloudStre
         merged.addTrack(mixedAudioTrack);
       }
 
+      const screenVideoTrack = displayStream.getVideoTracks()[0];
+      const onScreenTrackEnded = () => {
+        void handleStopStream(streamId, true);
+      };
+
       registerHostStreamRuntime(streamId, merged, () => {
+        screenVideoTrack?.removeEventListener("ended", onScreenTrackEnded);
         if (micStream) {
           for (const track of micStream.getTracks()) {
             track.stop();
@@ -236,11 +242,8 @@ export function useCloudStreamsModal({ isOpen, onClose, modalRef }: UseCloudStre
         void audioContext?.close();
       });
 
-      const screenVideoTrack = displayStream.getVideoTracks()[0];
       if (screenVideoTrack) {
-        screenVideoTrack.addEventListener("ended", () => {
-          void handleStopStream(streamId, true);
-        });
+        screenVideoTrack.addEventListener("ended", onScreenTrackEnded, { once: true });
       }
 
       await sendCloudStreamSignal({

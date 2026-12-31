@@ -29,7 +29,7 @@ pub fn register_savecloud_api(
     let savecloud_table = lua.create_table()?;
 
     register_log_module(lua, &savecloud_table, app_handle.clone(), logs, plugin_name)?;
-    register_ui_module(lua, &savecloud_table, app_handle.clone())?;
+    register_ui_module(lua, &savecloud_table, app_handle.clone(), plugin_id.clone())?;
     register_db_module(lua, &savecloud_table)?;
     register_http_module(lua, &savecloud_table)?;
     register_storage_module(lua, &savecloud_table, app_handle.clone(), plugin_id)?;
@@ -37,8 +37,10 @@ pub fn register_savecloud_api(
     register_games_module(lua, &savecloud_table, app_handle)?;
 
     globals.set("savecloud", savecloud_table)?;
-    globals.set("os", Value::Nil)?;
-    globals.set("io", Value::Nil)?;
+    // Defensa en profundidad: eliminar funciones peligrosas del entorno global Lua.
+    for forbidden in ["os", "io", "package", "debug", "dofile", "loadfile", "load", "loadstring"] {
+        globals.set(forbidden, Value::Nil)?;
+    }
 
     Ok(())
 }
@@ -101,13 +103,31 @@ fn register_log_module(
     Ok(())
 }
 
-fn register_ui_module(lua: &Lua, parent_table: &Table, app_handle: AppHandle) -> Result<()> {
+fn register_ui_module(
+    lua: &Lua,
+    parent_table: &Table,
+    app_handle: AppHandle,
+    plugin_id: String,
+) -> Result<()> {
     let ui_table = lua.create_table()?;
 
     let handle_emit = app_handle.clone();
+    let plugin_prefix = format!("plugin:{}:", plugin_id);
     let emit = lua.create_function(move |_, (event, payload): (String, String)| {
         use tauri::Emitter;
-        let _ = handle_emit.emit(&event, payload);
+        let trimmed = event.trim();
+        if trimmed.is_empty() || trimmed.len() > 128 {
+            return Err(mlua::Error::RuntimeError(
+                "Nombre de evento inválido".to_string(),
+            ));
+        }
+        // Restringir eventos de plugins a su propio espacio de nombres para impedir spoofing de eventos internos.
+        let scoped_event = if trimmed.starts_with(&plugin_prefix) {
+            trimmed.to_string()
+        } else {
+            format!("{}{}", plugin_prefix, trimmed)
+        };
+        let _ = handle_emit.emit(&scoped_event, payload);
         Ok(())
     })?;
 
@@ -451,22 +471,95 @@ fn apply_headers(
     req
 }
 
+fn is_blocked_plugin_ip(ip: std::net::IpAddr) -> bool {
+    match ip {
+        std::net::IpAddr::V4(v4) => {
+            v4.is_private()
+                || v4.is_loopback()
+                || v4.is_link_local()
+                || v4.is_broadcast()
+                || v4.is_documentation()
+                || v4.is_unspecified()
+                || v4.is_multicast()
+                || (v4.octets()[0] == 100 && (v4.octets()[1] & 0xC0) == 64) // CGNAT 100.64.0.0/10
+        }
+        std::net::IpAddr::V6(v6) => {
+            if let Some(mapped) = v6.to_ipv4_mapped() {
+                return is_blocked_plugin_ip(std::net::IpAddr::V4(mapped));
+            }
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || ((v6.segments()[0] & 0xfe00) == 0xfc00) // ULA fc00::/7
+                || ((v6.segments()[0] & 0xffc0) == 0xfe80) // link-local fe80::/10
+        }
+    }
+}
+
+/// Valida que las peticiones HTTP de plugins solo apunten a destinos HTTPS públicos (anti-SSRF).
+fn validate_plugin_http_url(raw: &str) -> std::result::Result<reqwest::Url, String> {
+    let parsed = reqwest::Url::parse(raw.trim()).map_err(|e| format!("URL inválida: {}", e))?;
+    if parsed.scheme() != "https" {
+        return Err("Los plugins solo pueden realizar peticiones HTTPS.".to_string());
+    }
+    let host = parsed
+        .host_str()
+        .ok_or_else(|| "URL sin host válido.".to_string())?;
+    let host_lower = host.to_ascii_lowercase();
+    if host_lower == "localhost" || host_lower.ends_with(".local") || host_lower.ends_with(".internal") {
+        return Err("Acceso denegado a hosts locales o internos.".to_string());
+    }
+    let port = parsed.port_or_known_default().unwrap_or(443);
+    use std::net::ToSocketAddrs;
+    let addrs: Vec<std::net::SocketAddr> = (host, port)
+        .to_socket_addrs()
+        .map_err(|e| format!("No se pudo resolver el host: {}", e))?
+        .collect();
+    if addrs.is_empty() {
+        return Err("El host no resolvió a ninguna dirección IP.".to_string());
+    }
+    for addr in addrs {
+        if is_blocked_plugin_ip(addr.ip()) {
+            return Err("Acceso denegado a direcciones IP privadas o de red local.".to_string());
+        }
+    }
+    Ok(parsed)
+}
+
+fn execute_safe_plugin_http(
+    method: reqwest::Method,
+    url: String,
+    body: Option<String>,
+    headers_list: Vec<(String, String)>,
+) -> std::result::Result<(u16, String), String> {
+    let validated_url = validate_plugin_http_url(&url)?;
+    let client = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    let mut req = apply_headers(client.request(method, validated_url), headers_list);
+    if let Some(payload) = body {
+        req = req.body(payload);
+    }
+    let mut res = req.send().map_err(|e| e.to_string())?;
+    let status = res.status().as_u16();
+    // Limitar tamaño máximo leído en memoria por petición de plugin a 4 MiB.
+    use std::io::Read;
+    let mut buf = Vec::new();
+    let _ = res.by_ref().take(4 * 1024 * 1024).read_to_end(&mut buf);
+    let text = String::from_utf8_lossy(&buf).into_owned();
+    Ok((status, text))
+}
+
 fn register_http_module(lua: &Lua, parent_table: &Table) -> Result<()> {
     let http_table = lua.create_table()?;
 
     let get = lua.create_function(|lua, (url, headers): (String, Option<Table>)| {
         let headers_list = extract_headers(headers);
         let result = std::thread::spawn(move || {
-            let client = reqwest::blocking::Client::builder()
-                .timeout(std::time::Duration::from_secs(10))
-                .build()
-                .map_err(|e| e.to_string())?;
-
-            let req = apply_headers(client.get(&url), headers_list);
-            let res = req.send().map_err(|e| e.to_string())?;
-            let status = res.status().as_u16();
-            let body = res.text().unwrap_or_default();
-            Ok::<(u16, String), String>((status, body))
+            execute_safe_plugin_http(reqwest::Method::GET, url, None, headers_list)
         })
         .join()
         .map_err(|_| "El subproceso de petición HTTP falló".to_string());
@@ -481,16 +574,7 @@ fn register_http_module(lua: &Lua, parent_table: &Table) -> Result<()> {
         |lua, (url, body, headers): (String, String, Option<Table>)| {
             let headers_list = extract_headers(headers);
             let result = std::thread::spawn(move || {
-                let client = reqwest::blocking::Client::builder()
-                    .timeout(std::time::Duration::from_secs(10))
-                    .build()
-                    .map_err(|e| e.to_string())?;
-
-                let req = apply_headers(client.post(&url), headers_list).body(body);
-                let res = req.send().map_err(|e| e.to_string())?;
-                let status = res.status().as_u16();
-                let body = res.text().unwrap_or_default();
-                Ok::<(u16, String), String>((status, body))
+                execute_safe_plugin_http(reqwest::Method::POST, url, Some(body), headers_list)
             })
             .join()
             .map_err(|_| "El subproceso de petición HTTP falló".to_string());
@@ -506,16 +590,7 @@ fn register_http_module(lua: &Lua, parent_table: &Table) -> Result<()> {
         |lua, (url, body, headers): (String, String, Option<Table>)| {
             let headers_list = extract_headers(headers);
             let result = std::thread::spawn(move || {
-                let client = reqwest::blocking::Client::builder()
-                    .timeout(std::time::Duration::from_secs(10))
-                    .build()
-                    .map_err(|e| e.to_string())?;
-
-                let req = apply_headers(client.put(&url), headers_list).body(body);
-                let res = req.send().map_err(|e| e.to_string())?;
-                let status = res.status().as_u16();
-                let body = res.text().unwrap_or_default();
-                Ok::<(u16, String), String>((status, body))
+                execute_safe_plugin_http(reqwest::Method::PUT, url, Some(body), headers_list)
             })
             .join()
             .map_err(|_| "El subproceso de petición HTTP falló".to_string());
@@ -530,16 +605,7 @@ fn register_http_module(lua: &Lua, parent_table: &Table) -> Result<()> {
     let delete = lua.create_function(|lua, (url, headers): (String, Option<Table>)| {
         let headers_list = extract_headers(headers);
         let result = std::thread::spawn(move || {
-            let client = reqwest::blocking::Client::builder()
-                .timeout(std::time::Duration::from_secs(10))
-                .build()
-                .map_err(|e| e.to_string())?;
-
-            let req = apply_headers(client.delete(&url), headers_list);
-            let res = req.send().map_err(|e| e.to_string())?;
-            let status = res.status().as_u16();
-            let body = res.text().unwrap_or_default();
-            Ok::<(u16, String), String>((status, body))
+            execute_safe_plugin_http(reqwest::Method::DELETE, url, None, headers_list)
         })
         .join()
         .map_err(|_| "El subproceso de petición HTTP falló".to_string());

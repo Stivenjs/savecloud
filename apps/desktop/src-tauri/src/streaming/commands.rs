@@ -59,7 +59,7 @@ pub async fn streaming_start_host(
     }
     crate::peer_lan::server::set_streaming_pairing_code(pairing_code.clone())?;
 
-    *state.session.lock().unwrap() = HostState::Hosting {
+    *state.session.lock().unwrap_or_else(|e| e.into_inner()) = HostState::Hosting {
         pin: pairing_code.clone(),
         clients: vec![],
     };
@@ -178,7 +178,7 @@ pub async fn streaming_connect_lan(
         return Err(e.to_string());
     }
 
-    *state.session.lock().unwrap() = HostState::Playing {
+    *state.session.lock().unwrap_or_else(|e| e.into_inner()) = HostState::Playing {
         host_ip: ip_address.clone(),
         ws_port: connect_res.ws_port,
     };
@@ -204,7 +204,7 @@ pub async fn streaming_stop(
     super::input_relay::reset_input_relay_state();
     withdraw_stream_service();
 
-    *state.session.lock().unwrap() = HostState::Idle;
+    *state.session.lock().unwrap_or_else(|e| e.into_inner()) = HostState::Idle;
     let _ = app.emit("streaming-state-changed", ());
 
     Ok(())
@@ -245,7 +245,7 @@ pub async fn streaming_cancel_active_session(
 /// Obtiene el estado actual del motor de streaming.
 #[command]
 pub fn streaming_get_state(state: State<'_, StreamingState>) -> Result<HostState, String> {
-    let session = state.session.lock().unwrap();
+    let session = state.session.lock().unwrap_or_else(|e| e.into_inner());
     Ok(session.clone())
 }
 

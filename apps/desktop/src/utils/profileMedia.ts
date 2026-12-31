@@ -9,17 +9,22 @@ function normalizeLocalPath(p: string): string {
  * Resuelve URL remota, data URL o ruta local de disco para `<img>` / `<video>`.
  * Las rutas locales requieren Tauri con `assetProtocol` habilitado en `tauri.conf.json`.
  */
-export function resolveProfileAsset(src: string | undefined | null): string | null {
+export function resolveProfileAsset(src: string | undefined | null, allowLocalPath = true): string | null {
   if (!src?.trim()) return null;
   let s = src.trim();
   if (s.startsWith("nice-avatar://")) return null;
-  if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("data:") || s.startsWith("blob:")) {
-    if (s.startsWith("data:")) {
-      return s.replace(/[\r\n\s]+/g, "");
-    }
+  if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("blob:")) {
     return s;
   }
-  if (!isTauri()) {
+  if (s.startsWith("data:")) {
+    // Solo permitir data URLs de imagen para evitar payloads HTML/script.
+    const compact = s.replace(/[\r\n\s]+/g, "");
+    return /^data:image\/(?:png|jpeg|jpg|gif|webp|bmp|svg\+xml);/i.test(compact) ? compact : null;
+  }
+  if (!allowLocalPath || !isTauri()) {
+    return null;
+  }
+  if (s.startsWith("\\\\") || s.startsWith("//")) {
     return null;
   }
   try {

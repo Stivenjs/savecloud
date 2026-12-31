@@ -159,8 +159,7 @@ async function renderMainWrapped(content: React.ReactNode): Promise<void> {
 }
 
 async function renderOverlayApp(): Promise<void> {
-  await import("@styles/overlay.css");
-  const { OverlayApp } = await import("./pages/OverlayApp");
+  const [, { OverlayApp }] = await Promise.all([import("@styles/overlay.css"), import("./pages/OverlayApp")]);
   renderWithRoot(
     <OverlayWrapper>
       <OverlayApp />

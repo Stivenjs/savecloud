@@ -239,10 +239,10 @@ mod win {
             let handle =
                 open_process_boost(pid).map_err(|e| format!("OpenProcess(set) {pid}: {e}"))?;
 
-            SetPriorityClass(handle, PROCESS_CREATION_FLAGS(class))
-                .map_err(|e| format!("SetPriorityClass {pid}: {e}"))?;
+            let res = SetPriorityClass(handle, PROCESS_CREATION_FLAGS(class))
+                .map_err(|e| format!("SetPriorityClass {pid}: {e}"));
             let _ = CloseHandle(handle);
-            Ok(())
+            res
         }
     }
 }

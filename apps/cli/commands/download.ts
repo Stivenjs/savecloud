@@ -1,6 +1,6 @@
 import { select, confirm } from "@inquirer/prompts";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
-import { dirname, join, resolve } from "path";
+import { copyFileSync, existsSync, mkdirSync, renameSync, writeFileSync } from "fs";
+import { dirname, isAbsolute, join, relative, resolve } from "path";
 import figures from "figures";
 import type { CliDeps } from "@cli/container";
 import { expandPath } from "@cli/infrastructure/listSaveFiles";
@@ -65,7 +65,30 @@ async function fetchDownloadUrl(
   return downloadUrl;
 }
 
-async function downloadFileFromUrl(url: string, destPath: string): Promise<void> {
+function resolveSafeDestPath(destBase: string, filename: string): string {
+  const normalized = filename.replace(/\\/g, "/").trim();
+  if (!normalized || normalized.includes("\0") || normalized.includes(":") || normalized.startsWith("/")) {
+    throw new Error(`Ruta de guardado remota insegura rechazada: ${filename}`);
+  }
+  const segments = normalized.split("/").filter(Boolean);
+  if (segments.length === 0 || segments.some((seg) => seg === "." || seg === "..")) {
+    throw new Error(`Ruta de guardado remota con traversal rechazada: ${filename}`);
+  }
+  const resolvedBase = resolve(destBase);
+  const candidate = resolve(resolvedBase, ...segments);
+  const rel = relative(resolvedBase, candidate);
+  if (!rel || rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(`Ruta de guardado escapa del directorio destino: ${filename}`);
+  }
+  return candidate;
+}
+
+async function downloadFileFromUrl(
+  url: string,
+  destPath: string,
+  backupRoot?: string,
+  relPath?: string
+): Promise<void> {
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`S3 GET: ${res.status}`);
@@ -75,7 +98,19 @@ async function downloadFileFromUrl(url: string, destPath: string): Promise<void>
   if (!existsSync(dir)) {
     mkdirSync(dir, { recursive: true });
   }
-  writeFileSync(destPath, Buffer.from(buffer));
+  // Zero Data Loss: respaldar archivo existente antes de sobrescribirlo.
+  if (existsSync(destPath) && backupRoot && relPath) {
+    const backupTarget = resolveSafeDestPath(backupRoot, relPath);
+    const backupDir = dirname(backupTarget);
+    if (!existsSync(backupDir)) {
+      mkdirSync(backupDir, { recursive: true });
+    }
+    copyFileSync(destPath, backupTarget);
+  }
+  // Escritura atómica mediante archivo temporal hermano.
+  const tmpPath = `${destPath}.savecloud-${Date.now()}.tmp`;
+  writeFileSync(tmpPath, Buffer.from(buffer));
+  renameSync(tmpPath, destPath);
 }
 
 export async function runDownloadInteractive(deps: CliDeps): Promise<void> {
@@ -178,6 +213,11 @@ export async function runDownloadFromArgs(deps: CliDeps, args: string[]): Promis
     return;
   }
 
+  if (!game.paths || game.paths.length === 0) {
+    console.error(`El juego "${gameId}" no tiene rutas de guardado configuradas.\n`);
+    return;
+  }
+
   const destBase = resolve(expandPath(game.paths[0]));
   await doDownload(config.apiBaseUrl!, config.userId!, config.apiKey ?? "", gameId!, saves, destBase);
 }
@@ -192,14 +232,17 @@ async function doDownload(
 ): Promise<void> {
   console.log(`\n${figures.arrowDown} Descargando ${saves.length} archivo(s) de: ${gameId}\n`);
 
+  const backupTimestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const backupRoot = join(destBase, ".savecloud-backups", backupTimestamp);
+
   let ok = 0;
   let err = 0;
 
   for (const save of saves) {
-    const destPath = join(destBase, save.filename);
     try {
+      const destPath = resolveSafeDestPath(destBase, save.filename);
       const url = await fetchDownloadUrl(apiBaseUrl, userId, apiKey, gameId, save.key);
-      await downloadFileFromUrl(url, destPath);
+      await downloadFileFromUrl(url, destPath, backupRoot, save.filename);
       console.log(` ${figures.tick}`, save.filename);
       ok++;
     } catch (e) {

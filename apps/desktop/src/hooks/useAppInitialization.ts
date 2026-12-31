@@ -45,9 +45,6 @@ import { useConfigCloudBackupSync } from "@hooks/useConfigCloudBackupSync";
 export function useAppInitialization() {
   useLanguageInitialization();
   useInputManager();
-  initSyncListeners();
-  initSourcesListeners();
-  initTorrentListeners();
   useCloudWebSockets();
   useNotificationCloudSync();
   useConfigCloudBackupSync();
@@ -55,6 +52,9 @@ export function useAppInitialization() {
   useCloudStreamHostSignaling();
 
   useEffect(() => {
+    initSyncListeners();
+    initSourcesListeners();
+    initTorrentListeners();
     return initGamesViewPreferences();
   }, []);
 

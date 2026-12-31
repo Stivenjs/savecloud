@@ -1,7 +1,14 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { ApplicationError } from "@application/errors/ApplicationError";
 import { isIgnoredS3Key, type ProcessS3EventUseCase } from "@application/use-cases/ProcessS3EventUseCase";
 import { parseMinioNotification } from "@interfaces/http/webhooks/minioNotificationParser";
 import { invalidateEventCaches } from "@interfaces/http/helpers/saves-cache";
+
+function assertApiKeyPrivileges(request: FastifyRequest): void {
+  if (request.scAuthMode !== "api-key") {
+    throw new ApplicationError("FORBIDDEN", "Esta ruta interna requiere privilegios de API Key maestra.");
+  }
+}
 
 export async function registerWebhookRoutes(
   app: FastifyInstance,
@@ -11,6 +18,7 @@ export async function registerWebhookRoutes(
   }
 ): Promise<void> {
   app.post("/internal/s3-events/processed", async (request, reply) => {
+    assertApiKeyPrivileges(request);
     const body = request.body as { events?: unknown } | undefined;
     const events = Array.isArray(body?.events) ? body.events.filter(isProcessS3EventInput) : [];
     invalidateEventCaches(events);
@@ -18,6 +26,7 @@ export async function registerWebhookRoutes(
   });
 
   app.post("/webhooks/minio", async (request: FastifyRequest, reply: FastifyReply) => {
+    assertApiKeyPrivileges(request);
     if (!deps.processS3EventUseCase) {
       return reply.send({ status: "ignored", reason: "DynamoDB event indexer is disabled" });
     }

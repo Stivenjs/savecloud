@@ -21,6 +21,8 @@ export interface AuthenticatedRequestIdentity {
   userId?: string;
   /** Clave por usuario usada por el rate limiter. */
   rateLimitUserId?: string;
+  /** Mecanismo con el que se autenticó la solicitud. */
+  authMode: "api-key" | "access-token";
 }
 
 /** Extrae la API key prioritaria o el token Bearer de encabezados HTTP. */
@@ -47,7 +49,7 @@ export async function authenticateRequestCredential(
   const expectedApiKey = input.expectedApiKey?.trim();
 
   if (expectedApiKey && safeCompareSecret(credential, expectedApiKey)) {
-    return { userId: declaredUserId, rateLimitUserId: declaredUserId };
+    return { userId: declaredUserId, rateLimitUserId: declaredUserId, authMode: "api-key" };
   }
 
   const token = verifyUserAccessToken(credential);
@@ -65,5 +67,5 @@ export async function authenticateRequestCredential(
     throw new ApplicationError("UNAUTHENTICATED", "La sesión venció o fue revocada.");
   }
 
-  return { userId: token.userId, rateLimitUserId: token.userId };
+  return { userId: token.userId, rateLimitUserId: token.userId, authMode: "access-token" };
 }

@@ -333,6 +333,7 @@ async fn auth_middleware(request: Request, next: Next) -> Result<Response, Statu
 
 async fn serve_file(
     State(state): State<LanHttpState>,
+    headers: axum::http::HeaderMap,
     AxumPath(file_path): AxumPath<String>,
 ) -> Result<Response, StatusCode> {
     let transfer = {
@@ -348,6 +349,16 @@ async fn serve_file(
         StatusCode::NOT_FOUND
     })?;
 
+    // Verificar que el token Bearer coincida exactamente con la sesión de transferencia activa.
+    let auth_token = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .unwrap_or("");
+    if !constant_time_string_eq(auth_token, &transfer.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+
     if transfer.cancel.load(Ordering::Relaxed) {
         return Err(StatusCode::SERVICE_UNAVAILABLE);
     }
@@ -355,7 +366,18 @@ async fn serve_file(
     let rel = urlencoding::decode(&file_path.replace('\\', "/"))
         .map(|c| c.into_owned())
         .unwrap_or_else(|_| file_path.replace('\\', "/"));
-    if rel.contains("..") {
+    if rel.is_empty() || rel.contains('\0') || rel.contains(':') || rel.starts_with('/') {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+
+    let mut safe_rel = PathBuf::new();
+    for comp in std::path::Path::new(&rel).components() {
+        match comp {
+            std::path::Component::Normal(seg) => safe_rel.push(seg),
+            _ => return Err(StatusCode::BAD_REQUEST),
+        }
+    }
+    if safe_rel.as_os_str().is_empty() {
         return Err(StatusCode::BAD_REQUEST);
     }
 
@@ -365,17 +387,18 @@ async fn serve_file(
         .next()
         .ok_or(StatusCode::NOT_FOUND)?;
 
-    let full = root.join(&rel);
-    if !full.is_file() {
+    let full = root.join(&safe_rel);
+    let canon_root = std::fs::canonicalize(root).map_err(|_| StatusCode::NOT_FOUND)?;
+    let canon_full = std::fs::canonicalize(&full).map_err(|_| StatusCode::NOT_FOUND)?;
+    if !canon_full.starts_with(&canon_root) || !canon_full.is_file() {
         log::warn!(
-            "LAN archivo no encontrado: rel={rel} root={} full={}",
-            root.display(),
-            full.display()
+            "LAN archivo rechazado o no encontrado: rel={rel} root={}",
+            root.display()
         );
         return Err(StatusCode::NOT_FOUND);
     }
 
-    let mut file = File::open(&full).await.map_err(|_| StatusCode::NOT_FOUND)?;
+    let mut file = File::open(&canon_full).await.map_err(|_| StatusCode::NOT_FOUND)?;
     let len = file
         .metadata()
         .await
@@ -463,7 +486,10 @@ async fn handle_streaming_pair(
             .is_some_and(|(expected, expires)| {
                 *expires > now && constant_time_string_eq(expected, &payload.pairing_code)
             });
-        if !authorized {
+        if authorized {
+            // Consumir el código de emparejamiento tras un uso exitoso (single-use).
+            inner.streaming_pairing = None;
+        } else {
             let attempts = inner
                 .pairing_attempts
                 .entry(address.ip())
@@ -582,7 +608,41 @@ async fn handle_streaming_pair(
         );
     }
 
-    Ok((StatusCode::OK, "Paired").into_response())
+    let sunshine_cert_sha256 = read_sunshine_cert_sha256(&data_dir);
+    Ok((
+        StatusCode::OK,
+        axum::Json(serde_json::json!({
+            "status": "Paired",
+            "sunshine_cert_sha256": sunshine_cert_sha256
+        })),
+    )
+        .into_response())
+}
+
+/// Lee el certificado PEM de Sunshine en disco y calcula su huella SHA-256 en hex
+/// para que el cliente pueda hacer certificate pinning al conectar al puerto 47984.
+fn read_sunshine_cert_sha256(data_dir: &std::path::Path) -> Option<String> {
+    let config_dir = data_dir
+        .join("SaveCloud")
+        .join("sunshine_bin")
+        .join("Sunshine")
+        .join("config");
+    let candidates = [
+        config_dir.join("credentials").join("cacert.pem"),
+        config_dir.join("cert.pem"),
+    ];
+    for candidate in candidates {
+        let Ok(pem_bytes) = std::fs::read(&candidate) else {
+            continue;
+        };
+        let mut reader = std::io::BufReader::new(pem_bytes.as_slice());
+        let first_cert = rustls_pemfile::certs(&mut reader).next();
+        if let Some(Ok(cert_der)) = first_cert {
+            let digest = sha2::Sha256::digest(cert_der.as_ref());
+            return Some(hex::encode(digest));
+        }
+    }
+    None
 }
 
 fn constant_time_string_eq(expected: &str, actual: &str) -> bool {

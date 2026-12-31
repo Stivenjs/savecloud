@@ -21,7 +21,8 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
 
   render() {
     if (this.state.hasError) {
-      return <ErrorScreen message={this.state.error?.stack} />;
+      const message = import.meta.env.DEV ? this.state.error?.stack : this.state.error?.message;
+      return <ErrorScreen message={message} />;
     }
 
     return this.props.children;

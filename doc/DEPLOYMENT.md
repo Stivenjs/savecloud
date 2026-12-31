@@ -59,6 +59,12 @@ SYNC_GAMES_API_KEY=sg_test_...
 # Secreto de firma de sesiones; debe ser distinto de SYNC_GAMES_API_KEY.
 ACCESS_TOKEN_SECRET=<secreto-aleatorio-largo>
 
+# URL pública canónica para enlaces y clips compartidos
+SHARE_BASE_URL=https://savecloud.tudominio.com
+
+# Lista blanca de orígenes CORS (separados por comas)
+CORS_ALLOWED_ORIGINS=https://savecloud.tudominio.com,http://tauri.localhost,https://tauri.localhost,tauri://localhost
+
 # Configuración de AWS
 AWS_REGION=us-east-2
 

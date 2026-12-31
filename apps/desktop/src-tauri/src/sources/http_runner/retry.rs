@@ -58,5 +58,5 @@ fn parse_retry_after(headers: &HeaderMap) -> Option<Duration> {
     let retry_at = chrono::DateTime::parse_from_rfc2822(value).ok()?;
     let now = chrono::Utc::now();
     let delay = retry_at.signed_duration_since(now);
-    Some(delay.to_std().ok()?)
+    delay.to_std().ok()
 }

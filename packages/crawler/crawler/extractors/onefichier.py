@@ -224,7 +224,7 @@ class OneFichierExtractor(BaseExtractor):
 
             # 4. Perform POST request to generate download link
             sys.stderr.write(f"[1fichier] Performing POST request to generate download link: {target_url}\n")
-            post_data = urllib.parse.urlencode({"dl_no_ssl": "on", "dlinline": "on"}).encode("utf-8")
+            post_data = urllib.parse.urlencode({"dl_no_ssl": "off", "dlinline": "on"}).encode("utf-8")
             parsed = urllib.parse.urlparse(target_url)
             origin = f"{parsed.scheme}://{parsed.netloc}"
 

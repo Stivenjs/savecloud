@@ -41,10 +41,10 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         {
-          "url": "https://tauri.app"
+          "url": "https://*"
         },
         {
-          "url": "custom:*"
+          "url": "http://*"
         }
       ]
     },
@@ -52,7 +52,19 @@
       "identifier": "opener:allow-open-path",
       "allow": [
         {
-          "path": "**"
+          "path": "$APPDATA/**"
+        },
+        {
+          "path": "$LOCALDATA/**"
+        },
+        {
+          "path": "$DOCUMENT/**"
+        },
+        {
+          "path": "$DOWNLOAD/**"
+        },
+        {
+          "path": "$PICTURE/**"
         }
       ]
     }

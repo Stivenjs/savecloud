@@ -54,6 +54,19 @@ Usa el asistente Docker para configurar un servidor. No combines las plantillas:
 - **Tipo:** Booleano (`true` | `false`, defecto: `false`).
 - **Descripción:** Si está en `true`, el autorizador Lambda registra en CloudWatch cada autenticación exitosa. Se mantiene en `false` por rendimiento y reducción de costos de logs.
 
+### `CORS_ALLOWED_ORIGINS`
+
+- **Requerida en:** Recomendada en producción (Docker y AWS Lambda).
+- **Tipo:** Lista separada por comas de orígenes permitidos (ejemplo: `https://savecloud.games,http://tauri.localhost,https://tauri.localhost,tauri://localhost`).
+- **Defecto:** Si no se define, Fastify solo permite orígenes de Tauri (`http://tauri.localhost`, `https://tauri.localhost`, `tauri://localhost`) y `localhost`/`127.0.0.1` (además de peticiones sin cabecera `Origin` como la CLI o clientes nativos).
+- **Descripción:** Lista blanca explícita de orígenes permitidos por `@fastify/cors`. Reemplaza el reflejo abierto de orígenes arbitrarios.
+
+### `ENABLE_LEGACY_SC1_UPGRADE`
+
+- **Requerida en:** Opcional (Docker y AWS Lambda).
+- **Tipo:** Booleano (`true` | `false`, defecto: `false`).
+- **Descripción:** Habilita el endpoint heredado `POST /auth/upgrade` para migrar tokens antiguos `sc1` sin expiración a sesiones revocables `sc2`. Permanece deshabilitada por defecto para impedir la reutilización indefinida de credenciales legadas; actívala solo de forma temporal si todavía migras instalaciones antiguas.
+
 ---
 
 ## 3. Red, Dominios y Proxies
@@ -88,6 +101,12 @@ Usa el asistente Docker para configurar un servidor. No combines las plantillas:
 - **Requerida en:** CLI, Frontend Web, pruebas y scripts de integración.
 - **Tipo:** URL absoluta (ejemplo: `http://localhost:3000` o `https://savecloud.tudominio.com`).
 - **Descripción:** Dirección HTTP de la API a la que deben apuntar los clientes cuando no usan el modo autodescubrimiento.
+
+### `SHARE_BASE_URL`
+
+- **Requerida en:** Recomendada en producción (Docker y AWS Lambda).
+- **Tipo:** URL pública base sin barra final (ejemplo: `https://savecloud.games`).
+- **Descripción:** URL pública canónica usada al generar enlaces compartidos y etiquetas OpenGraph/Twitter en las páginas públicas de clips (`/v/:clipId`, `/clip/:clipId`). Definirla explícitamente evita depender de las cabeceras `Host` o `X-Forwarded-Host` y previene envenenamiento de caché en CDN.
 
 ### `API_PORT` / `PORT`
 
@@ -318,25 +337,34 @@ Estas variables aplican al entorno de ejecución de la aplicación de escritorio
 - **Requerida en:** Opcional.
 - **Descripción:** Ruta absoluta al ejecutable de Python (ejemplo: `C:\Python311\python.exe` o `/usr/bin/python3`). Se utiliza para el crawler stealth cuando no está en el `PATH` del sistema.
 
+### `SAVECLOUD_SUNSHINE_SHA256`
+
+- **Requerida en:** Opcional (Desktop — Host de Streaming en Windows).
+- **Tipo:** Hash hexadecimal SHA-256 de 64 caracteres.
+- **Descripción:** Si se define, la app Desktop verifica que el archivo `sunshine-windows-portable.zip` descargado desde GitHub Releases coincida exactamente con este SHA-256 antes de descomprimirlo.
+
 ---
 
 ## 10. Tabla Resumen por Entorno
 
-| Variable                        | Docker autohospedado | AWS Serverless  |    Dev Local    | Descripción Rápida                                            |
-| :------------------------------ | :------------------: | :-------------: | :-------------: | :------------------------------------------------------------ |
-| **`SYNC_GAMES_API_KEY`**        |   **Obligatoria**    | **Obligatoria** | **Obligatoria** | API Key maestra del dueño de la nube.                         |
-| **`ACCESS_TOKEN_SECRET`**       |   **Obligatoria**    | **Obligatoria** | **Obligatoria** | Secreto para firmar tokens `sc2` de invitados.                |
-| **`DEPLOYMENT_MODE`**           |       Opcional       |       N/A       |    Opcional     | Modo elegido por el asistente (`local`, `vps`, `cloudflare`). |
-| **`DOMAIN`**                    |   **Obligatoria**    |       N/A       |    Opcional     | Hostname de API; Caddy TLS tradicional o Cloudflare Tunnel.   |
-| **`CLOUDFLARE_TUNNEL_TOKEN`**   |   Solo modo túnel    |       N/A       |       N/A       | Token privado para el contenedor `cloudflared`.               |
-| **`S3_PUBLIC_ENDPOINT`**        |   **Obligatoria**    |       N/A       |    Opcional     | Endpoint S3 público entregado en URLs presignadas.            |
-| **`OBJECT_STORAGE_ACCESS_KEY`** |   **Obligatoria**    |       N/A       |    Opcional     | Usuario de MinIO.                                             |
-| **`OBJECT_STORAGE_SECRET_KEY`** |   **Obligatoria**    |       N/A       |    Opcional     | Contraseña de MinIO.                                          |
-| **`MINIO_LICENSE_PATH`**        |   **Obligatoria**    |       N/A       |    Opcional     | Licencia de MinIO AIStor.                                     |
-| **`BUCKET_NAME`**               |      Automática      |   Automática    |   Automática    | Nombre del bucket para partidas y archivos.                   |
-| **`DYNAMODB_ENDPOINT`**         |         N/A          |       N/A       |    Opcional     | Endpoint DynamoDB para desarrollo local explícito.            |
-| **`DATABASE_PASSWORD`**         |   **Obligatoria**    |       N/A       |    Opcional     | Contraseña PostgreSQL del entorno Docker.                     |
-| **`DATABASE_URL`**              |       Opcional       |       N/A       |    Opcional     | URL PostgreSQL alternativa a `DATABASE_*`.                    |
-| **`API_PORT`**                  |       Opcional       |       N/A       |    Opcional     | Puerto de loopback; no se publica en modo túnel.              |
-| **`LOG_LEVEL`**                 |       Opcional       |    Opcional     |    Opcional     | Nivel de logs (`warn`, `info`, `debug`).                      |
-| **`HTTP_REQUEST_LOGS`**         |       Opcional       |    Opcional     |    Opcional     | Logs de duración y estado de cada solicitud HTTP.             |
+| Variable                        | Docker autohospedado | AWS Serverless  |    Dev Local    | Descripción Rápida                                               |
+| :------------------------------ | :------------------: | :-------------: | :-------------: | :--------------------------------------------------------------- |
+| **`SYNC_GAMES_API_KEY`**        |   **Obligatoria**    | **Obligatoria** | **Obligatoria** | API Key maestra del dueño de la nube.                            |
+| **`ACCESS_TOKEN_SECRET`**       |   **Obligatoria**    | **Obligatoria** | **Obligatoria** | Secreto para firmar tokens `sc2` de invitados.                   |
+| **`DEPLOYMENT_MODE`**           |       Opcional       |       N/A       |    Opcional     | Modo elegido por el asistente (`local`, `vps`, `cloudflare`).    |
+| **`DOMAIN`**                    |   **Obligatoria**    |       N/A       |    Opcional     | Hostname de API; Caddy TLS tradicional o Cloudflare Tunnel.      |
+| **`SHARE_BASE_URL`**            |     Recomendada      |   Recomendada   |    Opcional     | URL pública canónica para clips y enlaces compartidos.           |
+| **`CORS_ALLOWED_ORIGINS`**      |     Recomendada      |   Recomendada   |    Opcional     | Lista blanca de orígenes CORS separados por comas.               |
+| **`ENABLE_LEGACY_SC1_UPGRADE`** |       Opcional       |    Opcional     |    Opcional     | Activa temporalmente `POST /auth/upgrade` (`false` por defecto). |
+| **`CLOUDFLARE_TUNNEL_TOKEN`**   |   Solo modo túnel    |       N/A       |       N/A       | Token privado para el contenedor `cloudflared`.                  |
+| **`S3_PUBLIC_ENDPOINT`**        |   **Obligatoria**    |       N/A       |    Opcional     | Endpoint S3 público entregado en URLs presignadas.               |
+| **`OBJECT_STORAGE_ACCESS_KEY`** |   **Obligatoria**    |       N/A       |    Opcional     | Usuario de MinIO.                                                |
+| **`OBJECT_STORAGE_SECRET_KEY`** |   **Obligatoria**    |       N/A       |    Opcional     | Contraseña de MinIO.                                             |
+| **`MINIO_LICENSE_PATH`**        |   **Obligatoria**    |       N/A       |    Opcional     | Licencia de MinIO AIStor.                                        |
+| **`BUCKET_NAME`**               |      Automática      |   Automática    |   Automática    | Nombre del bucket para partidas y archivos.                      |
+| **`DYNAMODB_ENDPOINT`**         |         N/A          |       N/A       |    Opcional     | Endpoint DynamoDB para desarrollo local explícito.               |
+| **`DATABASE_PASSWORD`**         |   **Obligatoria**    |       N/A       |    Opcional     | Contraseña PostgreSQL del entorno Docker.                        |
+| **`DATABASE_URL`**              |       Opcional       |       N/A       |    Opcional     | URL PostgreSQL alternativa a `DATABASE_*`.                       |
+| **`API_PORT`**                  |       Opcional       |       N/A       |    Opcional     | Puerto de loopback; no se publica en modo túnel.                 |
+| **`LOG_LEVEL`**                 |       Opcional       |    Opcional     |    Opcional     | Nivel de logs (`warn`, `info`, `debug`).                         |
+| **`HTTP_REQUEST_LOGS`**         |       Opcional       |    Opcional     |    Opcional     | Logs de duración y estado de cada solicitud HTTP.                |

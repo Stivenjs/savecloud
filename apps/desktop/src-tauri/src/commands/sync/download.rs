@@ -589,6 +589,9 @@ fn backup_path_for_cloud_file(backup_base: &std::path::Path, cloud_filename: &st
     let mut p = backup_base.to_path_buf();
     let norm = cloud_filename.replace('\\', "/");
     for seg in norm.split('/').filter(|s| !s.is_empty()) {
+        if seg == "." || seg == ".." {
+            continue;
+        }
         let safe: String = seg
             .chars()
             .map(|c| {
@@ -599,7 +602,7 @@ fn backup_path_for_cloud_file(backup_base: &std::path::Path, cloud_filename: &st
                 }
             })
             .collect();
-        if safe.is_empty() {
+        if safe.is_empty() || safe == "." || safe == ".." {
             continue;
         }
         p.push(safe);

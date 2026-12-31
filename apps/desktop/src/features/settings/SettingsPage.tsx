@@ -250,16 +250,13 @@ export function SettingsPage({ compactWindowMode = false, initialSelectedTab = n
   const settingsSidebarPanelDirection = useSettingsSidebarPanelDirection(settingsTab);
 
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    void listen<SavecloudSettingsSelectTabPayload>(SAVECLOUD_SETTINGS_SELECT_TAB_EVENT, (e) => {
+    const p = listen<SavecloudSettingsSelectTabPayload>(SAVECLOUD_SETTINGS_SELECT_TAB_EVENT, (e) => {
       const raw = e.payload?.tab;
       const next = raw ? parseSettingsTabQueryValue(String(raw)) : null;
       if (next) setSettingsTab(next);
-    }).then((fn) => {
-      unlisten = fn;
     });
     return () => {
-      unlisten?.();
+      void p.then((fn) => fn());
     };
   }, []);
 

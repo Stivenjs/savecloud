@@ -21,7 +21,7 @@ pub(crate) fn get_sys() -> std::sync::MutexGuard<'static, System> {
     GLOBAL_SYS
         .get_or_init(|| Mutex::new(System::new()))
         .lock()
-        .expect("Mutex de sysinfo envenenado")
+        .unwrap_or_else(|e| e.into_inner())
 }
 
 #[derive(Clone, serde::Serialize)]

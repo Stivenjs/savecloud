@@ -161,7 +161,12 @@ async function authenticateWebSocketUpgrade(
 }
 
 /** Convierte una solicitud Fetch de Bun a la entrada de prueba HTTP de Fastify. */
-async function handleHttpRoute(req: Request, url: URL, app: FastifyInstance): Promise<Response> {
+async function handleHttpRoute(
+  req: Request,
+  url: URL,
+  app: FastifyInstance,
+  remoteAddress?: string
+): Promise<Response> {
   const headers: Record<string, string> = {};
   req.headers.forEach((value, name) => {
     headers[name] = value;
@@ -173,6 +178,7 @@ async function handleHttpRoute(req: Request, url: URL, app: FastifyInstance): Pr
     url: url.pathname + url.search,
     headers,
     payload: body,
+    remoteAddress,
   });
 
   const responseHeaders = new Headers();
@@ -223,6 +229,7 @@ export async function startBunServer(options: StartBunServerOptions): Promise<vo
   bunApi.serve<BunWsSocketData>({
     port,
     hostname: host,
+    maxRequestBodySize: 2 * 1024 * 1024,
     async fetch(request, server) {
       const url = new URL(request.url);
       const isWebSocketUpgrade = request.headers.get("upgrade")?.toLowerCase() === "websocket";
@@ -244,7 +251,8 @@ export async function startBunServer(options: StartBunServerOptions): Promise<vo
         return upgraded ? undefined : new Response("No se pudo actualizar la conexión.", { status: 400 });
       }
 
-      return handleHttpRoute(request, url, app);
+      const remoteAddress = server.requestIP(request)?.address;
+      return handleHttpRoute(request, url, app, remoteAddress);
     },
     websocket: {
       perMessageDeflate: true,

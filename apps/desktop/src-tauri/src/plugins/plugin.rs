@@ -9,7 +9,7 @@ use super::api::register_savecloud_api;
 use super::manifest::PluginManifest;
 use crate::plugins::log_buffer::AppLogs;
 use crate::sqlite::AppDb;
-use mlua::{Function, Lua, Result, Value};
+use mlua::{Function, Lua, LuaOptions, Result, StdLib, Value};
 use rusqlite::params;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -38,10 +38,17 @@ impl Plugin {
         logs: AppLogs,
         manifest: &PluginManifest,
     ) -> Result<Self> {
-        let lua = Lua::new();
+        // Sandbox estricto (LuaJIT): solo bibliotecas puras sin acceso a OS, IO, package, debug ni FFI.
+        let safe_libs = StdLib::TABLE | StdLib::STRING | StdLib::MATH;
+        let lua = Lua::new_with(safe_libs, LuaOptions::default())?;
+        let _ = lua.set_memory_limit(32 * 1024 * 1024);
 
         let id = manifest.id.clone();
-        let name = dir_path.file_name().unwrap().to_string_lossy().to_string();
+        let name = dir_path
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .filter(|n| !n.is_empty())
+            .unwrap_or_else(|| id.clone());
 
         if let Some(db) = app_handle.try_state::<AppDb>() {
             let id_clone = id.clone();
@@ -53,7 +60,7 @@ impl Plugin {
                         params![id_clone, name_clone],
                     )?;
                     conn.execute(
-                        "DELETE FROM plugin_storage WHERE plugin_id = ?2",
+                        "DELETE FROM plugin_storage WHERE plugin_id = ?1",
                         params![name_clone],
                     )?;
                 }
@@ -62,13 +69,6 @@ impl Plugin {
         }
 
         register_savecloud_api(&lua, app_handle, logs, id.clone(), name.clone())?;
-
-        let folder_str = dir_path.to_string_lossy().replace('\\', "/");
-        let setup_script = format!(
-            "package.path = package.path .. ';{}/?.lua;{}/?/init.lua'",
-            folder_str, folder_str
-        );
-        lua.load(&setup_script).exec()?;
 
         let init_path = dir_path.join("init.lua");
         if !init_path.exists() {

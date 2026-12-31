@@ -26,40 +26,33 @@ function AppContent({ hideTitleBar }: { hideTitleBar: boolean }) {
   };
 
   useEffect(() => {
-    let unlistenOpenFriends: (() => void) | null = null;
-    let unlistenOpenRoute: (() => void) | null = null;
-
-    void listen("open-friends-page", () => {
+    const pOpenFriends = listen("open-friends-page", () => {
       navigate("/friends");
-    }).then((fn) => {
-      unlistenOpenFriends = fn;
     });
 
-    void listen<{ route: string }>("open-main-route", (event) => {
+    const pOpenRoute = listen<{ route: string }>("open-main-route", (event) => {
       const route = event.payload?.route?.trim();
       if (!route) return;
       navigate(route);
-    }).then((fn) => {
-      unlistenOpenRoute = fn;
     });
 
-    let unlistenRestoreFromCloud: (() => void) | null = null;
-    void listen<SavecloudOpenRestoreFromCloudPayload>(SAVECLOUD_OPEN_RESTORE_FROM_CLOUD_EVENT, (event) => {
-      const gameId = event.payload?.gameId?.trim();
-      if (!gameId) return;
-      navigate("/");
-      useShellUiStore.getState().requestOpenRestoreFromCloud(gameId);
-      void WebviewWindow.getByLabel("main").then((w) => {
-        void w?.setFocus().catch(() => {});
-      });
-    }).then((fn) => {
-      unlistenRestoreFromCloud = fn;
-    });
+    const pRestoreFromCloud = listen<SavecloudOpenRestoreFromCloudPayload>(
+      SAVECLOUD_OPEN_RESTORE_FROM_CLOUD_EVENT,
+      (event) => {
+        const gameId = event.payload?.gameId?.trim();
+        if (!gameId) return;
+        navigate("/");
+        useShellUiStore.getState().requestOpenRestoreFromCloud(gameId);
+        void WebviewWindow.getByLabel("main").then((w) => {
+          void w?.setFocus().catch(() => {});
+        });
+      }
+    );
 
     return () => {
-      unlistenOpenFriends?.();
-      unlistenOpenRoute?.();
-      unlistenRestoreFromCloud?.();
+      void pOpenFriends.then((fn) => fn());
+      void pOpenRoute.then((fn) => fn());
+      void pRestoreFromCloud.then((fn) => fn());
     };
   }, [navigate]);
 

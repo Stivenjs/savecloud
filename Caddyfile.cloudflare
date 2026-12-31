@@ -36,6 +36,9 @@ http://{$DOMAIN} {
 	handle /webhooks/* {
 		respond 403
 	}
+	handle /internal/* {
+		respond 403
+	}
 
 	reverse_proxy savecloud-api:3000 {
 		transport http {

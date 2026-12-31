@@ -52,6 +52,10 @@ function Set-EnvValue {
     [Parameter(Mandatory = $true)][string]$Value
   )
 
+  if ($Value -match "[\r\n]") {
+    throw "Valor inválido para ${Name}: no se permiten saltos de línea."
+  }
+
   $lines = @(Read-EnvLines)
   $pattern = "^\s*$([regex]::Escape($Name))\s*="
   $found = $false

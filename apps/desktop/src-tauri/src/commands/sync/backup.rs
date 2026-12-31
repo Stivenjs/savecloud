@@ -145,22 +145,46 @@ pub fn restore_backup(game_id: String, backup_id: String) -> Result<SyncResultDt
         return Err("El juego no tiene rutas de guardado configuradas".into());
     }
 
-    let backup_dir = crate::config::config_dir()
+    // Validar que backup_id sea un único segmento normal (sin traversal ni separadores).
+    let trimmed_backup_id = backup_id.trim();
+    if trimmed_backup_id.is_empty()
+        || trimmed_backup_id.contains('/')
+        || trimmed_backup_id.contains('\\')
+        || trimmed_backup_id.contains('\0')
+        || trimmed_backup_id.contains(':')
+    {
+        return Err("Identificador de backup inválido.".into());
+    }
+    let mut comps = std::path::Path::new(trimmed_backup_id).components();
+    match (comps.next(), comps.next()) {
+        (Some(std::path::Component::Normal(_)), None) => {}
+        _ => return Err("Identificador de backup no permitido.".into()),
+    }
+
+    let backups_game_root = crate::config::config_dir()
         .ok_or("No se pudo obtener directorio de configuración")?
         .join("backups")
-        .join(&game_id)
-        .join(&backup_id);
+        .join(&game_id);
+    let backup_dir = backups_game_root.join(trimmed_backup_id);
 
     if !backup_dir.exists() || !backup_dir.is_dir() {
         return Err(format!("Backup no encontrado: {}", backup_id));
+    }
+
+    let canon_root = std::fs::canonicalize(&backups_game_root)
+        .map_err(|e| format!("No se pudo resolver directorio de backups: {}", e))?;
+    let canon_backup = std::fs::canonicalize(&backup_dir)
+        .map_err(|e| format!("No se pudo resolver backup: {}", e))?;
+    if !canon_backup.starts_with(&canon_root) || canon_backup == canon_root {
+        return Err("La ruta del backup escapa del directorio permitido.".into());
     }
 
     let mut ok_count = 0u32;
     let mut errors = Vec::new();
 
     copy_recursive_to(
-        &backup_dir,
-        &backup_dir,
+        &canon_backup,
+        &canon_backup,
         &game.paths,
         &mut ok_count,
         &mut errors,

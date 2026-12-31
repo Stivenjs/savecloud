@@ -24,6 +24,15 @@ export interface LatestRelease {
 const REPO = "https://github.com/Stivenjs/savecloud";
 const RELEASES_PAGE = `${REPO}/releases`;
 
+const SAFE_DOWNLOAD_PREFIX = `${REPO}/releases/download/`;
+
+function safeReleaseDownloadUrl(assetUrl: string | undefined, fallback: string): string {
+  if (assetUrl && assetUrl.startsWith(SAFE_DOWNLOAD_PREFIX)) {
+    return assetUrl;
+  }
+  return fallback;
+}
+
 export function useLatestRelease(): LatestRelease {
   const [data, setData] = useState<LatestRelease>({
     version: "",
@@ -37,11 +46,14 @@ export function useLatestRelease(): LatestRelease {
   });
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
 
     async function fetchRelease() {
       try {
-        const res = await fetch("https://api.github.com/repos/Stivenjs/savecloud/releases/latest");
+        const res = await fetch("https://api.github.com/repos/Stivenjs/savecloud/releases/latest", {
+          signal: controller.signal,
+        });
         if (!res.ok) {
           throw new Error(`Error HTTP: ${res.status}`);
         }
@@ -62,21 +74,26 @@ export function useLatestRelease(): LatestRelease {
 
         setData({
           version: tag,
-          windowsExeUrl: winExe
-            ? winExe.browser_download_url
-            : `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_x64-setup.exe`,
-          windowsMsiUrl: winMsi
-            ? winMsi.browser_download_url
-            : `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_x64_en-US.msi`,
-          linuxDebUrl: linDeb
-            ? linDeb.browser_download_url
-            : `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_amd64.deb`,
-          linuxAppImageUrl: linAppImage
-            ? linAppImage.browser_download_url
-            : `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_amd64.AppImage`,
-          macOSDmgUrl: macDmg
-            ? macDmg.browser_download_url
-            : `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_universal.dmg`,
+          windowsExeUrl: safeReleaseDownloadUrl(
+            winExe?.browser_download_url,
+            `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_x64-setup.exe`
+          ),
+          windowsMsiUrl: safeReleaseDownloadUrl(
+            winMsi?.browser_download_url,
+            `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_x64_en-US.msi`
+          ),
+          linuxDebUrl: safeReleaseDownloadUrl(
+            linDeb?.browser_download_url,
+            `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_amd64.deb`
+          ),
+          linuxAppImageUrl: safeReleaseDownloadUrl(
+            linAppImage?.browser_download_url,
+            `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_amd64.AppImage`
+          ),
+          macOSDmgUrl: safeReleaseDownloadUrl(
+            macDmg?.browser_download_url,
+            `${RELEASES_PAGE}/download/${tag}/SaveCloud_${tag.replace("v", "")}_universal.dmg`
+          ),
           loading: false,
           error: null,
         });
@@ -94,6 +111,7 @@ export function useLatestRelease(): LatestRelease {
     fetchRelease();
     return () => {
       active = false;
+      controller.abort();
     };
   }, []);
 

@@ -208,7 +208,10 @@ pub fn spawn_watcher(app: AppHandle, tray_state: Arc<crate::tray::tray_state::Tr
                         for path in event.paths {
                             if let Some(game_id) = path_to_game_id(&path, &watch_roots) {
                                 let is_syncing = {
-                                    active_syncs.lock().unwrap().contains(&game_id)
+                                    active_syncs
+                                        .lock()
+                                        .unwrap_or_else(|e| e.into_inner())
+                                        .contains(&game_id)
                                 };
 
                                 if !is_syncing {
@@ -271,7 +274,10 @@ pub fn spawn_watcher(app: AppHandle, tray_state: Arc<crate::tray::tray_state::Tr
                         let active_syncs_clone = active_syncs.clone();
 
                         // Marcamos el juego como ocupado en la sincronización
-                        active_syncs_clone.lock().unwrap().insert(gid.clone());
+                        active_syncs_clone
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .insert(gid.clone());
 
                         tray_clone.syncing_inc();
                         tray_clone.update_tooltip();
@@ -284,7 +290,10 @@ pub fn spawn_watcher(app: AppHandle, tray_state: Arc<crate::tray::tray_state::Tr
                             ).await;
 
                             // Al terminar, liberamos el juego para que el watcher pueda volver a escucharlo
-                            active_syncs_clone.lock().unwrap().remove(&gid);
+                            active_syncs_clone
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .remove(&gid);
 
                             tray_clone.syncing_dec();
                             tray_clone.clone().refresh_unsynced_async();

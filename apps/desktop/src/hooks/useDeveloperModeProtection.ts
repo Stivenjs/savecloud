@@ -22,25 +22,18 @@ export function useDeveloperModeProtection(): void {
 
   // Escuchar cambios de modo desarrollador emitidos desde el backend para sincronizar todas las ventanas
   useEffect(() => {
-    let unlistenDevMode: (() => void) | undefined;
-    let unlistenConfig: (() => void) | undefined;
-
-    void listen<boolean>(DEVELOPER_MODE_CHANGED_EVENT, (event) => {
+    const pDevMode = listen<boolean>(DEVELOPER_MODE_CHANGED_EVENT, (event) => {
       const enabled = Boolean(event.payload);
       useProfileSessionStore.getState().patchSession({ developerMode: enabled });
-    }).then((fn) => {
-      unlistenDevMode = fn;
     });
 
-    void listen("config-changed", () => {
+    const pConfig = listen("config-changed", () => {
       void useProfileSessionStore.getState().hydrateSession();
-    }).then((fn) => {
-      unlistenConfig = fn;
     });
 
     return () => {
-      unlistenDevMode?.();
-      unlistenConfig?.();
+      void pDevMode.then((fn) => fn());
+      void pConfig.then((fn) => fn());
     };
   }, []);
 

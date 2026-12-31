@@ -20,7 +20,17 @@ import type { GetUploadPartUrlsUseCase } from "@application/use-cases/GetUploadP
 import type { CompleteMultipartUploadUseCase } from "@application/use-cases/CompleteMultipartUploadUseCase";
 import type { AbortMultipartUploadUseCase } from "@application/use-cases/AbortMultipartUploadUseCase";
 import type { ResolveCloudStorageScopeUseCase } from "@application/use-cases/ResolveCloudStorageScopeUseCase";
+import { ApplicationError } from "@application/errors/ApplicationError";
 import { getStorageUserIdFromRequest } from "@interfaces/http/helpers/saves-route-helpers";
+
+function assertOwnedMultipartKey(storageUserId: string, rawKey: string): string {
+  const trimmedKey = rawKey.trim();
+  const expectedPrefix = `${storageUserId}/`;
+  if (!trimmedKey.startsWith(expectedPrefix) || trimmedKey.includes("..") || trimmedKey.includes("\\")) {
+    throw new ApplicationError("FORBIDDEN", "No tienes permiso para operar sobre esta clave multipart.");
+  }
+  return trimmedKey;
+}
 
 export async function registerSavesMultipartRoutes(
   app: FastifyInstance,
@@ -75,9 +85,11 @@ export async function registerSavesMultipartRoutes(
     "/saves/multipart/part-urls",
     { schema: { body: GetPartUrlsSchema, response: { 200: GetPartUrlsResponseSchema } } },
     async (request, reply) => {
+      const storageUserId = await getStorageUserIdFromRequest(request, deps.resolveCloudStorageScopeUseCase);
       const { key, uploadId, partNumbers } = request.body;
+      const ownedKey = assertOwnedMultipartKey(storageUserId, key);
       const result = await deps.getUploadPartUrlsUseCase.execute({
-        key: key.trim(),
+        key: ownedKey,
         uploadId: uploadId.trim(),
         partNumbers,
       });
@@ -95,15 +107,15 @@ export async function registerSavesMultipartRoutes(
     "/saves/multipart/complete",
     { schema: { body: CompleteMultipartSchema } },
     async (request, reply) => {
-      {
-        const { key, uploadId, parts } = request.body;
-        await deps.completeMultipartUploadUseCase.execute({
-          key: key.trim(),
-          uploadId: uploadId.trim(),
-          parts: parts.map((part) => ({ partNumber: part.partNumber, etag: part.etag.trim() })),
-        });
-        return reply.status(204).send();
-      }
+      const storageUserId = await getStorageUserIdFromRequest(request, deps.resolveCloudStorageScopeUseCase);
+      const { key, uploadId, parts } = request.body;
+      const ownedKey = assertOwnedMultipartKey(storageUserId, key);
+      await deps.completeMultipartUploadUseCase.execute({
+        key: ownedKey,
+        uploadId: uploadId.trim(),
+        parts: parts.map((part) => ({ partNumber: part.partNumber, etag: part.etag.trim() })),
+      });
+      return reply.status(204).send();
     }
   );
 
@@ -111,11 +123,11 @@ export async function registerSavesMultipartRoutes(
     "/saves/multipart/abort",
     { schema: { body: AbortMultipartSchema } },
     async (request, reply) => {
-      {
-        const { key, uploadId } = request.body;
-        await deps.abortMultipartUploadUseCase.execute({ key: key.trim(), uploadId: uploadId.trim() });
-        return reply.status(204).send();
-      }
+      const storageUserId = await getStorageUserIdFromRequest(request, deps.resolveCloudStorageScopeUseCase);
+      const { key, uploadId } = request.body;
+      const ownedKey = assertOwnedMultipartKey(storageUserId, key);
+      await deps.abortMultipartUploadUseCase.execute({ key: ownedKey, uploadId: uploadId.trim() });
+      return reply.status(204).send();
     }
   );
 }

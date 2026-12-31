@@ -9,8 +9,11 @@
 		X-XSS-Protection "1; mode=block"
 	}
 
-	# Bloquear acceso externo a webhooks internos
+	# Bloquear acceso externo a webhooks y rutas internas
 	handle /webhooks/* {
+		respond 403
+	}
+	handle /internal/* {
 		respond 403
 	}
 

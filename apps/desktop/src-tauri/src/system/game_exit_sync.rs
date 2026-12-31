@@ -43,7 +43,7 @@ pub fn spawn_exit_watcher(
             Err(_) => return,
         };
 
-        let mut prev_state = was_running.lock().unwrap();
+        let mut prev_state = was_running.lock().unwrap_or_else(|e| e.into_inner());
 
         for (game_id, is_running) in &current_state {
             let prev = prev_state.get(game_id).copied().unwrap_or(false);

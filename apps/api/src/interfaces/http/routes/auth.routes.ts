@@ -97,6 +97,12 @@ export async function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDe
    * por una sesión revocable moderna sc2 con refresh token rotativo.
    */
   app.post("/auth/upgrade", { config: { rateLimit: authUpgradeRateLimit } }, async (request, reply: FastifyReply) => {
+    if (process.env.ENABLE_LEGACY_SC1_UPGRADE !== "true") {
+      throw new ApplicationError(
+        "FORBIDDEN",
+        "La migración de tokens legados sc1 está deshabilitada. Solicita una nueva invitación."
+      );
+    }
     if (!deps.accessSessionRepository || !deps.cloudInviteRepository) {
       throw new ApplicationError("SERVICE_UNAVAILABLE", "La migración de sesiones no está disponible.");
     }

@@ -72,7 +72,16 @@ export async function runGameAction(key: string, game: ConfiguredGame, p: GameAc
       p.onRefreshDetails?.(game);
       break;
     case "source":
-      if (game.sourceUrl) await openUrl(game.sourceUrl);
+      if (game.sourceUrl) {
+        try {
+          const parsed = new URL(game.sourceUrl.trim());
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            await openUrl(parsed.toString());
+          }
+        } catch {
+          // Ignorar URLs con esquema o formato inválido.
+        }
+      }
       break;
     case "sync":
       if (!p.isUploadTooLarge) p.onSync?.(game);

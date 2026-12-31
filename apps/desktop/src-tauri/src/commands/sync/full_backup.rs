@@ -357,23 +357,83 @@ fn unpack_archive_resilient<R: std::io::Read>(
                     hint
                 )
             })?;
-        } else if entry_type.is_symlink() {
-            if let Some(parent) = target_path.parent() {
-                let _ = fs::create_dir_all(parent);
-            }
-            entry.unpack(&target_path).map_err(|e| {
-                let hint = unpack_extraction_hint(&e);
-                format!(
-                    "Fallo en extracción symlink [{}]: {}{}",
-                    target_path.display(),
-                    e,
-                    hint
-                )
-            })?;
+        } else if entry_type.is_symlink() || entry_type.is_hard_link() {
+            // Rechazar symlinks y hardlinks en backups de guardados para prevenir Tar-Slip / escrituras arbitrarias.
+            log::warn!(
+                "Ignorando enlace simbólico/duro inseguro en backup: {}",
+                target_path.display()
+            );
+            continue;
         }
     }
 
     Ok(())
+}
+
+/// Crea una copia de seguridad local de los archivos de guardado existentes antes de
+/// restaurar un backup completo empaquetado (garantía Zero Data Loss).
+fn snapshot_existing_saves_before_full_restore(
+    game_id: &str,
+    game_paths: &[String],
+    keep_backups: Option<u32>,
+) {
+    let Some(cfg_dir) = config::config_dir() else {
+        return;
+    };
+    let ts = chrono::Utc::now().format("%Y%m%d_%H%M%S").to_string();
+    let backup_dir = cfg_dir.join("backups").join(game_id).join(&ts);
+    let mut copied_any = false;
+
+    for (idx, raw_root) in game_paths.iter().enumerate() {
+        let Some(expanded) = path_utils::expand_path(raw_root.trim()) else {
+            continue;
+        };
+        let root_path = std::path::PathBuf::from(expanded);
+        if !root_path.exists() {
+            continue;
+        }
+        let target_base = if game_paths.len() > 1 {
+            backup_dir.join(format!("root_{}", idx))
+        } else {
+            backup_dir.clone()
+        };
+
+        if root_path.is_file() {
+            if let Some(name) = root_path.file_name() {
+                if fs::create_dir_all(&target_base).is_ok()
+                    && fs::copy(&root_path, target_base.join(name)).is_ok()
+                {
+                    copied_any = true;
+                }
+            }
+            continue;
+        }
+
+        for entry in walkdir::WalkDir::new(&root_path)
+            .follow_links(false)
+            .into_iter()
+            .filter_map(|e| e.ok())
+        {
+            if !entry.file_type().is_file() {
+                continue;
+            }
+            let Ok(rel) = entry.path().strip_prefix(&root_path) else {
+                continue;
+            };
+            let dest = target_base.join(rel);
+            if let Some(parent) = dest.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            if fs::copy(entry.path(), &dest).is_ok() {
+                copied_any = true;
+            }
+        }
+    }
+
+    if copied_any {
+        let keep = keep_backups.unwrap_or(crate::commands::sync::backup::DEFAULT_KEEP_BACKUPS_PER_GAME);
+        let _ = crate::commands::sync::backup::cleanup_old_backups(keep);
+    }
 }
 
 /// Detecta si el flujo contiene TAR puro o un TAR comprimido con Zstandard y lo extrae.
@@ -437,6 +497,15 @@ pub async fn download_and_restore_full_backup_impl(
 
     let game_paths =
         path_utils::resolve_cloud_download_roots(&game.paths, destination_path.as_deref())?;
+
+    // Zero Data Loss: respaldar los guardados locales existentes antes de sobrescribir con el backup completo.
+    let backup_game_id = game_id.clone();
+    let backup_roots = game_paths.clone();
+    let backup_keep = config::load_settings().keep_backups_per_game;
+    let _ = tokio::task::spawn_blocking(move || {
+        snapshot_existing_saves_before_full_restore(&backup_game_id, &backup_roots, backup_keep);
+    })
+    .await;
 
     if let Some(pm) = app.try_state::<crate::plugins::AppPluginManager>() {
         let pm = pm.lock().await;

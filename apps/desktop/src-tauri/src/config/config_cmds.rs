@@ -1056,7 +1056,12 @@ pub fn get_game_save_path(game_id: String) -> Result<String, String> {
 /// la carpeta que contiene los datos del identificador.
 #[tauri::command]
 pub fn open_save_folder(game_id: String) -> Result<(), String> {
-    let path = get_game_save_path(game_id)?;
+    let raw_path = get_game_save_path(game_id)?;
+    let path = std::fs::canonicalize(&raw_path)
+        .map_err(|_| "La carpeta de guardado no existe o no es accesible".to_string())?;
+    if !path.is_dir() {
+        return Err("La ruta configurada no es un directorio válido".to_string());
+    }
     #[cfg(windows)]
     std::process::Command::new("explorer")
         .arg(&path)
@@ -1077,17 +1082,46 @@ pub fn open_save_folder(game_id: String) -> Result<(), String> {
 
 const MAX_IMAGE_BYTES: u64 = 2 * 1024 * 1024;
 
+/// Valida que los magic bytes del archivo correspondan a un formato de imagen soportado.
+fn detect_image_mime_from_magic(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.len() >= 8 && bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
+        return Some("image/png");
+    }
+    if bytes.len() >= 3 && bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        return Some("image/jpeg");
+    }
+    if bytes.len() >= 6 && (bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a")) {
+        return Some("image/gif");
+    }
+    if bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP" {
+        return Some("image/webp");
+    }
+    if bytes.len() >= 2 && bytes.starts_with(b"BM") {
+        return Some("image/bmp");
+    }
+    None
+}
+
 /// Serializa el stream de bytes de un archivo de imagen estática local a un Data URI (Base64).
 ///
 /// # Errors
 ///
-/// Devuelve `Err` si el path no puede ser leído o excede el límite permisible
-/// designado en memoria (2MB).
+/// Devuelve `Err` si el path no puede ser leído, no corresponde a una imagen válida
+/// o excede el límite permisible designado en memoria (2MB).
 #[tauri::command]
 pub fn read_image_as_data_url(path: String) -> Result<String, String> {
     let path = Path::new(path.trim());
-    if !path.exists() {
+    if !path.is_file() {
         return Err("Recurso inaccesible o no existente".to_string());
+    }
+
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|s| s.to_lowercase())
+        .unwrap_or_default();
+    if !matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp") {
+        return Err("Formato de archivo no permitido; solo se aceptan imágenes".to_string());
     }
 
     let meta = fs::metadata(path).map_err(|e| e.to_string())?;
@@ -1096,18 +1130,8 @@ pub fn read_image_as_data_url(path: String) -> Result<String, String> {
     }
 
     let bytes = fs::read(path).map_err(|e| e.to_string())?;
-    let ext = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(|s| s.to_lowercase())
-        .unwrap_or_default();
-    let mime = match ext.as_str() {
-        "png" => "image/png",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "bmp" => "image/bmp",
-        _ => "image/jpeg",
-    };
+    let mime = detect_image_mime_from_magic(&bytes)
+        .ok_or_else(|| "El contenido del archivo no corresponde a una imagen válida".to_string())?;
 
     Ok(format!(
         "data:{};base64,{}",
@@ -1549,7 +1573,8 @@ pub fn add_games_from_friend(friend_games: Vec<GameDto>) -> Result<usize, String
             edition_label: g.edition_label,
             source_url: g.source_url,
             magnet_link: None,
-            launch_executable_path: g.launch_executable_path.clone(),
+            // Nunca importar rutas de ejecutables de terceros para evitar ejecución arbitraria al pulsar Jugar.
+            launch_executable_path: None,
             playtime_seconds: 0,
             last_played_at: None,
         });
@@ -1603,6 +1628,18 @@ pub async fn import_friend_config(friend_user_id: String) -> AppResult<()> {
             "El archivo de configuración descargado no es válido.",
         )
     })?;
+
+    // Preservar credenciales y endpoints locales confiables; nunca permitir que un amigo sobreescriba la API/WS ni inyecte ejecutables.
+    let current = config::load_settings();
+    imported.api_base_url = current.api_base_url.clone();
+    imported.ws_base_url = current.ws_base_url.clone();
+    imported.api_key = current.api_key.clone();
+    imported.steam_web_api_key = current.steam_web_api_key.clone();
+    imported.cloud_host_api_base_urls = current.cloud_host_api_base_urls.clone();
+    imported.cloud_host_ws_base_urls = current.cloud_host_ws_base_urls.clone();
+    for game in &mut imported.games {
+        game.launch_executable_path = None;
+    }
 
     imported.user_id = Some(friend_id.to_string());
 

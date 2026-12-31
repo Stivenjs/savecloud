@@ -55,6 +55,9 @@ export function renderWatchHtml({ clip, cdnUrl, watchUrl, defaultCoverUrl }: Ren
       ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${steamAppId}/header.jpg`
       : logoUrl);
   const safePosterImage = escapeHtml(posterImage);
+  const safeCdnUrl = escapeHtml(cdnUrl);
+  const safeWatchUrl = escapeHtml(watchUrl);
+  const safeContentType = escapeHtml(clip.contentType || "video/mp4");
 
   return `<!DOCTYPE html>
 <html lang="es" class="dark">
@@ -71,13 +74,13 @@ export function renderWatchHtml({ clip, cdnUrl, watchUrl, defaultCoverUrl }: Ren
   <meta property="og:title" content="Clip de ${safeGameTitle}">
   <meta property="og:description" content="Clip de ${safeGameTitle} compartido por ${safeUser} en SaveCloud">
   <meta property="og:type" content="video.other">
-  <meta property="og:video" content="${cdnUrl}">
-  <meta property="og:video:url" content="${cdnUrl}">
-  <meta property="og:video:secure_url" content="${cdnUrl}">
-  <meta property="og:video:type" content="${clip.contentType || "video/mp4"}">
+  <meta property="og:video" content="${safeCdnUrl}">
+  <meta property="og:video:url" content="${safeCdnUrl}">
+  <meta property="og:video:secure_url" content="${safeCdnUrl}">
+  <meta property="og:video:type" content="${safeContentType}">
   <meta property="og:video:width" content="1280">
   <meta property="og:video:height" content="720">
-  <meta property="og:url" content="${watchUrl}">
+  <meta property="og:url" content="${safeWatchUrl}">
   <meta name="theme-color" content="#006FEE">
 
   <meta property="og:image" content="${safePosterImage}">
@@ -90,11 +93,11 @@ export function renderWatchHtml({ clip, cdnUrl, watchUrl, defaultCoverUrl }: Ren
   <meta name="twitter:card" content="player">
   <meta name="twitter:title" content="Clip de ${safeGameTitle} - SaveCloud">
   <meta name="twitter:description" content="Mira este clip de ${safeGameTitle} compartido en SaveCloud">
-  <meta name="twitter:player" content="${watchUrl}">
+  <meta name="twitter:player" content="${safeWatchUrl}">
   <meta name="twitter:player:width" content="1280">
   <meta name="twitter:player:height" content="720">
-  <meta name="twitter:player:stream" content="${cdnUrl}">
-  <meta name="twitter:player:stream:content_type" content="${clip.contentType || "video/mp4"}">
+  <meta name="twitter:player:stream" content="${safeCdnUrl}">
+  <meta name="twitter:player:stream:content_type" content="${safeContentType}">
   <meta name="twitter:image" content="${safePosterImage}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -899,7 +902,7 @@ export function renderWatchHtml({ clip, cdnUrl, watchUrl, defaultCoverUrl }: Ren
         <span id="copyText" class="btn-label-mobile">Copiar Enlace</span>
       </button>
 
-      <button id="downloadBtn" onclick="downloadClipDirect('${cdnUrl}', '${safeFilename}')" class="action-btn btn-primary" title="Descargar Video">
+      <button id="downloadBtn" data-cdn-url="${safeCdnUrl}" data-filename="${safeFilename}" class="action-btn btn-primary" title="Descargar Video">
         <svg style="width: 0.95rem; height: 0.95rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
         </svg>
@@ -927,7 +930,7 @@ export function renderWatchHtml({ clip, cdnUrl, watchUrl, defaultCoverUrl }: Ren
     <div id="playerRoot" class="player-wrapper">
       <video
         id="videoEl"
-        src="${cdnUrl}"
+        src="${safeCdnUrl}"
         poster="${safePosterImage}"
         playsinline
         preload="metadata"
@@ -1534,6 +1537,15 @@ export function renderWatchHtml({ clip, cdnUrl, watchUrl, defaultCoverUrl }: Ren
         }, 2000);
       }).catch(() => {
         prompt('Copia este enlace:', url);
+      });
+    }
+
+    const downloadBtnEl = document.getElementById('downloadBtn');
+    if (downloadBtnEl) {
+      downloadBtnEl.addEventListener('click', () => {
+        const url = downloadBtnEl.getAttribute('data-cdn-url') || '';
+        const filename = downloadBtnEl.getAttribute('data-filename') || 'clip.mp4';
+        if (url) void downloadClipDirect(url, filename);
       });
     }
 

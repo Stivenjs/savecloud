@@ -123,14 +123,27 @@ export function useGamesSyncActions({
         refreshTimer = setTimeout(refreshAfterSync, 300);
       };
 
-      unlistenUpload = await listen("sync-upload-done", onGlobalSyncEvent);
-      unlistenDownload = await listen("sync-download-done", onGlobalSyncEvent);
-      unlistenFullBackup = await listen("full-backup-done", onGlobalSyncEvent);
+      const [uUpload, uDownload, uFullBackup] = await Promise.all([
+        listen("sync-upload-done", onGlobalSyncEvent),
+        listen("sync-download-done", onGlobalSyncEvent),
+        listen("full-backup-done", onGlobalSyncEvent),
+      ]);
+      if (cancelled) {
+        uUpload();
+        uDownload();
+        uFullBackup();
+        return;
+      }
+      unlistenUpload = uUpload;
+      unlistenDownload = uDownload;
+      unlistenFullBackup = uFullBackup;
     };
 
-    setupListeners();
+    let cancelled = false;
+    void setupListeners();
 
     return () => {
+      cancelled = true;
       if (refreshTimer) clearTimeout(refreshTimer);
       if (unlistenUpload) unlistenUpload();
       if (unlistenDownload) unlistenDownload();

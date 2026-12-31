@@ -4,7 +4,7 @@ import re
 import sys
 
 from crawler.core.firewall import TurnstileSolver
-from crawler.core.network import extract_host
+from crawler.core.network import extract_host, validate_public_http_url
 from crawler.extractors.base import BaseExtractor, ExtractionContext
 from crawler.utils.dom import DomHelper
 
@@ -91,7 +91,8 @@ class AkiraBoxExtractor(BaseExtractor):
 
                     # 3. Resolve 302 redirect to storage edge CDN
                     try:
-                        res = page.request.get(href, max_redirects=0)
+                        safe_href = validate_public_http_url(href)
+                        res = page.request.get(safe_href, max_redirects=0)
                         if res.status in (301, 302, 303, 307, 308):
                             cdn_location = res.headers.get("location")
                             if cdn_location and "/uploads/users/" in cdn_location:

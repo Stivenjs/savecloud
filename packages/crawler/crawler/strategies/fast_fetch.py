@@ -5,7 +5,9 @@ import sys
 from crawler.config import DEFAULT_HEADERS, FAST_FETCH_TIMEOUT_SECONDS
 from crawler.core.browser import BrowserManager
 from crawler.core.firewall import FirewallDetector
-from crawler.core.network import smart_referer
+from urllib.parse import urljoin
+
+from crawler.core.network import smart_referer, validate_public_http_url
 from crawler.core.reporter import CrawlerReporter
 from crawler.core.session import SessionManager
 from crawler.extractors.base import BaseExtractor, ExtractionContext
@@ -41,12 +43,24 @@ class FastFetchStrategy(FetchStrategy):
             kwargs: dict = {
                 "headers": headers,
                 "timeout": FAST_FETCH_TIMEOUT_SECONDS,
-                "follow_redirects": True,
+                "follow_redirects": False,
             }
             if session_cookies:
                 kwargs["cookies"] = session_cookies
 
-            res = fetcher.get(url, **kwargs)
+            current_url = validate_public_http_url(url)
+            res = None
+            for _ in range(6):
+                res = fetcher.get(current_url, **kwargs)
+                status = getattr(res, "status", None) or getattr(res, "status_code", 200)
+                if status in (301, 302, 303, 307, 308):
+                    resp_headers = getattr(res, "headers", {}) or {}
+                    loc = resp_headers.get("location") or resp_headers.get("Location")
+                    if not loc:
+                        break
+                    current_url = validate_public_http_url(urljoin(current_url, loc))
+                    continue
+                break
             body = extract_body(res)
             valid = FirewallDetector.validate_content(body, context.expect_json)
             if valid:

@@ -1,6 +1,6 @@
 import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
 import { AlertTriangle, CloudDownload } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import type { DownloadConflict } from "@services/tauri";
 import { formatGameDisplayName } from "@utils/gameImage";
 
@@ -50,12 +50,13 @@ export function DownloadConflictModal({
           {t("library.downloadConflict.title")}
         </ModalHeader>
         <ModalBody>
-          <p
-            className="text-default-600"
-            dangerouslySetInnerHTML={{
-              __html: t("library.downloadConflict.desc", { count: conflicts.length, gameName }),
-            }}
-          />
+          <p className="text-default-600">
+            <Trans
+              i18nKey="library.downloadConflict.desc"
+              values={{ count: conflicts.length, gameName }}
+              components={{ strong: <strong /> }}
+            />
+          </p>
           <ul className="max-h-48 space-y-2 overflow-y-auto rounded-lg bg-default-100 p-3">
             {conflicts.slice(0, 10).map((c, i) => (
               <li key={i} className="flex flex-col gap-0.5 text-sm">

@@ -10,7 +10,7 @@ use std::fmt::Debug;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::watch;
 use tokio_tungstenite::tungstenite::Message;
-use tokio_tungstenite::{accept_async, WebSocketStream};
+use tokio_tungstenite::WebSocketStream;
 
 /// Servidor local WebSocket de alta eficiencia para transmitir tramas de video al reproductor del frontend.
 ///
@@ -163,7 +163,36 @@ async fn run_server_loop(
             log::warn!("[VideoServer] No se pudo establecer TCP_NODELAY en el socket: {err}");
         }
 
-        let mut ws_stream = match accept_async(stream).await {
+        let mut ws_stream = match tokio_tungstenite::accept_hdr_async(
+            stream,
+            |req: &tokio_tungstenite::tungstenite::handshake::server::Request,
+             resp: tokio_tungstenite::tungstenite::handshake::server::Response| {
+                // Prevenir Cross-Site WebSocket Hijacking (CSWSH): si el cliente envía Origin,
+                // exigir que provenga exclusivamente del webview Tauri o localhost.
+                if let Some(origin) = req.headers().get("origin").and_then(|v| v.to_str().ok()) {
+                    let allowed = origin == "http://tauri.localhost"
+                        || origin == "https://tauri.localhost"
+                        || origin == "tauri://localhost"
+                        || origin.starts_with("http://localhost:")
+                        || origin.starts_with("http://127.0.0.1:")
+                        || origin == "http://localhost"
+                        || origin == "http://127.0.0.1";
+                    if !allowed {
+                        log::warn!("[VideoServer] Conexión WebSocket rechazada por Origin no permitido: {origin}");
+                        let mut err_resp =
+                            tokio_tungstenite::tungstenite::handshake::server::ErrorResponse::new(
+                                Some("Forbidden Origin".into()),
+                            );
+                        *err_resp.status_mut() =
+                            tokio_tungstenite::tungstenite::http::StatusCode::FORBIDDEN;
+                        return Err(err_resp);
+                    }
+                }
+                Ok(resp)
+            },
+        )
+        .await
+        {
             Ok(ws) => ws,
             Err(err) => {
                 log::warn!("[VideoServer] Fallo en el handshake WebSocket: {err}");
@@ -213,9 +242,12 @@ async fn run_server_loop(
 async fn send_codec_init(
     ws_stream: &mut WebSocketStream<TcpStream>,
     codec_name: &str,
-) -> Result<(), tokio_tungstenite::tungstenite::Error> {
+) -> Result<(), Box<tokio_tungstenite::tungstenite::Error>> {
     let payload = format!(r#"{{"type":"codec_init","codec":"{codec_name}"}}"#);
-    ws_stream.send(Message::Text(payload.into())).await
+    ws_stream
+        .send(Message::Text(payload.into()))
+        .await
+        .map_err(Box::new)
 }
 
 /// Purga de manera no bloqueante las tramas de video atascadas en el canal.

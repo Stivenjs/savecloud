@@ -63,7 +63,11 @@ pub fn init_states_and_background_tasks(app: &mut App) -> Result<(), Box<dyn std
         .path()
         .data_dir()
         .map(|base| base.join("SaveCloud").join("plugins"))
-        .unwrap_or_else(|_| std::env::current_dir().unwrap().join("plugins"));
+        .unwrap_or_else(|_| {
+            std::env::current_dir()
+                .unwrap_or_else(|_| std::env::temp_dir())
+                .join("plugins")
+        });
 
     if !plugins_dir.exists() {
         let _ = std::fs::create_dir_all(&plugins_dir);
@@ -109,23 +113,29 @@ pub fn init_states_and_background_tasks(app: &mut App) -> Result<(), Box<dyn std
             loop {
                 tokio::select! {
                     _ = token.cancelled() => {
-                        let _ = db_for_maintenance.checkpoint_truncate();
-                        let _ = db_for_maintenance.compact_if_fragmented(
-                            AppDb::DEFAULT_MIN_PAGES_FOR_COMPACTION,
-                            AppDb::DEFAULT_FRAGMENTATION_THRESHOLD_PERCENT,
-                        );
-                        let _ = db_for_maintenance.shrink_memory();
-                        memory::trim_working_set();
+                        let db_bg = db_for_maintenance.clone();
+                        let _ = tokio::task::spawn_blocking(move || {
+                            let _ = db_bg.checkpoint_truncate();
+                            let _ = db_bg.compact_if_fragmented(
+                                AppDb::DEFAULT_MIN_PAGES_FOR_COMPACTION,
+                                AppDb::DEFAULT_FRAGMENTATION_THRESHOLD_PERCENT,
+                            );
+                            let _ = db_bg.shrink_memory();
+                            memory::trim_working_set();
+                        }).await;
                         guard.complete();
                         break;
                     }
                     _ = ticker.tick() => {
-                        let _ = db_for_maintenance.compact_if_fragmented(
-                            AppDb::DEFAULT_MIN_PAGES_FOR_COMPACTION,
-                            AppDb::DEFAULT_FRAGMENTATION_THRESHOLD_PERCENT,
-                        );
-                        let _ = db_for_maintenance.shrink_memory();
-                        memory::trim_working_set();
+                        let db_bg = db_for_maintenance.clone();
+                        let _ = tokio::task::spawn_blocking(move || {
+                            let _ = db_bg.compact_if_fragmented(
+                                AppDb::DEFAULT_MIN_PAGES_FOR_COMPACTION,
+                                AppDb::DEFAULT_FRAGMENTATION_THRESHOLD_PERCENT,
+                            );
+                            let _ = db_bg.shrink_memory();
+                            memory::trim_working_set();
+                        }).await;
                     }
                 }
             }
@@ -160,7 +170,7 @@ pub fn init_states_and_background_tasks(app: &mut App) -> Result<(), Box<dyn std
     let temp_base = std::env::temp_dir();
     let current_timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
+        .unwrap_or_default()
         .as_millis();
     let session_name = format!("SaveCloud-torrents-{}", current_timestamp);
     let torrent_dir = temp_base.join(&session_name);

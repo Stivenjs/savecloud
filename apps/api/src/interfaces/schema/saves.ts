@@ -86,7 +86,7 @@ export type InitMultipartPartUrlsBody = Static<typeof InitMultipartPartUrlsSchem
 export const GetPartUrlsSchema = Type.Object({
   key: Type.String({ minLength: 1 }),
   uploadId: Type.String({ minLength: 1 }),
-  partNumbers: Type.Array(Type.Integer({ minimum: 1, maximum: 10000 }), { minItems: 1 }),
+  partNumbers: Type.Array(Type.Integer({ minimum: 1, maximum: 10000 }), { minItems: 1, maxItems: 200 }),
 });
 export type GetPartUrlsBody = Static<typeof GetPartUrlsSchema>;
 

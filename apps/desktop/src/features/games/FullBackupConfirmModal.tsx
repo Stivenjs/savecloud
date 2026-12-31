@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
 import { Archive } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { formatGameDisplayName } from "@utils/gameImage";
 import type { ConfiguredGame } from "@app-types/config";
 
@@ -37,12 +37,9 @@ export function FullBackupConfirmModal({ isOpen, onClose, game, onConfirm }: Ful
         </ModalHeader>
         <ModalBody className="space-y-4">
           {game && (
-            <p
-              className="text-default-600"
-              dangerouslySetInnerHTML={{
-                __html: t("library.fullBackup.intro", { gameName }),
-              }}
-            />
+            <p className="text-default-600">
+              <Trans i18nKey="library.fullBackup.intro" values={{ gameName }} components={{ strong: <strong /> }} />
+            </p>
           )}
           <div className="rounded-lg bg-default-100 p-4 text-sm text-default-600">
             <p className="font-medium text-foreground">{t("library.fullBackup.purposeTitle")}</p>

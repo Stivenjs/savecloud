@@ -67,6 +67,7 @@ function Resolve-RemoteSourcesPath {
                 Select-Object -First 1
             if (
                 -not [string]::IsNullOrWhiteSpace($activeId) -and
+                $activeId -notin @('.', '..') -and
                 [System.IO.Path]::GetFileName($activeId) -eq $activeId -and
                 $null -ne $activeProfile
             ) {
@@ -111,7 +112,7 @@ function Get-SourceIdSet {
     param([object[]]$Sources)
     $ids = @{}
     foreach ($source in $Sources) {
-        $id = [string]$source.id
+        $id = if ($source -is [string]) { $source } else { [string]$source.id }
         if (-not [string]::IsNullOrWhiteSpace($id)) { $ids[$id] = $true }
     }
     return $ids
