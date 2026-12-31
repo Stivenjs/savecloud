@@ -122,16 +122,62 @@ struct AudioStreamState {
     channels: u16,
 }
 
-/// Reproductor de audio nativo CPAL. Mantiene activo el stream de hardware.
-struct NativeAudioPlayer {
-    _stream: cpal::Stream,
+/// Comandos enviados al hilo OS dedicado que posee el `cpal::Stream` (no-Send/no-Sync).
+/// Garantiza afinidad estricta de hilo para COM/WASAPI (Windows) y CoreAudio (macOS).
+enum AudioThreadCmd {
+    Init {
+        sample_rate: u32,
+        channels: u16,
+        preferred_device: Option<String>,
+        reply: std::sync::mpsc::SyncSender<Option<HeapProd<i16>>>,
+    },
+    Play,
+    Pause,
+    Cleanup,
 }
 
-unsafe impl Send for NativeAudioPlayer {}
-unsafe impl Sync for NativeAudioPlayer {}
-
 static AUDIO_STATE: Lazy<Mutex<Option<AudioStreamState>>> = Lazy::new(|| Mutex::new(None));
-static NATIVE_PLAYER: Lazy<Mutex<Option<NativeAudioPlayer>>> = Lazy::new(|| Mutex::new(None));
+static AUDIO_THREAD_TX: Lazy<std::sync::mpsc::Sender<AudioThreadCmd>> = Lazy::new(|| {
+    let (tx, rx) = std::sync::mpsc::channel::<AudioThreadCmd>();
+    let _ = std::thread::Builder::new()
+        .name("savecloud-cpal-audio".to_string())
+        .spawn(move || {
+            let mut active_stream: Option<cpal::Stream> = None;
+            while let Ok(cmd) = rx.recv() {
+                match cmd {
+                    AudioThreadCmd::Init {
+                        sample_rate,
+                        channels,
+                        preferred_device,
+                        reply,
+                    } => {
+                        drop(active_stream.take());
+                        let (stream_opt, producer_opt) =
+                            match init_cpal_player(sample_rate, channels, preferred_device.as_deref()) {
+                                Some((st, pr)) => (Some(st), Some(pr)),
+                                None => (None, None),
+                            };
+                        active_stream = stream_opt;
+                        let _ = reply.send(producer_opt);
+                    }
+                    AudioThreadCmd::Play => {
+                        if let Some(stream) = active_stream.as_ref() {
+                            let _ = stream.play();
+                        }
+                    }
+                    AudioThreadCmd::Pause => {
+                        if let Some(stream) = active_stream.as_ref() {
+                            let _ = stream.pause();
+                        }
+                    }
+                    AudioThreadCmd::Cleanup => {
+                        active_stream = None;
+                    }
+                }
+            }
+        });
+    tx
+});
 static AUDIO_FRAME_COUNT: AtomicU64 = AtomicU64::new(0);
 static IS_PLAYING: AtomicBool = AtomicBool::new(false);
 static PREBUFFER_READY: AtomicBool = AtomicBool::new(false);
@@ -424,17 +470,16 @@ pub unsafe extern "C" fn ar_init(
     };
 
     let settings = crate::config::load_settings();
-    let preferred_audio_device = settings.audio_output_device.as_deref();
+    let preferred_audio_device = settings.audio_output_device.clone();
 
-    let (stream_opt, producer_opt) = match init_cpal_player(sample_rate, 2, preferred_audio_device)
-    {
-        Some((st, pr)) => (Some(st), Some(pr)),
-        None => (None, None),
-    };
-
-    if let Ok(mut player_guard) = NATIVE_PLAYER.lock() {
-        *player_guard = stream_opt.map(|stream| NativeAudioPlayer { _stream: stream });
-    }
+    let (reply_tx, reply_rx) = std::sync::mpsc::sync_channel(1);
+    let _ = AUDIO_THREAD_TX.send(AudioThreadCmd::Init {
+        sample_rate,
+        channels: 2,
+        preferred_device: preferred_audio_device,
+        reply: reply_tx,
+    });
+    let producer_opt = reply_rx.recv().ok().flatten();
 
     let state = AudioStreamState {
         stereo_decoder,
@@ -457,11 +502,7 @@ pub unsafe extern "C" fn ar_init(
 pub unsafe extern "C" fn ar_start() {
     log::info!("Moonlight Audio: Start");
     IS_PLAYING.store(true, Ordering::SeqCst);
-    if let Ok(guard) = NATIVE_PLAYER.lock() {
-        if let Some(player) = guard.as_ref() {
-            let _ = player._stream.play();
-        }
-    }
+    let _ = AUDIO_THREAD_TX.send(AudioThreadCmd::Play);
 }
 
 /// # Safety
@@ -469,11 +510,7 @@ pub unsafe extern "C" fn ar_start() {
 pub unsafe extern "C" fn ar_stop() {
     log::info!("Moonlight Audio: Stop");
     IS_PLAYING.store(false, Ordering::SeqCst);
-    if let Ok(guard) = NATIVE_PLAYER.lock() {
-        if let Some(player) = guard.as_ref() {
-            let _ = player._stream.pause();
-        }
-    }
+    let _ = AUDIO_THREAD_TX.send(AudioThreadCmd::Pause);
 }
 
 /// # Safety
@@ -481,9 +518,7 @@ pub unsafe extern "C" fn ar_stop() {
 pub unsafe extern "C" fn ar_cleanup() {
     log::info!("Moonlight Audio: Cleanup");
     IS_PLAYING.store(false, Ordering::SeqCst);
-    if let Ok(mut guard) = NATIVE_PLAYER.lock() {
-        *guard = None;
-    }
+    let _ = AUDIO_THREAD_TX.send(AudioThreadCmd::Cleanup);
     if let Ok(mut guard) = AUDIO_STATE.lock() {
         *guard = None;
     }

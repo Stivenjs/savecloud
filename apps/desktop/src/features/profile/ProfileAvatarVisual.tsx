@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import Avatar from "react-nice-avatar";
-import { parseLegacyNiceAvatarHtml, parseNiceAvatarConfig } from "@features/profile/niceAvatar";
+import { parseNiceAvatarConfig } from "@features/profile/niceAvatar";
 import { resolveProfileAsset, isProfileVideoSource } from "@utils/profileMedia";
 import { useAppVisibility } from "@hooks/useAppVisibility";
 
@@ -32,11 +32,6 @@ export function ProfileAvatarVisual({
   const niceAvatarConfig = parseNiceAvatarConfig(rawAvatar);
   if (niceAvatarConfig) {
     return <Avatar className={className} shape="square" {...niceAvatarConfig} />;
-  }
-
-  const legacyHtml = parseLegacyNiceAvatarHtml(rawAvatar);
-  if (legacyHtml) {
-    return <div className={className} dangerouslySetInnerHTML={{ __html: legacyHtml }} aria-label={alt} />;
   }
 
   const asset = resolveProfileAsset(rawAvatar);

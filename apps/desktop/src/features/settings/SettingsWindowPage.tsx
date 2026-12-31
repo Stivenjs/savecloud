@@ -31,14 +31,11 @@ export function SettingsWindowPage() {
   }, [t]);
 
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    void listen<SavecloudSettingsChromePayload>(SAVECLOUD_SETTINGS_CHROME_EVENT, (e) => {
+    const p = listen<SavecloudSettingsChromePayload>(SAVECLOUD_SETTINGS_CHROME_EVENT, (e) => {
       setHideTitleBar(!!e.payload?.hideTitleBar);
-    }).then((fn) => {
-      unlisten = fn;
     });
     return () => {
-      unlisten?.();
+      void p.then((fn) => fn());
     };
   }, []);
 

@@ -112,13 +112,13 @@ Resources:
         Fn::Sub: "savecloud-allow-backups-only-${sls:stage, 'dev'}"
       AutoPublish: true
       FunctionConfig:
-        Comment: "Block all CloudFront paths except */backups/*"
+        Comment: "Block all CloudFront paths except /clips/*"
         Runtime: cloudfront-js-1.0
       FunctionCode: |
         function handler(event) {
           var request = event.request;
           var uri = request.uri || "";
-          if (uri.indexOf("/backups/") !== -1 || uri.indexOf("/clips/") !== -1) {
+          if (uri.indexOf("/clips/") === 0) {
             return request;
           }
 

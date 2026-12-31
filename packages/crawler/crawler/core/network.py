@@ -1,5 +1,7 @@
 """Network request routing, ad-blocking, asset filtering, and referer resolution."""
 
+import ipaddress
+import socket
 from urllib.parse import urlparse
 
 from crawler.config import (
@@ -9,6 +11,41 @@ from crawler.config import (
     DEFAULT_USER_AGENT,
     IGNORED_EXTENSIONS,
 )
+
+
+def validate_public_http_url(url: str) -> str:
+    """Validates that a URL uses http/https and resolves only to public IP addresses (prevents SSRF & file://)."""
+    trimmed = (url or "").strip()
+    parsed = urlparse(trimmed)
+    if parsed.scheme.lower() not in ("http", "https"):
+        raise ValueError(f"Unsupported URL scheme: {parsed.scheme!r}")
+    hostname = parsed.hostname
+    if not hostname:
+        raise ValueError("URL is missing a hostname")
+    if hostname.lower() in ("localhost", "localhost.localdomain"):
+        raise ValueError(f"Blocked loopback hostname: {hostname}")
+
+    try:
+        addr_infos = socket.getaddrinfo(hostname, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ValueError(f"Could not resolve hostname {hostname!r}: {exc}") from exc
+
+    if not addr_infos:
+        raise ValueError(f"No IP addresses resolved for {hostname!r}")
+
+    for _, _, _, _, sockaddr in addr_infos:
+        ip = ipaddress.ip_address(sockaddr[0])
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_multicast
+            or ip.is_reserved
+            or ip.is_unspecified
+        ):
+            raise ValueError(f"Blocked non-public IP {ip} for hostname {hostname!r}")
+
+    return trimmed
 
 
 def build_headers(

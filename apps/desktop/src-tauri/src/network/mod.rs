@@ -108,6 +108,8 @@ const DATA_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 pub static API_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
     reqwest::Client::builder()
         .user_agent(USER_AGENT)
+        // Deshabilitar redirecciones automáticas para evitar fugas de `x-api-key` y `x-user-id` hacia terceros.
+        .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(30))
         .connect_timeout(Duration::from_secs(10))
         .tcp_nodelay(true)

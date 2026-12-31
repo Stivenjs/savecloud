@@ -129,20 +129,16 @@ pub fn normalize_base_url(input: &str) -> String {
         return s;
     }
 
-    if is_local_net(&s) {
-        if s.starts_with("https://") {
-            return format!("http://{}", s.trim_start_matches("https://"));
-        }
-        if !s.starts_with("http://") {
-            return format!("http://{}", s);
-        }
-        return s;
-    }
-
+    // Nunca degradar un esquema explícito `https://` a `http://`.
     if s.starts_with("https://") || s.starts_with("http://") {
         return s;
     }
-    format!("http://{}", s)
+
+    if is_local_net(&s) {
+        return format!("http://{}", s);
+    }
+
+    format!("https://{}", s)
 }
 
 pub fn normalize_ws_url(input: &str) -> String {
@@ -151,22 +147,7 @@ pub fn normalize_ws_url(input: &str) -> String {
         return s;
     }
 
-    if is_local_net(&s) {
-        if s.starts_with("wss://") {
-            return format!("ws://{}", s.trim_start_matches("wss://"));
-        }
-        if s.starts_with("https://") {
-            return format!("ws://{}", s.trim_start_matches("https://"));
-        }
-        if s.starts_with("http://") {
-            return format!("ws://{}", s.trim_start_matches("http://"));
-        }
-        if s.starts_with("ws://") {
-            return s;
-        }
-        return format!("ws://{}", s);
-    }
-
+    // Nunca degradar un esquema explícito `wss://` o `https://` a `ws://`.
     if s.starts_with("ws://") || s.starts_with("wss://") {
         return s;
     }
@@ -176,7 +157,12 @@ pub fn normalize_ws_url(input: &str) -> String {
     if s.starts_with("http://") {
         return format!("ws://{}", s.trim_start_matches("http://"));
     }
-    format!("ws://{}", s)
+
+    if is_local_net(&s) {
+        return format!("ws://{}", s);
+    }
+
+    format!("wss://{}", s)
 }
 
 #[derive(Debug, Serialize, Deserialize)]

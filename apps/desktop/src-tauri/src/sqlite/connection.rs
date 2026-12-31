@@ -174,8 +174,8 @@ impl AppDb {
     #[allow(dead_code)]
     pub fn compact_into(&self, output_path: &str) -> Result<(), SqliteError> {
         self.with_conn(|conn| {
-            let query = format!("VACUUM INTO '{}';", output_path);
-            conn.execute_batch(&query)
+            conn.execute("VACUUM INTO ?1", rusqlite::params![output_path])?;
+            Ok(())
         })
     }
 
@@ -194,10 +194,18 @@ impl AppDb {
     /// # Errors
     /// Propaga cualquier [`SqliteError`] devuelto por [`Self::with_conn`].
     pub fn checkpoint(&self, mode: &str) -> Result<(), SqliteError> {
-        self.with_conn(|conn| {
-            let query = format!("PRAGMA wal_checkpoint({});", mode);
-            conn.execute_batch(&query)
-        })
+        let pragma_sql = match mode.trim().to_ascii_uppercase().as_str() {
+            "PASSIVE" => "PRAGMA wal_checkpoint(PASSIVE);",
+            "FULL" => "PRAGMA wal_checkpoint(FULL);",
+            "RESTART" => "PRAGMA wal_checkpoint(RESTART);",
+            "TRUNCATE" => "PRAGMA wal_checkpoint(TRUNCATE);",
+            _ => {
+                return Err(SqliteError::Rusqlite(rusqlite::Error::InvalidParameterName(
+                    mode.to_string(),
+                )));
+            }
+        };
+        self.with_conn(|conn| conn.execute_batch(pragma_sql))
     }
 
     /// Ejecuta `wal_checkpoint(TRUNCATE)` para compactar el WAL al mínimo.

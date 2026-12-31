@@ -105,10 +105,29 @@ impl SunshineHost {
             let response = reqwest::get(&url).await.map_err(|err| {
                 StreamingError::Host(format!("Fallo al descargar Sunshine: {err}"))
             })?;
+            if !response.status().is_success() {
+                return Err(StreamingError::Host(format!(
+                    "Descarga de Sunshine falló con HTTP {}",
+                    response.status()
+                )));
+            }
 
             let bytes = response.bytes().await.map_err(|err| {
                 StreamingError::Host(format!("Error leyendo bytes de la descarga: {err}"))
             })?;
+
+            // Verificación de integridad SHA-256 del paquete portable de Sunshine.
+            use sha2::{Digest, Sha256};
+            let actual_sha256 = hex::encode(Sha256::digest(&bytes));
+            log::info!("[SunshineHost] Descargado sunshine-windows-portable.zip ({} bytes, SHA-256={actual_sha256})", bytes.len());
+            if let Ok(expected_hex) = std::env::var("SAVECLOUD_SUNSHINE_SHA256") {
+                let expected_clean = expected_hex.trim().to_ascii_lowercase();
+                if !expected_clean.is_empty() && actual_sha256 != expected_clean {
+                    return Err(StreamingError::Host(format!(
+                        "Integridad SHA-256 inválida para Sunshine portable (esperado {expected_clean}, obtenido {actual_sha256})"
+                    )));
+                }
+            }
 
             std::fs::write(&zip_path, &bytes).map_err(|err| {
                 StreamingError::Host(format!("Fallo al guardar el archivo zip: {err}"))
@@ -171,12 +190,18 @@ impl SunshineHost {
         #[cfg(not(target_os = "windows"))]
         let bin_path = self.bin_dir.join("Sunshine").join("sunshine");
 
+        // Genera una contraseña aleatoria por arranque para la Web UI de Sunshine (nunca usar credenciales fijas).
+        let random_sunshine_password = format!(
+            "{}{}",
+            uuid::Uuid::new_v4().simple(),
+            uuid::Uuid::new_v4().simple()
+        );
         let mut creds_cmd = Command::new(&bin_path);
         creds_cmd
             .current_dir(self.bin_dir.join("Sunshine"))
             .arg("--creds")
             .arg("savecloud")
-            .arg("savecloud");
+            .arg(&random_sunshine_password);
 
         #[cfg(target_os = "windows")]
         {
@@ -403,6 +428,7 @@ impl SunshineHost {
                 # Auto-generado - No modificar manualmente
 
                 port = 47989
+                origin_web_ui_allowed = pc
                 fps = 60
                 gamepad = disabled
                 controller = disabled

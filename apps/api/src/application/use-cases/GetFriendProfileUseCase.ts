@@ -49,12 +49,14 @@ export class GetFriendProfileUseCase {
    * @returns El perfil procesado y normalizado.
    */
   async execute(requesterUserId: string, targetUserId: string): Promise<FriendProfileDto> {
-    const allUsers = await this.saveRepository.listAllUsers();
-
-    const realTargetUserId = this.findClosestUser(targetUserId, allUsers);
-
-    if (!realTargetUserId) {
+    const cleanTarget = targetUserId.trim();
+    if (!cleanTarget) {
       throw new ApplicationError("NOT_FOUND", "El usuario no tiene una configuración guardada en la nube.");
+    }
+
+    const realTargetUserId = await this.resolveAuthorizedPeerUserId(requesterUserId, cleanTarget);
+    if (!realTargetUserId) {
+      throw new ApplicationError("FORBIDDEN", "No tienes permiso para ver el perfil de este usuario.");
     }
 
     const storageUserId = await this.resolveStorageUserId(realTargetUserId);
@@ -82,6 +84,7 @@ export class GetFriendProfileUseCase {
     const data = this.normalizeConfig(JSON.parse(jsonString));
 
     const allowVisual = await this.checkPrivacyPermissions(requesterUserId, realTargetUserId, data);
+    const isSelf = requesterUserId === realTargetUserId;
 
     const totalPlaytime = data.games.reduce(
       (sum: number, g: { playtimeSeconds?: number }) => sum + (g.playtimeSeconds ?? 0),
@@ -99,76 +102,50 @@ export class GetFriendProfileUseCase {
       games: data.games.map((g: { playtimeSeconds: number; paths: string[] }) => ({
         ...g,
         playtimeSeconds: g.playtimeSeconds ?? 0,
-        paths: g.paths ?? [],
+        // Nunca exponer rutas locales del sistema de archivos del amigo a otros usuarios.
+        paths: isSelf ? (g.paths ?? []) : [],
       })),
     };
   }
 
   /**
-   * Lógica avanzada a prueba de errores: Ignora prefijos de S3, perdona mayúsculas,
-   * espacios, nombres incompletos Y errores de ortografía o tipeo (Levenshtein).
+   * Resuelve el identificador exacto del usuario objetivo únicamente dentro de los
+   * pares que comparten una nube activa con `requesterUserId`, evitando enumeración
+   * global de usuarios o acceso entre tenants no relacionados.
    */
-  private findClosestUser(target: string, availableS3Folders: string[]): string | null {
-    const cleanTarget = target.trim().toLowerCase();
-    if (!cleanTarget) return null;
+  private async resolveAuthorizedPeerUserId(requesterUserId: string, targetUserId: string): Promise<string | null> {
+    if (requesterUserId === targetUserId || requesterUserId.toLowerCase() === targetUserId.toLowerCase()) {
+      return requesterUserId;
+    }
 
-    const mappedUsers = availableS3Folders.map((folder) => {
-      const realName = folder.split("::member::").pop() || folder;
-      return {
-        realName,
-        searchableName: realName.toLowerCase(),
-      };
-    });
+    const lowerTarget = targetUserId.toLowerCase();
+    const authorizedPeers = new Set<string>();
 
-    const exactMatch = mappedUsers.find((u) => u.searchableName === cleanTarget);
-    if (exactMatch) return exactMatch.realName;
+    const [asHostMemberships, asMemberMemberships] = await Promise.all([
+      this.inviteRepository.listMembershipsForHost(requesterUserId),
+      this.inviteRepository.listMembershipsForMember(requesterUserId),
+    ]);
 
-    const partialMatch = mappedUsers.find((u) => u.searchableName.includes(cleanTarget));
-    if (partialMatch) return partialMatch.realName;
+    for (const membership of asHostMemberships) {
+      if (membership.active) authorizedPeers.add(membership.memberUserId);
+    }
 
-    let bestMatch = null;
-    let lowestDistance = Infinity;
-    const maxErrors = cleanTarget.length <= 4 ? 1 : 2;
-
-    for (const u of mappedUsers) {
-      const distance = this.levenshteinDistance(cleanTarget, u.searchableName);
-
-      if (distance <= maxErrors && distance < lowestDistance) {
-        lowestDistance = distance;
-        bestMatch = u.realName;
+    for (const membership of asMemberMemberships) {
+      if (!membership.active) continue;
+      authorizedPeers.add(membership.hostUserId);
+      const coMembers = await this.inviteRepository.listMembershipsForHost(membership.hostUserId);
+      for (const coMember of coMembers) {
+        if (coMember.active) authorizedPeers.add(coMember.memberUserId);
       }
     }
 
-    return bestMatch;
-  }
-
-  /**
-   * Calcula matemáticamente los errores ortográficos entre dos textos (Distancia de Levenshtein).
-   * Determina cuántas letras hay que insertar, eliminar o sustituir para que 'a' sea igual a 'b'.
-   * @private
-   */
-  private levenshteinDistance(a: string, b: string): number {
-    if (a.length === 0) return b.length;
-    if (b.length === 0) return a.length;
-
-    const matrix = Array(b.length + 1)
-      .fill(null)
-      .map(() => Array(a.length + 1).fill(null));
-
-    for (let i = 0; i <= a.length; i += 1) matrix[0][i] = i;
-    for (let j = 0; j <= b.length; j += 1) matrix[j][0] = j;
-
-    for (let j = 1; j <= b.length; j += 1) {
-      for (let i = 1; i <= a.length; i += 1) {
-        const indicator = a[i - 1] === b[j - 1] ? 0 : 1;
-        matrix[j][i] = Math.min(
-          matrix[j][i - 1] + 1, // inserción
-          matrix[j - 1][i] + 1, // eliminación
-          matrix[j - 1][i - 1] + indicator // sustitución
-        );
+    for (const peer of authorizedPeers) {
+      if (peer === targetUserId || peer.toLowerCase() === lowerTarget) {
+        return peer;
       }
     }
-    return matrix[b.length][a.length];
+
+    return null;
   }
 
   /**

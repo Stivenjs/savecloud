@@ -81,22 +81,50 @@ pub extern "C" fn PltEncryptMessage(
     output_data_ptr: *mut u8,
     output_data_length_ptr: *mut i32,
 ) -> bool {
-    if ctx_ptr.is_null() {
+    if ctx_ptr.is_null() || output_data_ptr.is_null() || output_data_length_ptr.is_null() {
+        return false;
+    }
+
+    let Ok(key_len_usize) = usize::try_from(key_length) else {
+        return false;
+    };
+    let Ok(iv_len_usize) = usize::try_from(iv_length) else {
+        return false;
+    };
+    let Ok(tag_len_usize) = usize::try_from(tag_length) else {
+        return false;
+    };
+
+    if (key_len_usize > 0 && key_ptr.is_null()) || (iv_len_usize > 0 && iv_ptr.is_null()) {
         return false;
     }
 
     let ctx = unsafe { &mut *(ctx_ptr as *mut RustCryptoContext) };
 
-    let key = unsafe { slice::from_raw_parts(key_ptr, key_length as usize) };
-    let iv = unsafe { slice::from_raw_parts(iv_ptr, iv_length as usize) };
+    let key = if key_len_usize > 0 {
+        unsafe { slice::from_raw_parts(key_ptr, key_len_usize) }
+    } else {
+        &[]
+    };
+    let iv = if iv_len_usize > 0 {
+        unsafe { slice::from_raw_parts(iv_ptr, iv_len_usize) }
+    } else {
+        &[]
+    };
     let input = if !input_data_ptr.is_null() && input_data_length > 0 {
-        unsafe { slice::from_raw_parts(input_data_ptr, input_data_length as usize) }
+        let Ok(in_len) = usize::try_from(input_data_length) else {
+            return false;
+        };
+        unsafe { slice::from_raw_parts(input_data_ptr, in_len) }
     } else {
         &[]
     };
 
     let out_len_ptr = unsafe { &mut *output_data_length_ptr };
-    let output = unsafe { slice::from_raw_parts_mut(output_data_ptr, *out_len_ptr as usize) };
+    let Ok(out_cap) = usize::try_from(*out_len_ptr) else {
+        return false;
+    };
+    let output = unsafe { slice::from_raw_parts_mut(output_data_ptr, out_cap) };
 
     if !ctx.initialized {
         ctx.algorithm = algorithm;
@@ -151,18 +179,21 @@ pub extern "C" fn PltEncryptMessage(
         };
 
         // ciphertext = [datos encriptados] + [tag de 16 bytes]
-        let tag_len = tag_length as usize;
+        let tag_len = tag_len_usize;
         if ciphertext.len() < tag_len {
             return false;
         }
         let enc_len = ciphertext.len() - tag_len;
+        if enc_len > output.len() {
+            return false;
+        }
 
         output[..enc_len].copy_from_slice(&ciphertext[..enc_len]);
-        if !tag_ptr.is_null() {
+        if !tag_ptr.is_null() && tag_len > 0 {
             let tag = unsafe { slice::from_raw_parts_mut(tag_ptr, tag_len) };
             tag.copy_from_slice(&ciphertext[enc_len..]);
         }
-        *out_len_ptr = enc_len as i32;
+        *out_len_ptr = i32::try_from(enc_len).unwrap_or(0);
         return true;
     } else if algorithm == ALGORITHM_AES_CBC {
         // En AES-CBC moonlight provee el buffer input modificado o requiere PKCS7
@@ -190,8 +221,11 @@ pub extern "C" fn PltEncryptMessage(
             return false;
         }
 
+        if out_blocks.len() > output.len() {
+            return false;
+        }
         output[..out_blocks.len()].copy_from_slice(&out_blocks);
-        *out_len_ptr = out_blocks.len() as i32;
+        *out_len_ptr = i32::try_from(out_blocks.len()).unwrap_or(0);
         return true;
     }
 
@@ -214,22 +248,49 @@ pub extern "C" fn PltDecryptMessage(
     output_data_ptr: *mut u8,
     output_data_length_ptr: *mut i32,
 ) -> bool {
-    if ctx_ptr.is_null() {
+    if ctx_ptr.is_null() || output_data_ptr.is_null() || output_data_length_ptr.is_null() {
+        return false;
+    }
+
+    let Ok(key_len_usize) = usize::try_from(key_length) else {
+        return false;
+    };
+    let Ok(iv_len_usize) = usize::try_from(iv_length) else {
+        return false;
+    };
+    if tag_length < 0
+        || (key_len_usize > 0 && key_ptr.is_null())
+        || (iv_len_usize > 0 && iv_ptr.is_null())
+    {
         return false;
     }
 
     let ctx = unsafe { &mut *(ctx_ptr as *mut RustCryptoContext) };
 
-    let key = unsafe { slice::from_raw_parts(key_ptr, key_length as usize) };
-    let iv = unsafe { slice::from_raw_parts(iv_ptr, iv_length as usize) };
+    let key = if key_len_usize > 0 {
+        unsafe { slice::from_raw_parts(key_ptr, key_len_usize) }
+    } else {
+        &[]
+    };
+    let iv = if iv_len_usize > 0 {
+        unsafe { slice::from_raw_parts(iv_ptr, iv_len_usize) }
+    } else {
+        &[]
+    };
     let input = if !input_data_ptr.is_null() && input_data_length > 0 {
-        unsafe { slice::from_raw_parts(input_data_ptr, input_data_length as usize) }
+        let Ok(in_len) = usize::try_from(input_data_length) else {
+            return false;
+        };
+        unsafe { slice::from_raw_parts(input_data_ptr, in_len) }
     } else {
         &[]
     };
 
     let out_len_ptr = unsafe { &mut *output_data_length_ptr };
-    let output = unsafe { slice::from_raw_parts_mut(output_data_ptr, *out_len_ptr as usize) };
+    let Ok(out_cap) = usize::try_from(*out_len_ptr) else {
+        return false;
+    };
+    let output = unsafe { slice::from_raw_parts_mut(output_data_ptr, out_cap) };
 
     if !ctx.initialized {
         ctx.algorithm = algorithm;
@@ -315,8 +376,11 @@ pub extern "C" fn PltDecryptMessage(
             return false;
         };
 
+        if plaintext.len() > output.len() {
+            return false;
+        }
         output[..plaintext.len()].copy_from_slice(&plaintext);
-        *out_len_ptr = plaintext.len() as i32;
+        *out_len_ptr = i32::try_from(plaintext.len()).unwrap_or(0);
         return true;
     } else if algorithm == ALGORITHM_AES_CBC {
         let cipher = match Aes128CbcDec::new_from_slices(&ctx.key, &ctx.iv) {
@@ -341,8 +405,11 @@ pub extern "C" fn PltDecryptMessage(
             return false;
         }
 
+        if out_blocks.len() > output.len() {
+            return false;
+        }
         output[..out_blocks.len()].copy_from_slice(&out_blocks);
-        *out_len_ptr = out_blocks.len() as i32;
+        *out_len_ptr = i32::try_from(out_blocks.len()).unwrap_or(0);
         return true;
     }
 

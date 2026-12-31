@@ -184,14 +184,29 @@ export function useGamepadTester(): UseGamepadTesterResult {
           setPreferredLayoutKindState(null);
         }
         await invoke("gamepad_tester_session_start");
+        if (cancelled) {
+          void invoke("gamepad_tester_session_stop").catch(() => {});
+          return;
+        }
 
-        unlistenList = await listen<GamepadListChangedPayload>("gamepad_list_changed", (ev) => {
-          setGamepads(ev.payload.gamepads ?? []);
-        });
+        const [resolvedList, resolvedState] = await Promise.all([
+          listen<GamepadListChangedPayload>("gamepad_list_changed", (ev) => {
+            setGamepads(ev.payload.gamepads ?? []);
+          }),
+          listen<GamepadStatePayload>("gamepad_state", (ev) => {
+            setLatestState(ev.payload);
+          }),
+        ]);
 
-        unlistenState = await listen<GamepadStatePayload>("gamepad_state", (ev) => {
-          setLatestState(ev.payload);
-        });
+        if (cancelled) {
+          resolvedList();
+          resolvedState();
+          void invoke("gamepad_tester_session_stop").catch(() => {});
+          return;
+        }
+
+        unlistenList = resolvedList;
+        unlistenState = resolvedState;
       } catch (e) {
         if (!cancelled) {
           setLoadErr(getUnknownErrorMessage(e));

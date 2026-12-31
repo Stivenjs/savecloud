@@ -12,21 +12,28 @@ export function useCloudPresenceRealtimeInvalidation(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
 
+    let cancelled = false;
     let unlistenIncoming: (() => void) | undefined;
 
     const setupListener = async () => {
       try {
-        unlistenIncoming = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
+        const unlisten = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
           if (event.payload?.type === "FRIEND_PLAYING" || event.payload?.type === "PRESENCE_UPDATE") {
             queryClient.invalidateQueries({ queryKey: ["cloud-presence"] });
           }
         });
+        if (cancelled) {
+          unlisten();
+          return;
+        }
+        unlistenIncoming = unlisten;
       } catch {}
     };
 
     void setupListener();
 
     return () => {
+      cancelled = true;
       unlistenIncoming?.();
     };
   }, [enabled, queryClient]);

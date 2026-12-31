@@ -43,14 +43,23 @@ try {
     external: ["k6", "k6/*"],
   });
 
-  const args = ["run", "-e", `TEST_PROFILE=${profile}`];
+  const args = ["run", bundlePath];
+  const childEnv: Record<string, string | undefined> = {
+    ...process.env,
+    TEST_PROFILE: profile,
+  };
   for (const name of ["BASE_URL", "WS_BASE_URL", "SYNC_GAMES_API_KEY", "USER_ID", "USER_IDS", "USER_ID_PREFIX"]) {
     const value = process.env[name] || localEnvironment.get(name);
-    if (value) args.push("-e", `${name}=${value}`);
+    if (value) childEnv[name] = value;
   }
-  args.push(bundlePath);
 
-  const result = Bun.spawnSync({ cmd: [k6Path, ...args], stdin: "inherit", stdout: "inherit", stderr: "inherit" });
+  const result = Bun.spawnSync({
+    cmd: [k6Path, ...args],
+    env: childEnv,
+    stdin: "inherit",
+    stdout: "inherit",
+    stderr: "inherit",
+  });
   process.exitCode = result.exitCode;
 } finally {
   rmSync(temporaryDirectory, { recursive: true, force: true });

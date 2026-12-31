@@ -11,6 +11,7 @@ declare module "fastify" {
   interface FastifyRequest {
     scAuthenticatedUserId?: string;
     scRateLimitUserId?: string;
+    scAuthMode?: "api-key" | "access-token";
     awsLambda?: {
       event?: {
         requestContext?: {
@@ -60,6 +61,7 @@ export function registerApiKeyAuthHook(
     if (identity) {
       request.scAuthenticatedUserId = identity.userId;
       request.scRateLimitUserId = identity.rateLimitUserId;
+      request.scAuthMode = identity.authMode;
       return;
     }
 
@@ -122,10 +124,14 @@ async function handleLambdaAuthorizer(
     request.scAuthenticatedUserId = authorizedUserId.trim();
     if (authorizerLambda.authMode === "access-token") {
       request.scRateLimitUserId = authorizedUserId.trim();
+      request.scAuthMode = "access-token";
+    } else if (authorizerLambda.authMode === "api-key") {
+      request.scAuthMode = "api-key";
     }
   } else if (authorizerLambda.authMode === "api-key") {
     const declaredUserId = request.headers["x-user-id"];
     request.scAuthenticatedUserId = typeof declaredUserId === "string" ? declaredUserId.trim() : undefined;
+    request.scAuthMode = "api-key";
   }
 
   return true;

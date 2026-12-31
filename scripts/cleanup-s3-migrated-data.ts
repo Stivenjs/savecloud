@@ -108,10 +108,14 @@ async function deleteKeysInBatches(s3: S3Client, bucketName: string, keys: strin
 
 async function run(): Promise<void> {
   const args = process.argv.slice(2);
-  const isDryRun = args.includes("--dry-run");
+  // Por seguridad, dry-run es obligatorio salvo que se pase explícitamente --live sin --dry-run.
+  const isDryRun = !args.includes("--live") || args.includes("--dry-run");
   const stage = args.includes("--dev") ? "dev" : "live";
   const awsRegion = process.env.AWS_REGION || "us-east-2";
-  const bucketName = process.env.BUCKET_NAME || `sync-games-${stage}-savesbucket-cddc4askovgp`;
+  const bucketName = process.env.BUCKET_NAME?.trim();
+  if (!bucketName) {
+    throw new Error("Debes definir la variable de entorno BUCKET_NAME antes de ejecutar este script.");
+  }
 
   console.log("===============================================================");
   console.log("LIMPIEZA DE METADATOS Y ARCHIVOS MIGRADOS EN S3");

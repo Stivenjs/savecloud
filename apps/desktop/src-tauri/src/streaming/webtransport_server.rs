@@ -90,9 +90,9 @@ impl WebTransportServer {
             .to_vec();
         let cert_hash_hex = hex::encode(&cert_hash);
 
-        // Configuración del servidor WebTransport QUIC
+        // Configuración del servidor WebTransport QUIC restringido exclusivamente a loopback local
         let config = ServerConfig::builder()
-            .with_bind_default(0)
+            .with_bind_address(std::net::SocketAddr::from(([127, 0, 0, 1], 0)))
             .with_identity(identity)
             .build();
 

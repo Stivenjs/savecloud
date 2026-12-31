@@ -99,7 +99,7 @@ pub fn try_record_source_download_terminal(app: &AppHandle, job: &SourceDownload
     let dest_short = if job.destination_dir.len() > 120 {
         format!(
             "{}…",
-            &job.destination_dir.chars().take(120).collect::<String>()
+            job.destination_dir.chars().take(120).collect::<String>()
         )
     } else {
         job.destination_dir.clone()

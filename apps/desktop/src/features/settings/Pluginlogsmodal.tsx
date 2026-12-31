@@ -91,15 +91,23 @@ export function PluginLogsModal({ isOpen, onClose }: PluginLogsModalProps) {
 
   useEffect(() => {
     if (!isOpen) return;
+    let cancelled = false;
 
-    getPluginLogs().then(setLogs).catch(console.error);
+    getPluginLogs()
+      .then((entries) => {
+        if (!cancelled) setLogs(entries);
+      })
+      .catch(console.error);
 
     const unlisten = listen<PluginLogEntry>("plugin_log", (event) => {
-      setLogs((prev) => [...prev, event.payload]);
+      if (!cancelled) {
+        setLogs((prev) => [...prev, event.payload]);
+      }
     });
 
     return () => {
-      unlisten.then((f) => f());
+      cancelled = true;
+      void unlisten.then((f) => f());
     };
   }, [isOpen]);
 

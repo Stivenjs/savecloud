@@ -8,7 +8,7 @@ import urllib.request
 from typing import Any
 
 from crawler.core.firewall import TurnstileSolver
-from crawler.core.network import build_headers, extract_host
+from crawler.core.network import build_headers, validate_public_http_url, extract_host
 from crawler.extractors.base import BaseExtractor, ExtractionContext
 from crawler.utils.dom import DomHelper
 
@@ -175,6 +175,8 @@ class BuzzheavierExtractor(BaseExtractor):
                 dl_url = urllib.parse.urljoin(target_url, hx_path)
             else:
                 dl_url = f"{target_url}/download"
+
+            dl_url = validate_public_http_url(dl_url)
 
             sys.stderr.write(f"[Buzzheavier] Querying HTMX endpoint: {dl_url}\n")
             headers = build_headers(referer=target_url, htmx=True)

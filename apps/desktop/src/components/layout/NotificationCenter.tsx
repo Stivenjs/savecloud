@@ -59,10 +59,16 @@ function getDownloadDir(n: NotificationRecord): string | null {
   }
 }
 
-/** Abre el directorio en el sistema de archivos */
+const BLOCKED_OPEN_EXT_RE = /\.(?:exe|bat|cmd|ps1|vbs|vbe|js|jse|wsf|wsh|msi|msp|scr|com|pif|lnk|cpl|hta|reg)$/i;
+
+/** Abre el directorio en el sistema de archivos (rechaza rutas UNC y ejecutables). */
 async function openFolder(dir: string) {
+  const trimmed = dir.trim();
+  if (!trimmed || trimmed.startsWith("\\\\") || trimmed.startsWith("//") || BLOCKED_OPEN_EXT_RE.test(trimmed)) {
+    return;
+  }
   try {
-    await openPath(dir);
+    await openPath(trimmed);
   } catch (err) {
     console.error("Could not open folder:", err);
   }
@@ -80,10 +86,14 @@ function getDownloadUri(n: NotificationRecord): string | null {
   }
 }
 
-/** Abre la URL en el navegador externo */
+/** Abre la URL en el navegador externo únicamente para esquemas http/https. */
 async function openLink(url: string) {
   try {
-    await openUrl(url);
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return;
+    }
+    await openUrl(parsed.toString());
   } catch (err) {
     console.error("Could not open URL:", err);
   }

@@ -140,6 +140,42 @@ pub async fn get_installed_plugins(app_handle: AppHandle) -> Result<Vec<PluginIn
     Ok(list)
 }
 
+/// Valida que `folder_name` sea un único segmento de nombre normal (sin traversal ni separadores)
+/// y resuelve su ruta canónica dentro del directorio de plugins.
+fn resolve_safe_plugin_dir(folder_name: &str) -> Result<std::path::PathBuf, String> {
+    let trimmed = folder_name.trim();
+    if trimmed.is_empty()
+        || trimmed.contains('/')
+        || trimmed.contains('\\')
+        || trimmed.contains('\0')
+        || trimmed.contains(':')
+        || trimmed.chars().any(|c| c.is_control())
+    {
+        return Err("Nombre de carpeta de plugin inválido.".to_string());
+    }
+
+    let mut comps = std::path::Path::new(trimmed).components();
+    match (comps.next(), comps.next()) {
+        (Some(std::path::Component::Normal(_)), None) => {}
+        _ => return Err("Nombre de carpeta de plugin no permitido.".to_string()),
+    }
+
+    let plugins_dir = resolve_plugins_dir();
+    let target = plugins_dir.join(trimmed);
+    if target.exists() {
+        let canon_root = std::fs::canonicalize(&plugins_dir)
+            .map_err(|e| format!("No se pudo resolver el directorio de plugins: {}", e))?;
+        let canon_target = std::fs::canonicalize(&target)
+            .map_err(|e| format!("No se pudo resolver la carpeta del plugin: {}", e))?;
+        if !canon_target.starts_with(&canon_root) || canon_target == canon_root {
+            return Err("La carpeta del plugin escapa del directorio permitido.".to_string());
+        }
+        return Ok(canon_target);
+    }
+
+    Ok(target)
+}
+
 /// Activa o desactiva un plugin actualizando su `plugin.json` y recargando el gestor.
 #[tauri::command]
 pub async fn toggle_plugin_enabled(
@@ -147,8 +183,7 @@ pub async fn toggle_plugin_enabled(
     folder_name: String,
     enabled: bool,
 ) -> Result<PluginInfo, String> {
-    let plugins_dir = resolve_plugins_dir();
-    let plugin_folder = plugins_dir.join(&folder_name);
+    let plugin_folder = resolve_safe_plugin_dir(&folder_name)?;
     let manifest_path = plugin_folder.join("plugin.json");
 
     if !manifest_path.exists() {
@@ -234,9 +269,8 @@ pub async fn open_plugins_folder(app_handle: AppHandle) -> Result<(), String> {
 /// Abre la subcarpeta de un plugin específico en el explorador.
 #[tauri::command]
 pub async fn open_plugin_folder(app_handle: AppHandle, folder_name: String) -> Result<(), String> {
-    let plugins_dir = resolve_plugins_dir();
-    let target = plugins_dir.join(&folder_name);
-    if !target.exists() {
+    let target = resolve_safe_plugin_dir(&folder_name)?;
+    if !target.is_dir() {
         return Err(format!("La carpeta {:?} no existe", target));
     }
     let path_str = target.to_string_lossy().to_string();
@@ -249,9 +283,8 @@ pub async fn open_plugin_folder(app_handle: AppHandle, folder_name: String) -> R
 /// Abre la subcarpeta de un plugin específico directamente en Visual Studio Code.
 #[tauri::command]
 pub async fn open_plugin_in_vscode(folder_name: String) -> Result<(), String> {
-    let plugins_dir = resolve_plugins_dir();
-    let target = plugins_dir.join(&folder_name);
-    if !target.exists() {
+    let target = resolve_safe_plugin_dir(&folder_name)?;
+    if !target.is_dir() {
         return Err(format!("La carpeta {:?} no existe", target));
     }
 
@@ -259,8 +292,9 @@ pub async fn open_plugin_in_vscode(folder_name: String) -> Result<(), String> {
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x08000000;
-        let mut cmd = std::process::Command::new("cmd");
-        cmd.args(["/C", "code", target.to_str().unwrap_or_default()]);
+        // Invoca `code.cmd` directamente sin `cmd /C` para evitar inyección de comandos shell.
+        let mut cmd = std::process::Command::new("code.cmd");
+        cmd.arg(&target);
         cmd.creation_flags(CREATE_NO_WINDOW);
         cmd.spawn().map_err(|e| {
             format!("Error al ejecutar VS Code: {e}. Asegúrate de tener 'code' en tu PATH.")
@@ -287,8 +321,7 @@ pub async fn delete_plugin(
     folder_name: String,
     clear_storage: bool,
 ) -> Result<(), String> {
-    let plugins_dir = resolve_plugins_dir();
-    let target = plugins_dir.join(&folder_name);
+    let target = resolve_safe_plugin_dir(&folder_name)?;
 
     let manifest = load_manifest_from_dir(&target).ok();
     let plugin_id = manifest

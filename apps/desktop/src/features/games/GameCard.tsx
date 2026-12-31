@@ -271,12 +271,13 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
     }
   }, [isFocused, onHoverStart, onHoverEnd]);
 
+  const { onSync, isSyncing } = cardRest;
   useEffect(() => {
     if (!isFocused) return;
 
     const handleActionX = () => {
-      if (cardRest.onSync && !isUploadTooLarge && !cardRest.isSyncing && !isGameRunning) {
-        cardRest.onSync(game);
+      if (onSync && !isUploadTooLarge && !isSyncing && !isGameRunning) {
+        onSync(game);
       }
     };
 
@@ -291,7 +292,7 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
       window.removeEventListener("gamepad_action_x", handleActionX);
       window.removeEventListener("gamepad_action_y", handleActionY);
     };
-  }, [isFocused, cardRest, game, isUploadTooLarge, isGameRunning, onOpenConsoleActions]);
+  }, [isFocused, onSync, isSyncing, game, isUploadTooLarge, isGameRunning, onOpenConsoleActions]);
 
   if (externalLoading) {
     return (

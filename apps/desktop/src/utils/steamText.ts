@@ -4,20 +4,133 @@ import type { SteamAppDetailsResult } from "@services/tauri";
 const SHORT_DESC_MIN_CHARS = 80;
 const EXCERPT_MAX_CHARS = 520;
 
-/** Elimina las etiquetas <script>...</script> del HTML devuelto por Steam para evitar advertencias de React 19. */
+const ALLOWED_STEAM_HTML_TAGS = new Set([
+  "p",
+  "br",
+  "b",
+  "strong",
+  "i",
+  "em",
+  "u",
+  "ul",
+  "ol",
+  "li",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "span",
+  "div",
+  "a",
+  "img",
+  "blockquote",
+  "code",
+  "pre",
+  "hr",
+  "table",
+  "thead",
+  "tbody",
+  "tr",
+  "th",
+  "td",
+]);
+
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sanitiza el HTML devuelto por Steam con una lista blanca estricta de etiquetas y atributos,
+ * eliminando scripts, manejadores `on*`, URLs `javascript:` y elementos peligrosos.
+ */
 export function stripScriptTags(html?: string): string {
   if (!html) return "";
-  return html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
+  if (typeof DOMParser === "undefined") {
+    return html.replace(/<[^>]+>/g, " ").trim();
+  }
+  try {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const sanitizeNode = (node: Node) => {
+      for (const child of Array.from(node.childNodes)) {
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          const el = child as Element;
+          const tag = el.tagName.toLowerCase();
+          if (!ALLOWED_STEAM_HTML_TAGS.has(tag)) {
+            if (
+              tag === "script" ||
+              tag === "style" ||
+              tag === "iframe" ||
+              tag === "object" ||
+              tag === "embed" ||
+              tag === "svg" ||
+              tag === "math"
+            ) {
+              el.remove();
+            } else {
+              // Conservar texto seguro de nodos desconocidos sin sus etiquetas ni atributos
+              sanitizeNode(el);
+              while (el.firstChild) {
+                node.insertBefore(el.firstChild, el);
+              }
+              el.remove();
+            }
+            continue;
+          }
+
+          for (const attr of Array.from(el.attributes)) {
+            const name = attr.name.toLowerCase();
+            if (name.startsWith("on") || name === "style" || name === "srcdoc") {
+              el.removeAttribute(attr.name);
+              continue;
+            }
+            if (tag === "a" && name === "href") {
+              if (!isSafeHttpUrl(attr.value)) {
+                el.removeAttribute(attr.name);
+              } else {
+                el.setAttribute("rel", "noopener noreferrer");
+                el.setAttribute("target", "_blank");
+              }
+              continue;
+            }
+            if (tag === "img" && name === "src") {
+              if (!isSafeHttpUrl(attr.value)) {
+                el.removeAttribute(attr.name);
+              }
+              continue;
+            }
+            if (name !== "alt" && name !== "title" && name !== "class" && name !== "colspan" && name !== "rowspan") {
+              el.removeAttribute(attr.name);
+            }
+          }
+
+          sanitizeNode(el);
+        } else if (child.nodeType === Node.COMMENT_NODE) {
+          child.remove();
+        }
+      }
+    };
+
+    sanitizeNode(doc.body);
+    return doc.body.innerHTML;
+  } catch {
+    return html.replace(/<[^>]+>/g, " ").trim();
+  }
 }
 
 function steamPlainTextFromHtml(html: string): string {
   if (!html?.trim()) return "";
   try {
-    const el = document.createElement("div");
-    el.innerHTML = stripScriptTags(html);
-    return (el.textContent ?? "").replace(/\s+/g, " ").trim();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
   } catch {
-    return stripScriptTags(html)
+    return html
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim();

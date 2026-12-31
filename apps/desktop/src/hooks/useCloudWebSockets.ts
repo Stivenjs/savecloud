@@ -140,7 +140,7 @@ export function useCloudWebSockets() {
       }
 
       if (isComponentMounted) {
-        unlistenIncoming = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
+        const unlisten = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
           const { type, data } = event.payload;
           if (type === "FRIEND_PLAYING" && data.friendUserId) {
             useGameSessionStore.getState().recordPresence(data.friendUserId, "playing", data.gameId, Date.now());
@@ -150,6 +150,11 @@ export function useCloudWebSockets() {
             queryClient.invalidateQueries({ queryKey: ["cloud-presence"] });
           }
         });
+        if (!isComponentMounted) {
+          unlisten();
+          return;
+        }
+        unlistenIncoming = unlisten;
       }
     }
 
@@ -318,9 +323,10 @@ export function useCloudWebSockets() {
      * - `stopped → running`: broadcast inicial + arrancar timer.
      * - `running → stopped`: detener timer + broadcast de stop.
      */
+    let cancelled = false;
     const setupListener = async () => {
       try {
-        unlistenStatus = await listen<Record<string, boolean>>("games-running-status", (event) => {
+        const unlisten = await listen<Record<string, boolean>>("games-running-status", (event) => {
           const currentStatus = event.payload;
           const prevStatus = prevGameStatusRef.current;
           const now = Date.now();
@@ -348,6 +354,11 @@ export function useCloudWebSockets() {
 
           prevGameStatusRef.current = { ...currentStatus };
         });
+        if (cancelled) {
+          unlisten();
+          return;
+        }
+        unlistenStatus = unlisten;
       } catch {
         // Fallback silencioso: el polling de presencia del backend lo cubre.
       }
@@ -356,6 +367,7 @@ export function useCloudWebSockets() {
     void setupListener();
 
     return () => {
+      cancelled = true;
       unlistenStatus?.();
       stopRefreshTimer();
     };

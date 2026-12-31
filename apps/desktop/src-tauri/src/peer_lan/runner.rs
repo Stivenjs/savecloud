@@ -112,7 +112,30 @@ pub async fn run_peer_download(
         }
 
         let rel = file.relative_path.replace('\\', "/");
-        let out = dest.join(&rel);
+        // Validar que cada componente sea estrictamente normal (previene path traversal, rutas absolutas y prefijos de unidad Windows).
+        if rel.is_empty()
+            || rel.contains('\0')
+            || rel.contains(':')
+            || rel.starts_with('/')
+        {
+            return Err(format!("Ruta relativa insegura recibida del par LAN: {}", rel));
+        }
+        let mut safe_rel = PathBuf::new();
+        for comp in std::path::Path::new(&rel).components() {
+            match comp {
+                std::path::Component::Normal(seg) => safe_rel.push(seg),
+                _ => {
+                    return Err(format!(
+                        "Ruta relativa con componentes no permitidos recibida del par LAN: {}",
+                        rel
+                    ));
+                }
+            }
+        }
+        if safe_rel.as_os_str().is_empty() {
+            return Err("Ruta relativa vacía recibida del par LAN".to_string());
+        }
+        let out = dest.join(&safe_rel);
 
         if file_already_complete(&out, file.size).await? {
             loaded_total = loaded_total.saturating_add(file.size);

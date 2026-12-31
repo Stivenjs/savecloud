@@ -262,7 +262,8 @@ class RootzExtractor(BaseExtractor):
                 file_id = short_id
 
             # 2. Resolve proxy-download redirect
-            proxy_url = f"{self.API_ORIGIN}/api/files/proxy-download/{file_id}"
+            safe_file_id = urllib.parse.quote(str(file_id), safe="")
+            proxy_url = f"{self.API_ORIGIN}/api/files/proxy-download/{safe_file_id}"
             cdn_url = self._resolve_proxy_redirect(proxy_url, req_headers)
             if cdn_url:
                 sys.stderr.write(f"[Rootz] Resolved CDN link via FastFetch: {cdn_url}\n")

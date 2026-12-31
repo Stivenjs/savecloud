@@ -85,12 +85,8 @@ class SessionManager:
             return None
 
         sessions = cls.load_all_sessions()
+        # Emparejar estrictamente por host exacto para evitar fugas de cookies en sufijos públicos (p. ej. co.uk, github.io).
         session = sessions.get(host)
-        if not session:
-            parts = host.split(".")
-            if len(parts) > 2:
-                parent_domain = ".".join(parts[-2:])
-                session = sessions.get(parent_domain)
 
         if not session or not isinstance(session, dict):
             return None
@@ -174,11 +170,6 @@ class SessionManager:
         all_sessions = cls.load_all_sessions()
         all_sessions[host] = session_data
 
-        parts = host.split(".")
-        if len(parts) > 2:
-            apex = ".".join(parts[-2:])
-            all_sessions[apex] = session_data
-
         cleaned = {
             h: s
             for h, s in all_sessions.items()
@@ -189,6 +180,8 @@ class SessionManager:
         try:
             with open(temp_path, "w", encoding="utf-8") as f:
                 json.dump(cleaned, f, indent=2)
+            if os.name != "nt":
+                os.chmod(temp_path, 0o600)
             os.replace(temp_path, path)
             sys.stderr.write(f"[SessionManager] Saved session for {host} (TTL {ttl_seconds}s)\n")
         except Exception as e:

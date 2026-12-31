@@ -142,22 +142,12 @@ export class S3SaveRepository implements SaveRepository {
   }
 
   /**
-   * Construye URL de CloudFront solo para backups (prefijo /backups/).
-   *
-   * Los guardados "rápidos" siguen yendo directamente a S3 con URL
-   * presignada para evitar costes extra por versión y problemas de caché
-   * agresiva en CloudFront.
-   *
-   * @param key - Clave completa del objeto en S3.
-   * @returns URL de CloudFront si aplica, o `null` si debe usarse S3.
+   * Las descargas de backups privados (`*\/backups/*`) siempre se sirven mediante
+   * URLs prefirmadas de S3 (autenticadas y de corta duración) en lugar de URLs
+   * públicas sin firmar de CloudFront, evitando fugas de datos entre tenants.
    */
-  private static buildCloudFrontUrl(key: string): string | null {
-    if (!key.includes("/backups/")) return null;
-    const base = DOWNLOAD_BASE_URL;
-    if (!base) return null;
-    const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
-    const encodedKey = encodeURIComponent(key).replace(/%2F/g, "/");
-    return `${normalizedBase}/${encodedKey}`;
+  private static buildCloudFrontUrl(_key: string): string | null {
+    return null;
   }
 
   /**

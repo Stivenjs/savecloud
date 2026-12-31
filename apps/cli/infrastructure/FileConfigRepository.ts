@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "fs";
 import { userInfo } from "os";
 import { dirname } from "path";
 import type { Config } from "@cli/domain/entities/Config";
@@ -67,16 +67,31 @@ export class FileConfigRepository implements ConfigRepository {
     if (!existsSync(dir)) {
       mkdirSync(dir, { recursive: true });
     }
-    const json = JSON.stringify(
-      {
-        apiBaseUrl: config.apiBaseUrl,
-        userId: config.userId,
-        games: config.games,
-        customScanPaths: config.customScanPaths,
-      },
-      null,
-      2
-    );
-    writeFileSync(this.configPath, json, "utf-8");
+    // Preservar apiKey y campos específicos de la app Desktop existentes en el config.json compartido.
+    let existing: Record<string, unknown> = {};
+    if (existsSync(this.configPath)) {
+      try {
+        const parsed = JSON.parse(readFileSync(this.configPath, "utf-8"));
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          existing = parsed as Record<string, unknown>;
+        }
+      } catch {
+        // Si el archivo previo estaba corrupto, se reemplaza limpiamente.
+      }
+    }
+    const merged: Record<string, unknown> = {
+      ...existing,
+      apiBaseUrl: config.apiBaseUrl,
+      userId: config.userId,
+      games: config.games,
+      customScanPaths: config.customScanPaths,
+    };
+    if (config.apiKey) {
+      merged.apiKey = config.apiKey;
+    }
+    const json = JSON.stringify(merged, null, 2);
+    const tmpPath = `${this.configPath}.${process.pid}.tmp`;
+    writeFileSync(tmpPath, json, { encoding: "utf-8", mode: 0o600 });
+    renameSync(tmpPath, this.configPath);
   }
 }

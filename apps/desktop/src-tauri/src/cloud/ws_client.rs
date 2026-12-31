@@ -464,10 +464,10 @@ async fn handle_incoming_text(
     last_friend_game: &mut HashMap<String, String>,
     text: &str,
 ) {
-    let text_preview: String = text.chars().take(220).collect();
+    // Nunca registrar el payload crudo en disco porque puede contener tokens efímeros (p. ej. TRANSFER_SESSION_PENDING).
     sync_logger::log_operation(
         "cloud_ws_text_received",
-        &format!("payloadPreview={}", text_preview),
+        &format!("bytes={}", text.len()),
     );
 
     match serde_json::from_str::<CloudIncomingMessage>(text) {

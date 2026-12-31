@@ -31,7 +31,11 @@ impl PluginManager {
                     let manifest = match load_manifest_from_dir(&path) {
                         Ok(manifest) => manifest,
                         Err(e) => {
-                            eprintln!("Omitiendo carpeta {:?}: {}", path.file_name().unwrap(), e);
+                            eprintln!(
+                                "Omitiendo carpeta {:?}: {}",
+                                path.file_name().unwrap_or_default(),
+                                e
+                            );
                             continue;
                         }
                     };
@@ -76,7 +80,7 @@ impl PluginManager {
                         Err(e) => {
                             eprintln!(
                                 "Omitiendo carpeta {:?}: {}",
-                                path.file_name().unwrap(),
+                                path.file_name().unwrap_or_default(),
                                 clean_lua_error(&e)
                             );
                         }

@@ -76,6 +76,7 @@ pub struct MoonlightClient {
     video_server: Arc<VideoServer>,
     webtransport_server: Arc<WebTransportServer>,
     last_host_ip: Arc<Mutex<Option<String>>>,
+    sunshine_cert_sha256: Arc<Mutex<Option<Vec<u8>>>>,
 }
 
 impl Debug for MoonlightClient {
@@ -115,6 +116,7 @@ impl MoonlightClient {
             video_server: Arc::new(VideoServer::new()),
             webtransport_server: Arc::new(WebTransportServer::new()),
             last_host_ip: Arc::new(Mutex::new(None)),
+            sunshine_cert_sha256: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -282,6 +284,22 @@ impl MoonlightClient {
             )));
         }
 
+        // Extraer la huella SHA-256 opcional de Sunshine para certificate pinning en el puerto 47984.
+        let parsed_pin = res
+            .json::<serde_json::Value>()
+            .await
+            .ok()
+            .and_then(|v| {
+                v.get("sunshine_cert_sha256")
+                    .and_then(|s| s.as_str())
+                    .map(|s| s.trim().to_string())
+            })
+            .and_then(|hex_str| hex::decode(&hex_str).ok())
+            .filter(|bytes| bytes.len() == 32);
+        if let Ok(mut pin_guard) = self.sunshine_cert_sha256.lock() {
+            *pin_guard = parsed_pin;
+        }
+
         let (tx_main, mut rx_main) = mpsc::channel::<Vec<u8>>(1024);
         let (bcast_tx, _bcast_rx) = tokio::sync::broadcast::channel::<Vec<u8>>(1024);
 
@@ -374,12 +392,19 @@ impl MoonlightClient {
         let client_cert_resolver =
             Arc::new(tls_override::AlwaysResolvesClientCert { certified_key });
 
+        let pinned_sha256 = self
+            .sunshine_cert_sha256
+            .lock()
+            .ok()
+            .and_then(|g| g.clone());
         let provider = rustls::crypto::aws_lc_rs::default_provider();
         let config = rustls::ClientConfig::builder_with_provider(provider.into())
             .with_safe_default_protocol_versions()
             .map_err(|err| StreamingError::Crypto(format!("Error en protocolo TLS: {err}")))?
             .dangerous()
-            .with_custom_certificate_verifier(Arc::new(tls_override::NoCertificateVerification))
+            .with_custom_certificate_verifier(Arc::new(
+                tls_override::SunshineCertificateVerifier::new(pinned_sha256),
+            ))
             .with_client_cert_resolver(client_cert_resolver);
 
         let client = reqwest::Client::builder()

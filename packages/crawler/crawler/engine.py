@@ -3,7 +3,7 @@
 import sys
 
 from crawler.core.browser import BrowserManager
-from crawler.core.network import is_json_url
+from crawler.core.network import is_json_url, validate_public_http_url
 from crawler.core.reporter import CrawlerReporter
 from crawler.extractors.base import ExtractionContext
 from crawler.extractors.registry import ExtractorRegistry
@@ -23,6 +23,7 @@ class CrawlerEngine:
 
         Raises RuntimeError if fetch fails or is blocked.
         """
+        url = validate_public_http_url(url)
         expect_json = is_json_url(url)
         extractor = ExtractorRegistry.resolve(url)
         context = ExtractionContext(target_url=url, expect_json=expect_json)

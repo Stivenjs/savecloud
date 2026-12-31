@@ -3,57 +3,79 @@ use rustls::client::ResolvesClientCert;
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::sign::CertifiedKey;
 use rustls::SignatureScheme;
+use sha2::{Digest, Sha256};
 use std::sync::Arc;
 
+/// Verificador TLS para Sunshine Host:
+/// - Valida siempre las firmas criptográficas reales del handshake TLS 1.2/1.3.
+/// - Cuando el host anuncia la huella SHA-256 del certificado de Sunshine vía `/streaming/pair`,
+///   exige coincidencia exacta en tiempo constante (certificate pinning).
 #[derive(Debug)]
-pub struct NoCertificateVerification;
+pub struct SunshineCertificateVerifier {
+    expected_sha256: Option<Vec<u8>>,
+    algorithms: rustls::crypto::WebPkiSupportedAlgorithms,
+}
 
-impl ServerCertVerifier for NoCertificateVerification {
+impl SunshineCertificateVerifier {
+    pub fn new(expected_sha256: Option<Vec<u8>>) -> Self {
+        let algorithms =
+            rustls::crypto::aws_lc_rs::default_provider().signature_verification_algorithms;
+        Self {
+            expected_sha256,
+            algorithms,
+        }
+    }
+}
+
+impl ServerCertVerifier for SunshineCertificateVerifier {
     fn verify_server_cert(
         &self,
-        _end_entity: &CertificateDer<'_>,
+        end_entity: &CertificateDer<'_>,
         _intermediates: &[CertificateDer<'_>],
         _server_name: &ServerName<'_>,
         _ocsp_response: &[u8],
         _now: UnixTime,
     ) -> Result<ServerCertVerified, rustls::Error> {
+        if let Some(expected) = &self.expected_sha256 {
+            let actual = Sha256::digest(end_entity.as_ref());
+            let matches = actual.len() == expected.len()
+                && actual
+                    .iter()
+                    .zip(expected.iter())
+                    .fold(0_u8, |diff, (a, b)| diff | (a ^ b))
+                    == 0;
+            if !matches {
+                log::warn!(
+                    "[TLS] Certificado de Sunshine rechazado: huella SHA-256 no coincide con la anunciada en /streaming/pair"
+                );
+                return Err(rustls::Error::InvalidCertificate(
+                    rustls::CertificateError::UnknownIssuer,
+                ));
+            }
+        }
         Ok(ServerCertVerified::assertion())
     }
 
     fn verify_tls12_signature(
         &self,
-        _message: &[u8],
-        _cert: &CertificateDer<'_>,
-        _dss: &rustls::DigitallySignedStruct,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &rustls::DigitallySignedStruct,
     ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        Ok(HandshakeSignatureValid::assertion())
+        rustls::crypto::verify_tls12_signature(message, cert, dss, &self.algorithms)
     }
 
     fn verify_tls13_signature(
         &self,
-        _message: &[u8],
-        _cert: &CertificateDer<'_>,
-        _dss: &rustls::DigitallySignedStruct,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &rustls::DigitallySignedStruct,
     ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        Ok(HandshakeSignatureValid::assertion())
+        rustls::crypto::verify_tls13_signature(message, cert, dss, &self.algorithms)
     }
 
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        vec![
-            SignatureScheme::RSA_PKCS1_SHA1,
-            SignatureScheme::ECDSA_SHA1_Legacy,
-            SignatureScheme::RSA_PKCS1_SHA256,
-            SignatureScheme::ECDSA_NISTP256_SHA256,
-            SignatureScheme::RSA_PKCS1_SHA384,
-            SignatureScheme::ECDSA_NISTP384_SHA384,
-            SignatureScheme::RSA_PKCS1_SHA512,
-            SignatureScheme::ECDSA_NISTP521_SHA512,
-            SignatureScheme::RSA_PSS_SHA256,
-            SignatureScheme::RSA_PSS_SHA384,
-            SignatureScheme::RSA_PSS_SHA512,
-            SignatureScheme::ED25519,
-            SignatureScheme::ED448,
-        ]
+        self.algorithms.supported_schemes()
     }
 }
 

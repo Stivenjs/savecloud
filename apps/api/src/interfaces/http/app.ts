@@ -88,7 +88,32 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
         .filter(Boolean) ?? false,
   });
 
-  await app.register(cors, { origin: true });
+  const configuredCorsOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const allowedCorsOriginSet = new Set(configuredCorsOrigins);
+
+  await app.register(cors, {
+    origin(origin, cb) {
+      // Clientes nativos (Rust/CLI/curl) no envían cabecera Origin.
+      if (!origin) {
+        cb(null, true);
+        return;
+      }
+      if (allowedCorsOriginSet.size > 0) {
+        cb(null, allowedCorsOriginSet.has(origin));
+        return;
+      }
+      // Por defecto permite orígenes de Tauri Webview y desarrollo local.
+      const isDefaultAllowed =
+        origin === "http://tauri.localhost" ||
+        origin === "https://tauri.localhost" ||
+        origin === "tauri://localhost" ||
+        /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/i.test(origin);
+      cb(null, isDefaultAllowed);
+    },
+  });
   await app.register(import("@fastify/compress"), {
     threshold: 512,
     encodings: ["br", "gzip", "deflate"],

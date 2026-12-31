@@ -180,13 +180,15 @@ export function ProfileDrawer({
   const handleSave = useCallback(async () => {
     setSaving(true);
     try {
-      await setProfileAppearance({
-        profileBackground: bg.trim() || null,
-        profileAvatar: avatar.trim() || null,
-        profileFrame: frame.trim() || null,
-      });
-      await setShareVisualProfileWithHosts(shareVisualWithHosts);
-      await setShareVisualProfileWithMembers(shareVisualWithMembers);
+      await Promise.all([
+        setProfileAppearance({
+          profileBackground: bg.trim() || null,
+          profileAvatar: avatar.trim() || null,
+          profileFrame: frame.trim() || null,
+        }),
+        setShareVisualProfileWithHosts(shareVisualWithHosts),
+        setShareVisualProfileWithMembers(shareVisualWithMembers),
+      ]);
       await queryClient.invalidateQueries({ queryKey: CONFIG_QUERY_KEY });
       scheduleConfigBackupToCloud();
       toastSuccess(t("profile.drawer.toast.success"), t("profile.drawer.toast.successDesc"));

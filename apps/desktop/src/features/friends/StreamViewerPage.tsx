@@ -183,8 +183,9 @@ export function StreamViewerPage() {
       }
     };
 
+    let cancelled = false;
     const setupListener = async () => {
-      unlistenIncoming = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
+      const resolvedUnlisten = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
         const incoming = event.payload;
         if (incoming?.type !== "STREAM_SIGNAL") return;
 
@@ -290,12 +291,18 @@ export function StreamViewerPage() {
           }
         }
       });
+      if (cancelled) {
+        resolvedUnlisten();
+        return;
+      }
+      unlistenIncoming = resolvedUnlisten;
     };
 
     void setupListener();
     void sendJoinWithRetry();
 
     return () => {
+      cancelled = true;
       unlistenIncoming?.();
 
       const peer = peerRef.current;

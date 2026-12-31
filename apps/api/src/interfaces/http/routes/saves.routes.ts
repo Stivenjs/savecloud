@@ -90,16 +90,58 @@ export async function registerSavesRoutes(
       const targetUserIdRaw = typeof raw.targetUserId === "string" ? raw.targetUserId.trim() : undefined;
 
       let userId: string;
+      let allowedGameIds: Set<string> | null = null;
       if (!targetUserIdRaw || targetUserIdRaw === requesterUserId) {
         userId = await getStorageUserIdFromRequest(request, deps.resolveCloudStorageScopeUseCase);
       } else {
         if (!deps.cloudInviteRepository || !deps.resolveTargetStorageUserIdUseCase) {
           throw new ApplicationError("FORBIDDEN", "No está habilitado el acceso a la nube del usuario solicitado.");
         }
-        userId = await deps.resolveTargetStorageUserIdUseCase.execute(targetUserIdRaw);
+
+        const [asHostMembership, asGuestMembership] = await Promise.all([
+          deps.cloudInviteRepository.getMembership(requesterUserId, targetUserIdRaw),
+          deps.cloudInviteRepository.getMembership(targetUserIdRaw, requesterUserId),
+        ]);
+
+        if (asHostMembership?.active) {
+          // El solicitante es anfitrión de la nube del miembro objetivo.
+          userId = await deps.resolveTargetStorageUserIdUseCase.execute(targetUserIdRaw);
+        } else if (asGuestMembership?.active) {
+          // El solicitante es invitado en la nube del anfitrión objetivo: solo puede ver juegos compartidos.
+          if (gameId) {
+            const shared = await deps.cloudInviteRepository.isGameSharedWithMember(
+              targetUserIdRaw,
+              requesterUserId,
+              gameId
+            );
+            if (!shared) {
+              throw new ApplicationError("FORBIDDEN", "Este juego no está compartido contigo.");
+            }
+          } else {
+            const sharedGames = await deps.cloudInviteRepository.listSharedGamesForMember(
+              targetUserIdRaw,
+              requesterUserId
+            );
+            allowedGameIds = new Set(sharedGames);
+          }
+          userId = await deps.resolveTargetStorageUserIdUseCase.execute(targetUserIdRaw);
+        } else {
+          // Comprueba si ambos son miembros activos bajo el mismo anfitrión.
+          const [reqMemberships, targetMemberships] = await Promise.all([
+            deps.cloudInviteRepository.listMembershipsForMember(requesterUserId),
+            deps.cloudInviteRepository.listMembershipsForMember(targetUserIdRaw),
+          ]);
+          const reqHost = reqMemberships.find((m) => m.active)?.hostUserId;
+          const targetHost = targetMemberships.find((m) => m.active)?.hostUserId;
+          if (!reqHost || reqHost !== targetHost) {
+            throw new ApplicationError("FORBIDDEN", "No tienes permiso para listar los guardados de este usuario.");
+          }
+          userId = await deps.resolveTargetStorageUserIdUseCase.execute(targetUserIdRaw);
+        }
       }
 
-      const saves = await deps.listSavesUseCase.execute({ userId, gameId });
+      const rawSaves = await deps.listSavesUseCase.execute({ userId, gameId });
+      const saves = allowedGameIds ? rawSaves.filter((s) => allowedGameIds.has(s.gameId)) : rawSaves;
       const etag = computeSavesEtag(saves);
       if (send304IfNotModified(request, reply, etag)) return;
 

@@ -108,13 +108,12 @@ fn parse_at(tokens: &[&str], idx: usize) -> Option<(u32, usize)> {
     }
 
     if let Some(tens) = lookup(TENS, current) {
-        let compound = matches!(
-            (tokens.get(idx + 1).copied(), tokens.get(idx + 2).copied()),
-            (Some("y"), Some(unit)) if matches!(word_value(unit), Some(1..=9))
-        );
-        if compound {
-            let unit = word_value(tokens[idx + 2]).unwrap();
-            return Some((tens + unit, 3));
+        if let (Some("y"), Some(unit_tok)) =
+            (tokens.get(idx + 1).copied(), tokens.get(idx + 2).copied())
+        {
+            if let Some(unit @ 1..=9) = word_value(unit_tok) {
+                return Some((tens + unit, 3));
+            }
         }
         return Some((tens, 1));
     }

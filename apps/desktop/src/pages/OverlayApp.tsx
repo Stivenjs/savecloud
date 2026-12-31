@@ -212,7 +212,7 @@ export function OverlayApp() {
 
     const setupListenerAndSignalReady = async () => {
       try {
-        unlisten = await listen<NotificationPayload>("show-overlay-notification", (event) => {
+        const resolvedUnlisten = await listen<NotificationPayload>("show-overlay-notification", (event) => {
           const { title, body, avatar, gameId, gameName, imageUrl, steamAppId } = event.payload;
 
           if (!title?.trim() || !body?.trim()) {
@@ -223,7 +223,13 @@ export function OverlayApp() {
           addNotification({ title, body, avatar, gameId, gameName, imageUrl, steamAppId });
         });
 
-        if (mounted && !hasSignaledReadyRef.current) {
+        if (!mounted) {
+          resolvedUnlisten();
+          return;
+        }
+        unlisten = resolvedUnlisten;
+
+        if (!hasSignaledReadyRef.current) {
           await emit("overlay-ready");
           hasSignaledReadyRef.current = true;
         }

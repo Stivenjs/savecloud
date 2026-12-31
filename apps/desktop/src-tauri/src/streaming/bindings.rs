@@ -582,23 +582,33 @@ pub unsafe extern "C" fn dr_submit_decode_unit(decodeUnit: *mut DECODE_UNIT) -> 
         log::info!("[Decoder] ¡Primer IDR Keyframe recibido! Decodificador activado.");
     }
 
-    let full_len = du.fullLength as usize;
-    let mut payload = Vec::with_capacity(full_len + 1);
+    const MAX_DECODE_FRAME_BYTES: usize = 64 * 1024 * 1024;
+    let Ok(full_len) = usize::try_from(du.fullLength) else {
+        log::warn!("[Decoder] fullLength negativo en decode unit: {}", du.fullLength);
+        return DR_NEED_IDR;
+    };
+    if full_len > MAX_DECODE_FRAME_BYTES {
+        log::warn!("[Decoder] Frame excede el límite máximo seguro: {} bytes", full_len);
+        return DR_NEED_IDR;
+    }
+
+    let mut payload = Vec::with_capacity(full_len.saturating_add(1));
     payload.push(if is_idr { 1 } else { 0 });
 
-    // Copia ultrarrápida nivel memcpy directa desde la lista enlazada C LENTRY
+    // Copia segura desde la lista enlazada C LENTRY con validación de límites por segmento
     let mut current = du.bufferList;
     while !current.is_null() {
         let entry = &*current;
-        let len = entry.length as usize;
-        if !entry.data.is_null() && len > 0 {
-            let curr_len = payload.len();
-            std::ptr::copy_nonoverlapping(
-                entry.data as *const u8,
-                payload.as_mut_ptr().add(curr_len),
-                len,
-            );
-            payload.set_len(curr_len + len);
+        if !entry.data.is_null() && entry.length > 0 {
+            let Ok(len) = usize::try_from(entry.length) else {
+                return DR_NEED_IDR;
+            };
+            if payload.len().saturating_add(len) > MAX_DECODE_FRAME_BYTES + 1 {
+                log::warn!("[Decoder] Suma de segmentos LENTRY excede el límite máximo de frame");
+                return DR_NEED_IDR;
+            }
+            let slice = std::slice::from_raw_parts(entry.data as *const u8, len);
+            payload.extend_from_slice(slice);
         }
         current = entry.next;
     }

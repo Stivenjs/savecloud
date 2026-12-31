@@ -19,7 +19,7 @@ export function detectDrives(): DetectedDrive[] {
 }
 
 function getSystemDrive(): string {
-  return (process.env.SystemDrive ?? "C:").toUpperCase();
+  return (process.env.SystemDrive ?? "C:").replace(/[:\\\/]+$/, "").toUpperCase();
 }
 
 function detectWindowsDrives(): DetectedDrive[] {

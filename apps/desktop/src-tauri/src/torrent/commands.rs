@@ -162,6 +162,25 @@ pub async fn upload_torrent_to_cloud(
     let ctx = get_api_context()?;
 
     let path = PathBuf::from(&torrent_path);
+    let is_torrent_ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("torrent"));
+    if !is_torrent_ext || !path.is_file() {
+        return Err(TorrentError::Io(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "Solo se pueden subir archivos .torrent válidos",
+        )));
+    }
+    let meta = tokio::fs::metadata(&path).await?;
+    const MAX_TORRENT_BYTES: u64 = 20 * 1024 * 1024;
+    if meta.len() == 0 || meta.len() > MAX_TORRENT_BYTES {
+        return Err(TorrentError::Io(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "El archivo .torrent excede el tamaño máximo permitido (20 MB)",
+        )));
+    }
+
     let file_name = path
         .file_name()
         .and_then(|n| n.to_str())
@@ -176,6 +195,13 @@ pub async fn upload_torrent_to_cloud(
     let remote_filename = format!("__torrent__/{}", file_name);
 
     let bytes = tokio::fs::read(&torrent_path).await?;
+    // Los archivos .torrent bencoded siempre comienzan con 'd' y terminan con 'e'.
+    if bytes.first() != Some(&b'd') || bytes.last() != Some(&b'e') {
+        return Err(TorrentError::Io(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "El archivo no tiene formato bencode .torrent válido",
+        )));
+    }
 
     let upload_urls = crate::commands::sync::api::get_upload_urls(
         &ctx.base_url,
@@ -284,7 +310,8 @@ pub async fn download_torrent_from_cloud(
     let temp_dir = std::env::temp_dir().join("SaveCloud-torrents");
     tokio::fs::create_dir_all(&temp_dir).await?;
 
-    let temp_file = temp_dir.join(format!("{}.torrent", &game_id));
+    // Usar UUID aleatorio para evitar path traversal vía `game_id` en el directorio temporal.
+    let temp_file = temp_dir.join(format!("{}.torrent", uuid::Uuid::new_v4()));
     tokio::fs::write(&temp_file, &torrent_bytes).await?;
 
     let temp_path = temp_file

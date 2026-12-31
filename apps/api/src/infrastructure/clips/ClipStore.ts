@@ -8,6 +8,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomBytes } from "node:crypto";
+import { assertSafeSavePath } from "@application/helpers/savePathValidator";
 import { resolvePublicUrl } from "@infrastructure/storage/publicUrl";
 import type { ClipDto, ClipMetadata, GetClipResult } from "@domain/entities/Clip";
 import type { ClipRepository } from "@domain/ports/ClipRepository";
@@ -15,18 +16,24 @@ import type { ClipRepository } from "@domain/ports/ClipRepository";
 const CLIP_META_PREFIX = "clips-meta/";
 const CLIP_VIDEO_PREFIX = "clips/";
 const PRESIGN_EXPIRES_IN_SECONDS = 900;
+const ALLOWED_CLIP_EXTENSIONS = new Set(["mp4", "webm", "mov", "mkv"]);
+const ALLOWED_CLIP_CONTENT_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/x-matroska"]);
 
 function getFileExtension(filename: string): string {
   const parts = filename.split(".");
   if (parts.length > 1) {
-    return parts.pop()!.toLowerCase();
+    const ext = parts.pop()!.toLowerCase().trim();
+    if (ALLOWED_CLIP_EXTENSIONS.has(ext)) {
+      return ext;
+    }
   }
   return "mp4";
 }
 
 function resolveContentType(ext: string, override?: string): string {
-  if (override && override.startsWith("video/")) {
-    return override;
+  const normalized = override?.split(";")[0]?.trim().toLowerCase();
+  if (normalized && ALLOWED_CLIP_CONTENT_TYPES.has(normalized)) {
+    return normalized;
   }
   switch (ext) {
     case "webm":
@@ -88,6 +95,7 @@ export class ClipStore implements ClipRepository {
     if (!userId?.trim()) throw new Error("userId is required");
     if (!gameId?.trim()) throw new Error("gameId is required");
     if (!filename?.trim()) throw new Error("filename is required");
+    assertSafeSavePath(gameId, filename);
 
     const clipId = randomBytes(12).toString("hex");
     const ext = getFileExtension(filename);

@@ -15,7 +15,7 @@ class ProcessManager:
 
     @staticmethod
     def kill_chromium_children() -> None:
-        """Kills any child processes belonging to current PID."""
+        """Kills any child processes belonging to current PID without signaling a parent process group."""
         pid = os.getpid()
         try:
             if sys.platform == "win32":
@@ -26,7 +26,8 @@ class ProcessManager:
                     timeout=5,
                 )
             else:
-                os.killpg(os.getpgid(pid), signal.SIGKILL)
+                subprocess.run(["pkill", "-KILL", "-P", str(pid)], capture_output=True, timeout=5)
+                os.kill(pid, signal.SIGKILL)
         except Exception:
             pass
 
@@ -37,7 +38,13 @@ class ProcessManager:
             if sys.platform == "win32":
                 pid = os.getpid()
                 result = subprocess.run(
-                    ["wmic", "process", "where", f"ParentProcessId={pid}", "get", "ProcessId"],
+                    [
+                        "powershell",
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-Command",
+                        f"Get-CimInstance Win32_Process -Filter \"ParentProcessId={pid}\" | Select-Object -ExpandProperty ProcessId",
+                    ],
                     capture_output=True,
                     text=True,
                     creationflags=CREATE_NO_WINDOW,

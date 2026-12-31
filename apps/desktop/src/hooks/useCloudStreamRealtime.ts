@@ -29,11 +29,12 @@ export function useCloudStreamRealtime() {
   const setViewerCount = useCloudStreamStore((state) => state.setViewerCount);
 
   useEffect(() => {
+    let cancelled = false;
     let unlistenIncoming: (() => void) | undefined;
 
     const setupListener = async () => {
       try {
-        unlistenIncoming = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
+        const unlisten = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
           const incoming = event.payload;
           if (incoming?.type !== "STREAM_SIGNAL") return;
 
@@ -63,6 +64,11 @@ export function useCloudStreamRealtime() {
             removeStream(signal.streamId);
           }
         });
+        if (cancelled) {
+          unlisten();
+          return;
+        }
+        unlistenIncoming = unlisten;
       } catch {
         // Sin listener realtime: el store se alimenta con acciones locales.
       }
@@ -71,6 +77,7 @@ export function useCloudStreamRealtime() {
     void setupListener();
 
     return () => {
+      cancelled = true;
       unlistenIncoming?.();
     };
   }, [removeStream, setViewerCount, upsertStream]);

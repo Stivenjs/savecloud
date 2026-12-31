@@ -93,8 +93,10 @@ export function GameDrawer({
         );
       }
 
-      await setGameLaunchExecutable(finalId, form.launchExecutablePath.trim() || null);
-      await setGameExecutableNames(finalId, form.executableNames);
+      await Promise.all([
+        setGameLaunchExecutable(finalId, form.launchExecutablePath.trim() || null),
+        setGameExecutableNames(finalId, form.executableNames),
+      ]);
       scheduleConfigBackupToCloud();
 
       onSuccess();

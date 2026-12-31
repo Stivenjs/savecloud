@@ -160,18 +160,15 @@ export function useSteamCatalogQueries() {
   const browseCountCache = useRef<{ key: string; total: number } | null>(null);
 
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    listen("steam-catalog-updated", () => {
+    const p = listen("steam-catalog-updated", () => {
       browseCountCache.current = null;
       void queryClient.invalidateQueries({ queryKey: ["steamCatalog"] });
       void queryClient.invalidateQueries({ queryKey: ["steamCatalogFacets"] });
       void queryClient.invalidateQueries({ queryKey: ["sources-matches"] });
       void queryClient.invalidateQueries({ queryKey: ["sources-match-detail"] });
-    }).then((fn) => {
-      unlisten = fn;
     });
     return () => {
-      unlisten?.();
+      void p.then((fn) => fn());
     };
   }, [queryClient]);
 

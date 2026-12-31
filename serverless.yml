@@ -19,6 +19,8 @@ provider:
     BUCKET_NAME: { Ref: SavesBucket }
     API_KEY: ${env:SYNC_GAMES_API_KEY, ''}
     ACCESS_TOKEN_SECRET: ${env:ACCESS_TOKEN_SECRET, ''}
+    SHARE_BASE_URL: ${env:SHARE_BASE_URL, ''}
+    CORS_ALLOWED_ORIGINS: ${env:CORS_ALLOWED_ORIGINS, ''}
     DOWNLOAD_BASE_URL: ${self:custom.downloadBaseUrl.${sls:stage}, ''}
     CONNECTIONS_TABLE: { Ref: ActiveConnectionsTable }
     GAME_STATS_TABLE: { Ref: GameStatsTable }
@@ -190,11 +192,6 @@ functions:
       - httpApi:
           path: /auth/upgrade
           method: POST
-      - httpApi:
-          path: /webhooks/minio
-          method: POST
-          authorizer:
-            name: apiKeyAuthorizer
       - httpApi:
           path: /favicon.ico
           method: GET

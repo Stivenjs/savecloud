@@ -125,16 +125,26 @@ fn longest_prefix_match<'a>(rf: &'a str, prefs: &[(usize, String)]) -> Option<(u
 }
 
 fn join_logical_base(base_norm: &Path, tail: &str) -> Option<PathBuf> {
+    if tail.contains('\0') {
+        return None;
+    }
     let tail = tail.trim_matches(['/', '\\']);
     let mut pb = base_norm.to_path_buf();
     if tail.is_empty() {
         return Some(pb);
     }
     for seg in tail.split(['/', '\\']).filter(|s| !s.is_empty()) {
-        if seg == ".." {
+        if seg == "." || seg == ".." || seg.contains(':') {
             return None;
         }
-        pb.push(seg);
+        let mut comps = Path::new(seg).components();
+        match (comps.next(), comps.next()) {
+            (Some(std::path::Component::Normal(_)), None) => pb.push(seg),
+            _ => return None,
+        }
+    }
+    if !pb.starts_with(base_norm) {
+        return None;
     }
     Some(pb)
 }

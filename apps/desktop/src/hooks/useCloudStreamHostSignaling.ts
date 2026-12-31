@@ -257,8 +257,9 @@ export function useCloudStreamHostSignaling() {
       });
     };
 
+    let cancelled = false;
     const setupListener = async () => {
-      unlistenIncoming = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
+      const unlisten = await listen<CloudIncomingMessage>("cloud-ws-incoming", (event) => {
         const incoming = event.payload;
         if (incoming?.type !== "STREAM_SIGNAL") return;
 
@@ -297,11 +298,17 @@ export function useCloudStreamHostSignaling() {
           clearHostStreamRuntime(signal.streamId, true);
         }
       });
+      if (cancelled) {
+        unlisten();
+        return;
+      }
+      unlistenIncoming = unlisten;
     };
 
     void setupListener();
 
     return () => {
+      cancelled = true;
       unlistenIncoming?.();
     };
   }, [config?.userId, localUserId, setViewerCount, upsertStream, activeProfile?.localUserId]);
