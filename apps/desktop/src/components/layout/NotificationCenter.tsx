@@ -178,7 +178,7 @@ function NotificationRow({
             steamAppId={downloadMetadata?.steamAppId}
             imageUrl={downloadMetadata?.imageUrl}
             size="md"
-            className="h-11 w-11 rounded-lg object-cover shadow-xs bg-default-100 border border-default-200/60 dark:border-default-100/20 shrink-0"
+            className="h-11 w-11 rounded-lg object-cover bg-content2 shrink-0"
           />
         ) : isAchievement ? (
           <div className="w-11 h-11 rounded-lg bg-warning-500/15 text-warning-500 border border-warning-500/25 flex items-center justify-center shadow-xs shrink-0">
@@ -201,7 +201,7 @@ function NotificationRow({
             <Cloud size={20} />
           </div>
         ) : (
-          <div className="w-11 h-11 rounded-lg bg-default-500/15 text-default-500 border border-default-200/50 dark:border-default-100/20 flex items-center justify-center shadow-xs shrink-0">
+          <div className="w-11 h-11 rounded-lg bg-content2 text-default-400 flex items-center justify-center shrink-0">
             <Bell size={20} />
           </div>
         )}
@@ -391,7 +391,7 @@ function FeaturedNotificationCard({
   const downloadUri = getDownloadUri(n);
 
   return (
-    <div className="bg-default-100/70 dark:bg-default-100/30 border border-default-200/60 dark:border-default-100/20 rounded-xl p-3.5 space-y-3 shadow-xs mx-4 mb-2.5">
+    <div className="bg-content2/70 rounded-xl p-3.5 space-y-3 mx-4 mb-2.5">
       <div className="flex items-start gap-3">
         <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
           <Info size={18} />
@@ -530,10 +530,10 @@ export function NotificationCenter({ placement = "right top" }: { placement?: Po
       <Popover.Content
         placement={placement}
         offset={14}
-        className="w-[calc(100vw-5rem)] sm:w-97.5 md:w-102.5 max-w-105 h-[min(82vh,740px)] min-h-125 flex flex-col rounded-2xl p-0 shadow-2xl overflow-visible border border-default-200/60 dark:border-default-100/20 bg-content1 text-foreground">
+        className="w-[calc(100vw-5rem)] sm:w-97.5 md:w-102.5 max-w-105 h-[min(82vh,740px)] min-h-125 flex flex-col rounded-2xl p-0 overflow-visible sc-overlay-elevated bg-content1 text-foreground">
         <Popover.Dialog className="flex flex-col h-full w-full p-0 outline-none">
           {/* Encabezado superior */}
-          <div className="flex w-full items-center justify-between px-4 py-3.5 border-b border-default-200/50 dark:border-default-100/10 bg-default-50/60 dark:bg-default-50/20 shrink-0 relative">
+          <div className="flex w-full items-center justify-between px-4 py-3.5 border-b border-default-200/35 bg-content2/40 shrink-0 relative">
             <div className="flex items-center gap-2">
               <h2 className="text-[15px] font-semibold text-foreground tracking-tight">
                 {t("notifications.title", "Notificaciones")}
@@ -562,7 +562,7 @@ export function NotificationCenter({ placement = "right top" }: { placement?: Po
 
                 {/* Dropdown flotante inline */}
                 {isMenuOpen && (
-                  <div className="absolute right-0 top-9 z-50 w-56 rounded-xl border border-default-200/60 dark:border-default-100/20 bg-content1 p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-100">
+                  <div className="absolute right-0 top-9 z-50 w-56 rounded-xl bg-content1 p-1.5 sc-overlay-elevated animate-in fade-in zoom-in-95 duration-100">
                     <button
                       disabled={unreadCount === 0}
                       onClick={() => {
@@ -615,7 +615,7 @@ export function NotificationCenter({ placement = "right top" }: { placement?: Po
 
           {/* Barra cápsula con switch: "Mostrar solo los no leídos" */}
           <div className="w-full px-4 pt-3 pb-2 shrink-0">
-            <div className="bg-default-100/70 dark:bg-default-100/30 border border-default-200/50 dark:border-default-100/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-xs">
+            <div className="bg-content2/70 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
               <span className="text-xs sm:text-[13px] font-medium text-foreground/90">
                 {t("notifications.showUnreadOnly", "Mostrar solo los no leídos")}
               </span>
@@ -656,7 +656,7 @@ export function NotificationCenter({ placement = "right top" }: { placement?: Po
               <div className="flex flex-col items-center justify-center gap-2.5 py-16 text-center px-4">
                 {showUnreadOnly ? (
                   <>
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-1">
+                    <div className="w-12 h-12 rounded-2xl bg-content2 flex items-center justify-center text-foreground mb-1">
                       <CheckCheck size={24} strokeWidth={1.5} />
                     </div>
                     <p className="text-sm font-semibold text-foreground">
@@ -668,7 +668,7 @@ export function NotificationCenter({ placement = "right top" }: { placement?: Po
                   </>
                 ) : (
                   <>
-                    <div className="w-12 h-12 rounded-2xl bg-default-100 border border-default-200/60 dark:border-default-100/20 flex items-center justify-center text-default-400 mb-1">
+                    <div className="w-12 h-12 rounded-2xl bg-content2 flex items-center justify-center text-default-400 mb-1">
                       <Bell size={24} strokeWidth={1.5} />
                     </div>
                     <p className="text-sm font-semibold text-foreground">

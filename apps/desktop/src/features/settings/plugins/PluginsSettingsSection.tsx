@@ -55,7 +55,7 @@ export function PluginsSettingsSection() {
   return (
     <div className="space-y-4">
       {/* Tarjeta de Encabezado y Acciones Rápidas */}
-      <Card className="p-3 bg-linear-to-br from-default-100/70 to-default-50/30 -default-200/60 dark:-default-100/15">
+      <Card className="p-3 bg-content1 sc-elevated">
         <Card.Header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-primary/10 text-primary">
@@ -91,7 +91,7 @@ export function PluginsSettingsSection() {
         </Card.Header>
 
         <Card.Content className="pt-2 pb-1">
-          <div className="flex flex-wrap items-center gap-4 text-xs text-default-500 border-t border-default-200/40 dark:border-default-100/10 pt-2.5">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-default-500 border-t border-default-200/40 pt-2.5">
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-success inline-block" />
               <span>{t("settings.plugins.statsActive", { count: activeCount })}</span>
@@ -143,7 +143,7 @@ export function PluginsSettingsSection() {
       {isLoading ? (
         <div className="flex h-48 items-center justify-center text-xs text-default-400">{t("common.loading")}</div>
       ) : filteredPlugins.length === 0 ? (
-        <Card className="p-8 text-center border-dashed border-2 border-default-200/80 dark:border-default-100/20">
+        <Card className="p-8 text-center bg-content1/80 sc-elevated">
           <Card.Content className="flex flex-col items-center justify-center gap-3">
             <div className="p-4 rounded-2xl bg-default-100/60 text-default-400">
               <Blocks size={36} />
@@ -176,12 +176,12 @@ export function PluginsSettingsSection() {
             return (
               <Card
                 key={plugin.folderName}
-                className={`border transition-all duration-200 ${
+                className={`transition-all duration-200 ${
                   plugin.error
-                    ? "border-danger-300/60 bg-danger-50/10 dark:border-danger-900/40"
+                    ? "bg-danger-50/15 ring-1 ring-inset ring-danger-500/30 sc-elevated"
                     : plugin.enabled
-                      ? "border-default-200/80 dark:border-default-100/20 hover:border-primary/40 shadow-xs"
-                      : "border-default-200/40 dark:border-default-100/10 opacity-75"
+                      ? "bg-content1 sc-elevated hover:bg-content2/50"
+                      : "bg-content1/60 opacity-75"
                 }`}>
                 <Card.Header className="flex items-start justify-between gap-3 pb-2">
                   <div className="flex items-start gap-3 min-w-0">
@@ -263,7 +263,7 @@ export function PluginsSettingsSection() {
                   </Card.Content>
                 ) : null}
 
-                <Card.Footer className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-default-100/60 dark:border-default-100/10">
+                <Card.Footer className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-default-200/30">
                   <div className="flex items-center gap-1.5 text-xs text-default-400">
                     <Database size={13} />
                     <span>{t("settings.plugins.storageKeysCount", { count: plugin.storageKeysCount })}</span>
@@ -337,7 +337,7 @@ export function PluginsSettingsSection() {
       )}
 
       {/* Tarjeta SDK para desarrolladores integrada */}
-      <Card className="p-3 -default-200/60 dark:-default-100/15">
+      <Card className="p-3 bg-content1 sc-elevated">
         <Card.Header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
           <div className="flex items-center gap-2">
             <Code2 size={18} className="text-primary" />
@@ -361,7 +361,7 @@ export function PluginsSettingsSection() {
             />
           </p>
 
-          <div className="rounded-lg bg-default-100/80 p-2.5 font-mono text-[11px] text-default-600">
+          <div className="rounded-lg bg-content2/70 p-2.5 font-mono text-[11px] text-default-600">
             <div>---@class SaveCloudCore</div>
             <div>---@field storage SaveCloudStorage</div>
             <div>---@field notifications SaveCloudNotifications</div>
@@ -389,7 +389,7 @@ export function PluginsSettingsSection() {
         onOpenChange={(open) => !open && setPluginToDelete(null)}
         variant="blur">
         <Modal.Container placement="center" size="md">
-          <Modal.Dialog>
+          <Modal.Dialog className="sc-overlay-elevated">
             <Modal.CloseTrigger />
             <Modal.Header>
               <Modal.Heading className="flex items-center gap-2">

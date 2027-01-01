@@ -232,9 +232,7 @@ export function SteamCatalogPage() {
         <div
           className={cn(
             "transition-all duration-300 ease-out z-30",
-            isPastHeader
-              ? "sticky top-26 backdrop-blur-xl bg-background/90 shadow-2xl border border-default-200/50 dark:border-default-100/20 p-2.5 rounded-2xl"
-              : "",
+            isPastHeader ? "sticky top-26 backdrop-blur-xl bg-content1/90 sc-overlay-elevated p-2.5 rounded-2xl" : "",
             isPastHeader && !showStickyToolbar
               ? "-translate-y-28 opacity-0 pointer-events-none"
               : "translate-y-0 opacity-100"
@@ -394,7 +392,7 @@ export function SteamCatalogPage() {
                         className="size-11 object-contain brightness-100 filter invert dark:invert-0 transition-transform active:scale-90"
                       />
                     ) : (
-                      <span className="text-xs bg-default-100/50 px-3 py-1.5 rounded-lg font-bold text-default-600 border border-default-200/60 shadow-sm">
+                      <span className="text-xs bg-content2 px-3 py-1.5 rounded-lg font-bold text-default-600">
                         {triggerLabels.left}
                       </span>
                     )}
@@ -408,7 +406,7 @@ export function SteamCatalogPage() {
                         className="size-11 object-contain brightness-100 filter invert dark:invert-0 transition-transform active:scale-90"
                       />
                     ) : (
-                      <span className="text-xs bg-default-100/50 px-3 py-1.5 rounded-lg font-bold text-default-600 border border-default-200/60 shadow-sm">
+                      <span className="text-xs bg-content2 px-3 py-1.5 rounded-lg font-bold text-default-600">
                         {triggerLabels.right}
                       </span>
                     )}
@@ -431,10 +429,10 @@ export function SteamCatalogPage() {
       {bigPictureConsole && (
         <Drawer.Backdrop isOpen={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen} variant="blur">
           <Drawer.Content placement="left">
-            <Drawer.Dialog className="w-full max-w-md bg-[#0e0f14]/95 backdrop-blur-2xl border-r border-white/[0.09] shadow-2xl text-foreground">
+            <Drawer.Dialog className="w-full max-w-md bg-content1/95 backdrop-blur-2xl sc-overlay-elevated text-foreground">
               <Drawer.CloseTrigger />
-              <Drawer.Header className="flex flex-col gap-1 border-b border-white/[0.06] pb-4 px-6 pt-6">
-                <Drawer.Heading className="flex items-center gap-2 text-lg font-bold text-white">
+              <Drawer.Header className="flex flex-col gap-1 border-b border-default-200/40 pb-4 px-6 pt-6">
+                <Drawer.Heading className="flex items-center gap-2 text-lg font-bold text-foreground">
                   <SlidersHorizontal size={20} className="text-primary" />
                   {t("steamCatalog.filterDrawerTitle")}
                 </Drawer.Heading>

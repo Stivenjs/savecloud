@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ScrollShadow } from "@heroui/react";
-import { Download } from "lucide-react";
+import { DownloadSimple } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { DownloadsHeader } from "./DownloadsHeader";
 import { DownloadsAggregateProgress } from "./DownloadsAggregateProgress";
@@ -43,17 +43,18 @@ export function ConsoleDownloadsWidget({ data, forceVisible = false }: ConsoleDo
 
   return (
     <div className="pointer-events-none fixed bottom-18 sm:bottom-20 right-6 sm:right-8 z-50 w-md sm:w-lg max-w-[calc(100vw-3rem)]">
-      <div className="pointer-events-auto rounded-3xl border border-default-200/60 bg-content1/95 p-5 sm:p-6 shadow-2xl backdrop-blur-xl transition-all duration-200 ease-out">
+      <div className="pointer-events-auto rounded-3xl bg-content1/95 p-5 sm:p-6 sc-overlay-elevated backdrop-blur-xl transition-all duration-200 ease-out">
         {/* Header a escala consola */}
         <DownloadsHeader
           totalActive={displayedActiveCount}
           collapsed={collapsed}
+          aggregatePercent={aggregate.percent}
           onToggleCollapse={() => setCollapsed((v) => !v)}
           consoleMode
         />
 
-        {/* Barra de progreso global a escala consola */}
-        <DownloadsAggregateProgress aggregate={aggregate} consoleMode />
+        {/* Barra de progreso global a escala consola (solo si hay múltiples o está colapsado) */}
+        {(displayedActiveCount > 1 || collapsed) && <DownloadsAggregateProgress aggregate={aggregate} consoleMode />}
 
         {/* Lista de filas de descarga a escala consola */}
         <div
@@ -61,9 +62,9 @@ export function ConsoleDownloadsWidget({ data, forceVisible = false }: ConsoleDo
           style={{ maxHeight: `${listMaxHeightPx}px`, opacity: collapsed ? 0 : 1 }}>
           <ScrollShadow hideScrollBar className="max-h-125 space-y-3 pr-1" size={24} orientation="vertical">
             {rows.length === 0 && (keepPanelVisibleForBatch || forceVisible) ? (
-              <div className="flex items-center gap-3.5 rounded-2xl border border-default-200/40 bg-default-50/80 p-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                  <Download size={22} className="animate-pulse text-primary" />
+              <div className="flex items-center gap-3.5 rounded-2xl bg-content2/75 p-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-content3/80 text-foreground">
+                  <DownloadSimple size={22} weight="light" className="animate-pulse" />
                 </div>
                 <div>
                   <p className="text-base font-semibold text-foreground">

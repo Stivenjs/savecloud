@@ -4,7 +4,7 @@ export function SteamCatalogTrendingHeroSkeleton() {
   return (
     <section className="space-y-3" aria-label="Destacados cargando">
       <div className="relative">
-        <div className="overflow-hidden rounded-2xl border border-default-200/70 bg-content1 shadow-sm dark:border-default-100/15">
+        <div className="overflow-hidden rounded-2xl bg-content1 sc-elevated">
           <div className="grid min-h-95 grid-cols-1 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
             <div className="relative min-h-95 overflow-hidden">
               <Skeleton className="absolute inset-0" />
@@ -18,7 +18,7 @@ export function SteamCatalogTrendingHeroSkeleton() {
               </div>
             </div>
 
-            <div className="border-t border-default-200/80 bg-linear-to-b from-default-100/90 via-content1 to-default-900/95 p-4 dark:from-default-100/10 dark:via-content1 dark:to-default-50/5 lg:border-l lg:border-t-0 lg:border-default-100/15">
+            <div className="border-t border-default-200/40 bg-content1 p-4 lg:border-l lg:border-t-0">
               <div className="space-y-3">
                 <Skeleton className="h-10 w-2/3 rounded-lg" />
                 <Skeleton className="h-10 w-1/2 rounded-lg" />

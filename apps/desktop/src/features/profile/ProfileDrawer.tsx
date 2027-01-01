@@ -258,13 +258,11 @@ export function ProfileDrawer({
         }>
         <Drawer.Dialog
           data-profile-console={bp ? "true" : undefined}
-          className={`flex max-h-[min(100dvh,100vh)] w-full flex-col overflow-hidden rounded-l-3xl p-0 md:rounded-l-[28px] ${
-            bp
-              ? "max-w-[min(96vw,44rem)] border border-white/15 bg-[#121214] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/10 dark:border-white/10"
-              : "sm:max-w-lg bg-content1"
+          className={`flex max-h-[min(100dvh,100vh)] w-full flex-col overflow-hidden rounded-l-3xl p-0 md:rounded-l-[28px] sc-overlay-elevated ${
+            bp ? "max-w-[min(96vw,44rem)] bg-content1" : "sm:max-w-lg bg-content1"
           }`}>
           <Drawer.Header
-            className={`flex shrink-0 flex-col gap-0 border-b p-0 ${bp ? "border-white/15" : "border-default-200"}`}>
+            className={`flex shrink-0 flex-col gap-0 border-b p-0 ${bp ? "border-white/10" : "border-default-200/40"}`}>
             <div
               className={`relative w-full overflow-hidden ${
                 bp
@@ -278,7 +276,7 @@ export function ProfileDrawer({
               {bg.trim() ? (
                 <ProfileHeroBackground rawUrl={bg.trim()} imageMode="cover" />
               ) : (
-                <div className="absolute inset-0 bg-[linear-gradient(125deg,#1b2838_0%,#0e1621_45%,#1b2838_100%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(125deg,#1c1c1c_0%,#0f0f0f_45%,#1a1a1a_100%)]" />
               )}
               {/* Botón Cerrar Sesión en la parte superior derecha de la cabecera */}
               <div className={`absolute z-30 ${bp ? "right-6 top-6" : "right-4 top-4"}`}>
@@ -381,7 +379,7 @@ export function ProfileDrawer({
                 {/* Level badge */}
                 <div className={`flex shrink-0 flex-col items-end gap-1 ${bp ? "pb-1.5" : "pb-0.5"}`}>
                   <div
-                    className={`flex items-center rounded-full border border-default-200/80 bg-default-100/80 dark:bg-default-50/10 ${
+                    className={`flex items-center rounded-full bg-content2/85 backdrop-blur-sm ${
                       bp ? "gap-2 px-4 py-1 text-sm" : "gap-1.5 px-2.5 py-0.5 text-xs"
                     }`}>
                     <span className="text-default-500">{t("profile.drawer.levelLabel")}</span>
@@ -401,10 +399,8 @@ export function ProfileDrawer({
             className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${bp ? "profile-drawer-console-scroll gap-5 px-6 py-5" : "gap-3 px-4 py-3"}`}>
             <div className={`grid grid-cols-4 ${bp ? "gap-3" : "gap-2"}`}>
               <div
-                className={`flex flex-col items-center rounded-xl border bg-default-50/60 dark:bg-default-100/5 ${
-                  bp
-                    ? "gap-2 border-white/15 py-4 ring-1 ring-white/[0.07]"
-                    : "gap-1 rounded-lg border-default-200 py-2.5"
+                className={`flex flex-col items-center rounded-xl bg-content2/70 ${
+                  bp ? "gap-2 py-4" : "gap-1 py-2.5"
                 }`}>
                 <Gamepad2 size={bp ? 20 : 14} className="text-default-400" />
                 <span className={`font-semibold text-foreground ${bp ? "text-xl" : "text-sm"}`}>{gamesCount}</span>
@@ -414,10 +410,8 @@ export function ProfileDrawer({
                 </span>
               </div>
               <div
-                className={`flex flex-col items-center rounded-xl border bg-default-50/60 dark:bg-default-100/5 ${
-                  bp
-                    ? "gap-2 border-white/15 py-4 ring-1 ring-white/[0.07]"
-                    : "gap-1 rounded-lg border-default-200 py-2.5"
+                className={`flex flex-col items-center rounded-xl bg-content2/70 ${
+                  bp ? "gap-2 py-4" : "gap-1 py-2.5"
                 }`}>
                 <Trophy size={bp ? 20 : 14} className="text-warning" />
                 <span className={`font-semibold text-foreground ${bp ? "text-xl" : "text-sm"}`}>
@@ -429,10 +423,8 @@ export function ProfileDrawer({
                 </span>
               </div>
               <div
-                className={`flex flex-col items-center rounded-xl border bg-default-50/60 dark:bg-default-100/5 ${
-                  bp
-                    ? "gap-2 border-white/15 py-4 ring-1 ring-white/[0.07]"
-                    : "gap-1 rounded-lg border-default-200 py-2.5"
+                className={`flex flex-col items-center rounded-xl bg-content2/70 ${
+                  bp ? "gap-2 py-4" : "gap-1 py-2.5"
                 }`}>
                 <CloudUpload size={bp ? 20 : 14} className="text-primary" />
                 <span className={`font-semibold text-foreground ${bp ? "text-xl" : "text-sm"}`}>
@@ -444,10 +436,8 @@ export function ProfileDrawer({
                 </span>
               </div>
               <div
-                className={`flex flex-col items-center rounded-xl border bg-default-50/60 dark:bg-default-100/5 ${
-                  bp
-                    ? "gap-2 border-white/15 py-4 ring-1 ring-white/[0.07]"
-                    : "gap-1 rounded-lg border-default-200 py-2.5"
+                className={`flex flex-col items-center rounded-xl bg-content2/70 ${
+                  bp ? "gap-2 py-4" : "gap-1 py-2.5"
                 }`}>
                 <Flame size={bp ? 20 : 14} className={syncStreakDays > 0 ? "text-danger" : "text-default-400"} />
                 <span className={`font-semibold text-foreground ${bp ? "text-xl" : "text-sm"}`}>{syncStreakDays}</span>
@@ -460,10 +450,8 @@ export function ProfileDrawer({
 
             {(weeklyPlaytimeSeconds > 0 || playStreakDays > 0) && (
               <div
-                className={`flex items-center rounded-xl border bg-default-50/60 dark:bg-default-100/5 ${
-                  bp
-                    ? "gap-4 border-white/15 px-5 py-3.5 ring-1 ring-white/[0.07]"
-                    : "gap-3 rounded-lg border-default-200 px-3 py-2"
+                className={`flex items-center rounded-xl bg-content2/70 ${
+                  bp ? "gap-4 px-5 py-3.5" : "gap-3 px-3 py-2"
                 }`}>
                 <Zap size={bp ? 20 : 14} className="shrink-0 text-warning" />
                 <span className={`flex-1 text-default-600 ${bp ? "text-sm font-medium" : "text-xs"}`}>
@@ -480,10 +468,7 @@ export function ProfileDrawer({
               </div>
             )}
 
-            <div
-              className={`border bg-default-50/60 dark:bg-default-100/5 ${
-                bp ? "rounded-xl border-white/15 p-5 ring-1 ring-white/[0.07]" : "rounded-lg border-default-200 p-3"
-              }`}>
+            <div className={`rounded-xl bg-content2/70 ${bp ? "p-5" : "p-3"}`}>
               <div className={`mb-2 flex items-center justify-between gap-2 ${bp ? "mb-3" : ""}`}>
                 <span
                   className={`flex items-center font-medium text-foreground ${bp ? "gap-2 text-lg" : "gap-1.5 text-sm"}`}>
@@ -529,7 +514,7 @@ export function ProfileDrawer({
 
               {/* Achievements list */}
               {achievementsUnlocked.length > 0 && (
-                <div className={bp ? "mt-5 border-t border-white/15 pt-4" : "mt-3 border-t border-default-200 pt-3"}>
+                <div className={bp ? "mt-5 border-t border-white/10 pt-4" : "mt-3 border-t border-default-200/40 pt-3"}>
                   <p className={`mb-2 font-medium text-default-600 ${bp ? "mb-3 text-base" : "text-xs"}`}>
                     {t("profile.drawer.unlockedAchievements")}
                   </p>
@@ -537,8 +522,8 @@ export function ProfileDrawer({
                     {achievementsUnlocked.map((id) => (
                       <li key={id} className={`flex items-center ${bp ? "gap-4" : "gap-2"}`}>
                         <span
-                          className={`flex shrink-0 items-center justify-center rounded-md border bg-default-100 dark:bg-default-50/10 ${
-                            bp ? "size-11 border-white/15" : "size-7 border-default-200"
+                          className={`flex shrink-0 items-center justify-center rounded-md bg-content1 sc-elevated ${
+                            bp ? "size-11" : "size-7"
                           }`}>
                           <AchievementIcon id={id} size={bp ? 18 : 14} />
                         </span>
@@ -631,17 +616,14 @@ export function ProfileDrawer({
                         {t("profile.drawer.fields.avatarFileButton")}
                       </Button>
 
-                      <div
-                        className={`mt-1 rounded-xl border bg-default-50/60 dark:bg-default-100/5 ${
-                          bp ? "border-white/15 p-4 ring-1 ring-white/[0.07]" : "rounded-lg border-default-200 p-2.5"
-                        }`}>
+                      <div className={`mt-1 rounded-xl bg-content2/70 ${bp ? "p-4" : "p-2.5"}`}>
                         <p className={`mb-2 font-medium text-default-600 ${bp ? "mb-3 text-base" : "text-xs"}`}>
                           {t("profile.drawer.fields.avatarLib")}
                         </p>
                         <div className={`flex items-center ${bp ? "gap-4" : "gap-2"}`}>
                           <div
-                            className={`relative overflow-hidden rounded-md border bg-default-100/60 dark:border-default-100/35 dark:bg-default-50/20 ${
-                              bp ? "size-20 border-white/15" : "size-14 border-default-200"
+                            className={`relative overflow-hidden rounded-md bg-content1 sc-elevated ${
+                              bp ? "size-20" : "size-14"
                             }`}>
                             <ProfileAvatarVisual rawAvatar={avatar} alt="preview" className="size-full object-cover" />
                           </div>
@@ -804,7 +786,7 @@ export function ProfileDrawer({
 
             <div
               className={`mt-auto flex shrink-0 border-t pt-3 ${
-                bp ? "gap-3 border-white/15 pt-5" : "gap-2 border-default-200"
+                bp ? "gap-3 border-white/10 pt-5" : "gap-2 border-default-200/40"
               }`}>
               <Button
                 variant="secondary"

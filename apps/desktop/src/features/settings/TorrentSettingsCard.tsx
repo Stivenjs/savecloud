@@ -156,7 +156,7 @@ export function TorrentSettingsCard() {
         </div>
 
         {/* Sección Límites de Ancho de Banda */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-medium border-small border-divider p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl bg-content2/60 p-4">
           {/* Límite de Descarga */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -275,7 +275,7 @@ export function TorrentSettingsCard() {
         </div>
 
         {/* Sección Comportamiento de Seeding */}
-        <div className="rounded-medium border-small border-divider p-4 space-y-3">
+        <div className="rounded-xl bg-content2/60 p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
             <Share2 size={16} className="text-secondary" />
             <span>{t("settings.torrent.seedingModeTitle", "Comportamiento de Seeding (Compartición)")}</span>
@@ -296,12 +296,12 @@ export function TorrentSettingsCard() {
               onKeyDown={(e) => {
                 if (!isSavingSeeding && (e.key === "Enter" || e.key === " ")) updateSeedingMode("stop_on_complete");
               }}
-              className={`cursor-pointer rounded-medium p-3.5 border transition-all ${
+              className={`cursor-pointer rounded-xl p-3.5 transition-all ${
                 isSavingSeeding ? "opacity-60 pointer-events-none" : ""
               } ${
                 seedingMode === "stop_on_complete"
-                  ? "border-primary bg-primary/10 shadow-xs"
-                  : "border-divider bg-content2/40 hover:bg-content2/70"
+                  ? "bg-primary/15 ring-1 ring-inset ring-primary/40"
+                  : "bg-content1/80 hover:bg-content1"
               }`}>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-foreground">
@@ -327,12 +327,12 @@ export function TorrentSettingsCard() {
               onKeyDown={(e) => {
                 if (!isSavingSeeding && (e.key === "Enter" || e.key === " ")) updateSeedingMode("seed_ratio_1");
               }}
-              className={`cursor-pointer rounded-medium p-3.5 border transition-all ${
+              className={`cursor-pointer rounded-xl p-3.5 transition-all ${
                 isSavingSeeding ? "opacity-60 pointer-events-none" : ""
               } ${
                 seedingMode === "seed_ratio_1"
-                  ? "border-primary bg-primary/10 shadow-xs"
-                  : "border-divider bg-content2/40 hover:bg-content2/70"
+                  ? "bg-primary/15 ring-1 ring-inset ring-primary/40"
+                  : "bg-content1/80 hover:bg-content1"
               }`}>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-foreground">

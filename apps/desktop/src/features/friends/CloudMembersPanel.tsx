@@ -68,7 +68,7 @@ function LocalUserSection({
   });
 
   return (
-    <section className="rounded-lg border border-default-200/70 bg-default-50/35 px-2.5 py-2.5">
+    <section className="rounded-xl bg-content2/70 px-2.5 py-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <ProfileAvatar rawAvatar={localRawAvatar} userId={localUserId} size="md" />
@@ -327,7 +327,7 @@ export function CloudMembersPanel({
           ) : null}
 
           {!membershipsLoading && !membershipsError && !hasAnyMembers ? (
-            <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-default-200/80 bg-background/45 px-4 py-6 text-center">
+            <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl bg-content2/50 px-4 py-6 text-center">
               <UserRound className="h-5 w-5 text-default-400" />
               <p className="text-sm text-default-500">{t("friends.cloudMembersPanel.noMembers")}</p>
             </div>

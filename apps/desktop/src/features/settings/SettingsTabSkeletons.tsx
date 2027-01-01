@@ -8,7 +8,7 @@ export function SourcesTabSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
       {/* ProxySettingsCard Skeleton */}
-      <Card className="-default-200/60">
+      <Card className="bg-content1 sc-elevated">
         <Card.Content className="gap-5 p-5">
           <div className="flex items-start gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -30,7 +30,7 @@ export function SourcesTabSkeleton() {
       </Card>
 
       {/* SourceInstallSettingsCard Skeleton */}
-      <Card className="-default-200/60">
+      <Card className="bg-content1 sc-elevated">
         <Card.Content className="gap-5 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3 flex-1">
@@ -69,7 +69,7 @@ export function SourcesTabSkeleton() {
               <Skeleton className="h-4 w-40 rounded-md" />
               <Skeleton className="h-7 w-28 rounded-lg" />
             </div>
-            <div className="overflow-hidden rounded-xl border border-default-200 bg-default-50 divide-y divide-default-100">
+            <div className="overflow-hidden rounded-xl bg-content2/60 divide-y divide-default-200/30">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex items-center justify-between p-3">
                   <div className="flex items-center gap-3">
@@ -96,7 +96,7 @@ export function SourcesTabSkeleton() {
  */
 export function AudioOutputCardSkeleton() {
   return (
-    <Card className="-default-200/60">
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="gap-4 p-5 animate-pulse">
         <div className="flex items-start gap-3">
           <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -117,7 +117,7 @@ export function AudioOutputCardSkeleton() {
  */
 export function OverlaySoundCardSkeleton() {
   return (
-    <Card className="-default-200/60">
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="gap-4 p-5 animate-pulse">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-start gap-3 flex-1">
@@ -156,7 +156,7 @@ export function IntegrationsTabSkeleton() {
       <OverlaySoundCardSkeleton />
 
       {/* NotificationsCard Skeleton */}
-      <Card className="-default-200/60">
+      <Card className="bg-content1 sc-elevated">
         <Card.Content className="gap-4 p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-start gap-3 flex-1">
@@ -172,7 +172,7 @@ export function IntegrationsTabSkeleton() {
       </Card>
 
       {/* VoiceCommandsCard Skeleton */}
-      <Card className="-default-200/60">
+      <Card className="bg-content1 sc-elevated">
         <Card.Content className="gap-4 p-5">
           <div className="flex items-start gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -181,7 +181,7 @@ export function IntegrationsTabSkeleton() {
               <Skeleton className="h-3 w-64 rounded-md" />
             </div>
           </div>
-          <div className="flex items-center justify-between p-3 rounded-xl bg-default-50 border border-default-200/60">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-content2/60">
             <Skeleton className="h-4 w-32 rounded-md" />
             <Skeleton className="h-6 w-11 rounded-full" />
           </div>
@@ -200,7 +200,7 @@ export function CloudTabSkeleton() {
   return (
     <div className="flex min-h-0 flex-col gap-4 animate-pulse">
       {/* GameInventorySettingsCard Skeleton */}
-      <Card className="-default-200/70">
+      <Card className="bg-content1 sc-elevated">
         <Card.Content className="gap-4 p-5">
           <div className="flex items-start gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -209,7 +209,7 @@ export function CloudTabSkeleton() {
               <Skeleton className="h-3 w-80 rounded-md" />
             </div>
           </div>
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-default-200 bg-default-100/50 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-content2/70 px-3.5 py-2.5">
             <div className="space-y-1">
               <Skeleton className="h-3.5 w-44 rounded-md" />
               <Skeleton className="h-3 w-64 rounded-md" />
@@ -226,8 +226,8 @@ export function CloudTabSkeleton() {
       </div>
 
       {/* Caja KPI de 3 columnas (juegos, tamaño total, última sync) */}
-      <div className="w-full overflow-hidden rounded-xl border border-default-200/70 bg-content1 shadow-sm">
-        <div className="grid grid-cols-1 divide-y divide-default-200/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="w-full overflow-hidden rounded-xl bg-content1 sc-elevated">
+        <div className="grid grid-cols-1 divide-y divide-default-200/40 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex flex-col gap-1.5 px-4 py-3.5">
               <div className="flex items-center gap-1.5">
@@ -242,8 +242,8 @@ export function CloudTabSkeleton() {
       </div>
 
       {/* Tabla de partidas cloud */}
-      <div className="rounded-xl border border-default-200/70 bg-content1 overflow-hidden shadow-sm">
-        <div className="flex items-center justify-between px-4 py-3 bg-default-100/40 border-b border-default-200/70">
+      <div className="rounded-xl bg-content1 overflow-hidden sc-elevated">
+        <div className="flex items-center justify-between px-4 py-3 bg-content2/50 border-b border-default-200/40">
           <Skeleton className="h-3.5 w-24 rounded" />
           <Skeleton className="h-3.5 w-20 rounded" />
           <Skeleton className="h-3.5 w-20 rounded" />
@@ -284,7 +284,7 @@ export function EmulatorsTabSkeleton() {
       <Skeleton className="h-10 w-full max-w-md rounded-xl" />
       <div className="grid gap-4 xl:grid-cols-2">
         {[0, 1].map((item) => (
-          <Card key={item} className="overflow-hidden border border-default-200/60 shadow-sm">
+          <Card key={item} className="overflow-hidden bg-content1 sc-elevated">
             <Skeleton className="h-36 w-full rounded-none" />
             <Card.Content className="gap-3 p-5">
               <Skeleton className="h-5 w-36 rounded-md" />
@@ -307,7 +307,7 @@ export function PluginsTabSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
       {/* Header Card con gradiente y acciones */}
-      <Card className="p-3 -default-200/60 bg-linear-to-br from-default-100/70 to-default-50/30">
+      <Card className="p-3 bg-content1 sc-elevated">
         <Card.Header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
           <div className="flex items-center gap-2.5">
             <Skeleton className="h-10 w-10 rounded-xl" />
@@ -340,7 +340,7 @@ export function PluginsTabSkeleton() {
       {/* Grid de 4 tarjetas de plugins */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {[1, 2, 3, 4].map((i) => (
-          <Card key={i} className="p-4 space-y-3 border border-default-200/60 shadow-sm">
+          <Card key={i} className="p-4 space-y-3 bg-content1 sc-elevated">
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-2.5">
                 <Skeleton className="h-9 w-9 rounded-lg shrink-0" />
@@ -375,7 +375,7 @@ export function PluginsTabSkeleton() {
  */
 export function ObservabilityCardSkeleton() {
   return (
-    <Card className="-default-200/60 animate-pulse">
+    <Card className="bg-content1 sc-elevated animate-pulse">
       <Card.Content className="gap-0 p-0">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
@@ -391,7 +391,7 @@ export function ObservabilityCardSkeleton() {
           </div>
         </header>
 
-        <div className="border-t border-default-200" />
+        <div className="border-t border-default-200/40" />
 
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-medium bg-default-200/60 sm:grid-cols-5">

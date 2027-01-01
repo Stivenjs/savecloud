@@ -76,7 +76,7 @@ function getCategoryIcon(cat: string): ReactNode {
     return <Cloud size={13} className="shrink-0 text-sky-400 opacity-90" />;
   }
   if (lower.includes("cromo") || lower.includes("card")) {
-    return <Layers size={13} className="shrink-0 text-indigo-400 opacity-90" />;
+    return <Layers size={13} className="shrink-0 text-default-400 opacity-90" />;
   }
   if (
     lower.includes("multijugador") ||

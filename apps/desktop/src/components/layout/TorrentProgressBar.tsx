@@ -72,7 +72,7 @@ export function TorrentProgressBar({ progress }: TorrentProgressBarProps) {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 48, opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed bottom-4 left-6 right-6 z-50 cursor-grab rounded-xl border border-default-200 bg-default-50/95 px-4 py-3.5 shadow-lg backdrop-blur active:cursor-grabbing sm:left-1/2 sm:right-auto sm:w-104 sm:-translate-x-1/2"
+        className="fixed bottom-4 left-6 right-6 z-50 cursor-grab rounded-2xl bg-content1/95 px-4 py-3.5 sc-overlay-elevated backdrop-blur-xl active:cursor-grabbing sm:left-1/2 sm:right-auto sm:w-104 sm:-translate-x-1/2"
         aria-label={t("sync.torrentProgress")}
         role="status"
         aria-valuenow={value}
@@ -81,8 +81,8 @@ export function TorrentProgressBar({ progress }: TorrentProgressBarProps) {
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                isPaused ? "bg-warning/10 text-warning" : "bg-secondary/10 text-secondary"
+              className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                isPaused ? "bg-warning/15 text-warning" : "bg-content2 text-foreground"
               }`}>
               <Download size={10} aria-hidden />
               {isPaused ? t("sync.paused") : t("sync.torrent")}
@@ -137,15 +137,15 @@ export function TorrentProgressBar({ progress }: TorrentProgressBarProps) {
           )}
         </div>
 
-        <div className="relative mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-default-200">
+        <div className="relative mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-default-200/60">
           <div
             className={`relative z-0 h-full rounded-full transform-gpu will-change-[width] transition-[width] duration-200 ease-out ${
-              isCompleted ? "bg-success" : isPaused ? "bg-warning" : "bg-secondary"
+              isCompleted ? "bg-success" : isPaused ? "bg-warning" : "bg-foreground"
             }`}
             style={{ width: `${Math.min(Math.max(value, 0), 100)}%` }}
           />
           {value === 0 && !isCompleted && !isPaused && (
-            <div className="pointer-events-none absolute inset-y-0 z-10 w-1/3 rounded-full bg-secondary/55 animate-pulse" />
+            <div className="pointer-events-none absolute inset-y-0 z-10 w-1/3 rounded-full bg-foreground/40 animate-pulse" />
           )}
         </div>
 

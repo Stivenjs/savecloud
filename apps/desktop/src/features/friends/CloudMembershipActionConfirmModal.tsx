@@ -58,10 +58,10 @@ export function CloudMembershipActionConfirmModal({
       isDismissable={false}
       className="z-[10000]">
       <Modal.Container placement="center" size="md">
-        <Modal.Dialog>
+        <Modal.Dialog className="sc-overlay-elevated">
           <Modal.CloseTrigger />
           <Modal.Header className="flex flex-row items-center gap-2">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-default-100 text-default-700">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-content2 text-foreground">
               {copy.icon}
             </span>
             <div>
@@ -71,7 +71,7 @@ export function CloudMembershipActionConfirmModal({
           </Modal.Header>
 
           <Modal.Body className="gap-3">
-            <div className="rounded-xl border border-default-200 bg-default-50/70 px-3 py-3 text-sm text-default-600">
+            <div className="rounded-xl bg-content2/70 px-3 py-3 text-sm text-default-600">
               <div className="mb-2 flex items-center gap-2 text-warning-600">
                 <TriangleAlert className="h-4 w-4" />
                 <span className="text-xs font-semibold uppercase tracking-wide">

@@ -121,7 +121,7 @@ export function ProfileStartupSelector({
                     onClick={() => onSelect(option.id)}
                     disabled={selectingId != null || isDeleting}
                     className="flex w-full flex-col items-center text-center transition duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-70">
-                    <div className="relative size-28 overflow-hidden border border-default-200 bg-content1/80 shadow-lg shadow-black/10 transition duration-200 group-hover:border-default-300 group-hover:shadow-[0_0_0_2px_rgba(15,23,42,0.08)] dark:border-white/20 dark:bg-black/25 dark:shadow-black/20 dark:group-hover:border-white/70 dark:group-hover:shadow-[0_0_0_2px_rgba(255,255,255,0.28)]">
+                    <div className="relative size-28 overflow-hidden rounded-lg bg-content1 sc-elevated transition duration-200 group-hover:ring-2 group-hover:ring-foreground/30">
                       {option.profileAvatarUrl ? (
                         <ProfileAvatarVisual
                           rawAvatar={option.profileAvatarUrl}
@@ -161,21 +161,23 @@ export function ProfileStartupSelector({
                       <button
                         type="button"
                         aria-label={t("profile.selector.optionsAria")}
-                        className="absolute top-21 right-6 z-10 flex size-6 items-center justify-center border border-default-300/80 bg-content1/90 text-foreground/80 opacity-0 shadow-sm shadow-black/5 transition duration-150 hover:bg-content2/90 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 dark:border-white/20 dark:bg-[#6a7079]/65 dark:text-white/85 dark:shadow-black/10 dark:hover:bg-[#7a8089]/80 dark:hover:text-white"
+                        className="absolute top-21 right-6 z-10 flex size-6 items-center justify-center rounded-md bg-content1/90 text-foreground/80 opacity-0 sc-elevated transition duration-150 hover:bg-content2 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
                         disabled={selectingId != null || creatingProfile || isDeleting}>
                         <span className="-translate-y-px text-[14px] leading-none tracking-tight">•••</span>
                       </button>
                     </Popover.Trigger>
                     <Popover.Content
                       placement="bottom end"
-                      className="min-w-48 rounded-none border-0 bg-[#3f434d] px-4 py-3 text-white shadow-2xl shadow-black/40">
+                      className="min-w-48 rounded-xl border-0 bg-content1 px-4 py-3 text-foreground sc-overlay-elevated">
                       <Popover.Dialog className="p-0">
                         <div className="space-y-3">
-                          <p className="text-sm font-semibold text-white/90">{t("profile.selector.deleteQuestion")}</p>
+                          <p className="text-sm font-semibold text-foreground">
+                            {t("profile.selector.deleteQuestion")}
+                          </p>
                           <Button
                             variant="danger-soft"
                             size="sm"
-                            className="w-full justify-center rounded-none bg-white/10 text-white hover:bg-white/15"
+                            className="w-full justify-center"
                             isDisabled={selectingId != null || creatingProfile || isDeleting}
                             onPress={() => void handleDeleteProfile()}>
                             <Trash2 size={14} />
@@ -218,30 +220,26 @@ export function ProfileStartupSelector({
             }
             transition={{ type: "spring", stiffness: 190, damping: 24, mass: 0.75 }}
             className="mx-auto max-w-xl overflow-hidden">
-            <div className="rounded-2xl border border-default-200 bg-background/85 p-5 text-foreground shadow-2xl shadow-black/10 backdrop-blur-md sm:p-6 dark:border-white/10 dark:bg-black/25 dark:text-white dark:shadow-black/25">
+            <div className="rounded-2xl bg-content1/90 p-5 text-foreground sc-overlay-elevated backdrop-blur-md sm:p-6">
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <h2 className="text-lg font-semibold tracking-tight text-foreground dark:text-white">
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
                     {t("profile.selector.createTitle")}
                   </h2>
-                  <p className="text-sm text-default-500 dark:text-white/60">{t("profile.selector.createDesc")}</p>
+                  <p className="text-sm text-default-500">{t("profile.selector.createDesc")}</p>
                 </div>
 
-                <div className="flex items-center gap-4 rounded-xl border border-default-200 bg-content1/80 p-3 dark:border-white/10 dark:bg-white/5">
-                  <div className="relative size-20 overflow-hidden rounded-md border border-default-200 bg-content2/60 shadow-lg shadow-black/10 dark:border-white/20 dark:bg-black/30 dark:shadow-black/30">
+                <div className="flex items-center gap-4 rounded-xl bg-content2/70 p-3">
+                  <div className="relative size-20 overflow-hidden rounded-md bg-content1 sc-elevated">
                     <Avatar className="size-full" shape="square" {...generatedAvatarConfig} />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-foreground/85 dark:text-white/85">
-                      {t("profile.selector.autoAvatar")}
-                    </p>
-                    <p className="text-xs text-default-500 dark:text-white/55">
-                      {t("profile.selector.regenerateHint")}
-                    </p>
+                    <p className="text-sm font-medium text-foreground">{t("profile.selector.autoAvatar")}</p>
+                    <p className="text-xs text-default-500">{t("profile.selector.regenerateHint")}</p>
                     <Button
                       size="sm"
                       variant="secondary"
-                      className="mt-2 rounded-md bg-content2/70 text-foreground hover:bg-content2/90 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
+                      className="mt-2 rounded-md"
                       onPress={() => setAvatarSeed(generateNiceAvatarSeed())}
                       isDisabled={creatingProfile || selectingId != null}>
                       <RefreshCw size={14} />
@@ -251,11 +249,11 @@ export function ProfileStartupSelector({
                 </div>
 
                 <TextField value={name} onChange={setName}>
-                  <Label className="text-default-600 dark:text-white/70">{t("profile.selector.nameLabel")}</Label>
+                  <Label className="text-default-500">{t("profile.selector.nameLabel")}</Label>
                   <Input
                     variant="secondary"
                     placeholder={t("profile.selector.namePlaceholder")}
-                    className="border-default-200 bg-background/80 text-foreground shadow-none placeholder:text-default-400 hover:border-default-300 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/35 dark:hover:border-white/30"
+                    className="shadow-none"
                   />
                 </TextField>
 

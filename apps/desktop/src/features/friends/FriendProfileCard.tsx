@@ -20,7 +20,7 @@ export function FriendProfileCard({
   const { t } = useTranslation();
 
   return (
-    <Card>
+    <Card className="border-0 bg-content1 sc-elevated">
       <Card.Content className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Users size={20} className="text-default-500" />

@@ -51,10 +51,10 @@ export function CopyFriendSavesConfirmModal({
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(o) => !o && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg">
-        <Modal.Dialog className="overflow-hidden p-0">
+        <Modal.Dialog className="overflow-hidden p-0 sc-overlay-elevated">
           <Modal.CloseTrigger />
           {/* Header Hero con carátula del juego */}
-          <div className="relative border-b border-default-200/60 bg-default-100/40 p-4 dark:bg-default-50/5">
+          <div className="relative border-b border-default-200/40 bg-content2/60 p-4">
             <div className="flex items-center gap-3.5">
               <PlayingGameThumbnail
                 gameId={gameId}
@@ -85,8 +85,8 @@ export function CopyFriendSavesConfirmModal({
             <p className="text-sm text-default-600">{t("friends.copyConfirm.desc", { name: displayName })}</p>
 
             {hasConflicts && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-warning-500/30 bg-warning-500/10 p-3 text-xs text-warning-700 dark:text-warning-300">
-                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning-500" />
+              <div className="flex items-start gap-2.5 rounded-xl bg-warning/10 p-3 text-xs text-warning">
+                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{t("friends.copyConfirm.conflictWarning", { count: conflictCount })}</p>
                   <p className="mt-0.5 text-[11.5px] opacity-90">
@@ -96,7 +96,7 @@ export function CopyFriendSavesConfirmModal({
               </div>
             )}
 
-            <div className="rounded-xl border border-default-200/70 bg-default-50/50 p-3 dark:bg-default-100/5">
+            <div className="rounded-xl bg-content2/70 p-3">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-foreground">
                   {t("friends.copyConfirm.filesTotal", { count: items.length })}
@@ -120,7 +120,7 @@ export function CopyFriendSavesConfirmModal({
                   {items.map((item, i) => (
                     <li
                       key={`${item.filename}-${i}`}
-                      className="flex flex-col gap-0.5 rounded-lg border border-default-200/50 bg-background/60 px-2.5 py-1.5 text-xs">
+                      className="flex flex-col gap-0.5 rounded-lg bg-content1 px-2.5 py-1.5 text-xs">
                       <span className="flex items-center gap-2 text-foreground">
                         <FileText size={13} className="shrink-0 text-default-400" />
                         <span className="truncate font-mono text-[11px] font-medium">{item.filename}</span>

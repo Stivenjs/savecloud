@@ -39,7 +39,7 @@ export function DeveloperModeCard({ enabled, onEnabledChange }: DeveloperModeCar
   };
 
   return (
-    <Card className="bg-default-50">
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -65,7 +65,7 @@ export function DeveloperModeCard({ enabled, onEnabledChange }: DeveloperModeCar
           </Switch>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-default-200/70 pt-3 dark:border-default-100/15">
+        <div className="flex flex-wrap gap-2 border-t border-default-200/40 pt-3">
           <Button
             size="sm"
             variant="secondary"

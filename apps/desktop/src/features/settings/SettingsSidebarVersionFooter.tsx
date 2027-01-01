@@ -74,7 +74,7 @@ export function SettingsSidebarVersionFooter({ onGoToUpdates }: SettingsSidebarV
   }, []);
 
   return (
-    <footer className="shrink-0 border-t border-default-200/55 bg-default-100/25 px-2.5 py-2.5 dark:border-default-100/12 dark:bg-default-100/10">
+    <footer className="shrink-0 border-t border-default-200/40 bg-content2/40 px-2.5 py-2.5">
       <div className="select-text text-[10px] leading-[1.35] text-default-400">
         {textLines.map((line, i) => (
           <p key={i} className="wrap-break-word">

@@ -95,13 +95,13 @@ export function CommandPaletteModal({ isOpen, onClose }: CommandPaletteModalProp
       variant="blur"
       className="z-[9999]">
       <Modal.Container placement="top" size="lg" className="pt-20">
-        <Modal.Dialog className="sm:max-w-2xl bg-content1 border border-default-200/80 shadow-2xl rounded-2xl overflow-hidden p-0 transform-gpu">
+        <Modal.Dialog className="sm:max-w-2xl bg-content1 sc-overlay-elevated rounded-2xl overflow-hidden p-0 transform-gpu">
           <div onKeyDown={handleKeyDown} className="flex flex-col w-full">
-            <div className="flex items-center px-4 py-3.5 border-b border-default-200/80 bg-default-100/50 gap-3">
+            <div className="flex items-center px-4 py-3.5 border-b border-default-200/40 bg-content2/40 gap-3">
               {isCatalogLoading ? (
                 <Spinner size="sm" color="accent" className="shrink-0" />
               ) : (
-                <Search className="w-4 h-4 text-primary shrink-0" strokeWidth={2} />
+                <Search className="w-4 h-4 text-default-400 shrink-0" strokeWidth={1.75} />
               )}
               <input
                 ref={inputRef}
@@ -111,7 +111,7 @@ export function CommandPaletteModal({ isOpen, onClose }: CommandPaletteModalProp
                 placeholder={t("commandPalette.placeholder", "Buscar en biblioteca y catálogo Steam... (Ctrl + K)")}
                 className="w-full bg-transparent text-foreground placeholder-default-400 text-sm font-medium focus:outline-none"
               />
-              <Kbd className="hidden sm:inline-flex bg-default-200/80 text-default-500 text-[10px] border border-default-300/50">
+              <Kbd className="hidden sm:inline-flex bg-content2 text-default-500 text-[10px]">
                 <Kbd.Abbr keyValue="command" />
                 <Kbd.Content>K</Kbd.Content>
               </Kbd>
@@ -125,20 +125,20 @@ export function CommandPaletteModal({ isOpen, onClose }: CommandPaletteModalProp
               resetKey={resetKey}
             />
 
-            <div className="px-4 py-2.5 border-t border-default-200/80 bg-default-100/50 flex items-center justify-between text-[11px] text-default-500">
+            <div className="px-4 py-2.5 border-t border-default-200/40 bg-content2/40 flex items-center justify-between text-[11px] text-default-500">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <Kbd className="bg-default-200/80 text-default-600 text-[9px] px-1.5 py-0.5">↑</Kbd>
-                  <Kbd className="bg-default-200/80 text-default-600 text-[9px] px-1.5 py-0.5">↓</Kbd>{" "}
+                  <Kbd className="bg-content2 text-default-500 text-[9px] px-1.5 py-0.5">↑</Kbd>
+                  <Kbd className="bg-content2 text-default-500 text-[9px] px-1.5 py-0.5">↓</Kbd>{" "}
                   {t("commandPalette.navigateShortcut", "Navegar")}
                 </span>
                 <span className="flex items-center gap-1">
-                  <Kbd className="bg-default-200/80 text-default-600 text-[9px] px-1.5 py-0.5">↵</Kbd>{" "}
+                  <Kbd className="bg-content2 text-default-500 text-[9px] px-1.5 py-0.5">↵</Kbd>{" "}
                   {t("commandPalette.openShortcut", "Abrir")}
                 </span>
               </div>
               <span className="flex items-center gap-1">
-                <Kbd className="bg-default-200/80 text-default-600 text-[9px] px-1.5 py-0.5">ESC</Kbd>{" "}
+                <Kbd className="bg-content2 text-default-500 text-[9px] px-1.5 py-0.5">ESC</Kbd>{" "}
                 {t("commandPalette.closeShortcut", "Cerrar")}
               </span>
             </div>

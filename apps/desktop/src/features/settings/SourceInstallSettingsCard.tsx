@@ -63,7 +63,7 @@ export function SourceInstallSettingsCard(props: Props) {
   const totalDownloads = props.sources.reduce((acc, s) => acc + s.downloadsCount, 0);
 
   return (
-    <Card>
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="gap-5 p-5">
         {/* Header */}
         <div className="flex items-start gap-3">
@@ -119,7 +119,7 @@ export function SourceInstallSettingsCard(props: Props) {
             ) : null}
           </div>
 
-          <div className="rounded-xl border border-default-200 bg-default-50/80 p-3.5 space-y-3">
+          <div className="rounded-xl bg-content2/60 p-3.5 space-y-3">
             <p className="text-xs text-default-500 leading-relaxed">
               {t("settings.sourceInstall.verifiedSourcesSubtitle")}
             </p>
@@ -138,11 +138,7 @@ export function SourceInstallSettingsCard(props: Props) {
                 "0xEMPRESS",
                 "AtopGames",
               ].map((name) => (
-                <Chip
-                  key={name}
-                  size="sm"
-                  variant="soft"
-                  className="h-5 border border-default-200/60 bg-default-100/70 text-[10px] text-default-700">
+                <Chip key={name} size="sm" variant="soft" className="h-5 bg-content1/80 text-[10px] text-default-700">
                   {name}
                 </Chip>
               ))}
@@ -244,7 +240,7 @@ export function SourceInstallSettingsCard(props: Props) {
           </div>
 
           {(sourcesSyncProgress?.inProgress || props.sourcesBusy) && (
-            <div className="rounded-xl border border-default-200 bg-default-50/80 p-3.5 space-y-2.5">
+            <div className="rounded-xl bg-content2/60 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <Spinner size="sm" color="accent" />
@@ -298,8 +294,8 @@ export function SourceInstallSettingsCard(props: Props) {
           )}
 
           {props.remoteSources.length > 0 ? (
-            <div className="overflow-hidden rounded-xl border border-default-200 bg-default-50">
-              <div className="max-h-56 divide-y divide-default-100 overflow-y-auto">
+            <div className="overflow-hidden rounded-xl bg-content2/60">
+              <div className="max-h-56 divide-y divide-default-200/30 overflow-y-auto">
                 {props.remoteSources.map((source) => {
                   const isDeleting = props.deletingRemoteSourceIds.has(source.id);
                   const hasError = !!source.sync.syncError;
@@ -363,7 +359,7 @@ export function SourceInstallSettingsCard(props: Props) {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-default-200 px-3 py-4 text-center text-[11px] text-default-400">
+            <div className="rounded-xl bg-content2/40 px-3 py-4 text-center text-[11px] text-default-400">
               {t("settings.sourceInstall.noRemoteSources")}
             </div>
           )}
@@ -394,8 +390,8 @@ export function SourceInstallSettingsCard(props: Props) {
                 </Button>
               )}
             </div>
-            <div className="overflow-hidden rounded-xl border border-default-200 bg-default-50">
-              <div className="max-h-52 divide-y divide-default-100 overflow-y-auto">
+            <div className="overflow-hidden rounded-xl bg-content2/60">
+              <div className="max-h-52 divide-y divide-default-200/30 overflow-y-auto">
                 {props.sources.map((source) => {
                   const isDeleting = props.deletingSourceIds.has(source.id);
                   const isExporting = props.exportingSourceIds?.has(source.id) ?? false;
@@ -410,7 +406,7 @@ export function SourceInstallSettingsCard(props: Props) {
                   return (
                     <div
                       key={source.id}
-                      className="group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-default-100"
+                      className="group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-content2"
                       onMouseEnter={() => setHoveredSourceId(source.id)}
                       onMouseLeave={() => setHoveredSourceId(null)}>
                       {/* Source icon */}
@@ -504,7 +500,7 @@ export function SourceInstallSettingsCard(props: Props) {
 
         {/* Empty state */}
         {props.sources.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-default-200 py-6 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-xl bg-content2/40 py-6 text-center">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-default-100">
               <FileJson size={16} className="text-default-400" />
             </div>
@@ -556,7 +552,7 @@ export function SourceInstallSettingsCard(props: Props) {
             <Archive size={13} className="text-default-500" />
             <span className="text-xs font-medium text-default-600">{t("settings.sourceInstall.autoExtractTitle")}</span>
           </div>
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-default-200 bg-default-50 p-3">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-content2/60 p-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-default-800">{t("settings.sourceInstall.autoExtractLabel")}</p>
               <p className="mt-0.5 text-[10px] leading-relaxed text-default-550">

@@ -180,7 +180,7 @@ export function GamepadTesterCard() {
         {gamepads.length > 0 ? (
           <>
             {selectedId != null ? (
-              <div className="rounded-xl border border-default-200/70 bg-content1/40 p-4 dark:border-default-100/40">
+              <div className="rounded-xl bg-content2/60 p-4">
                 <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <p className="text-center text-xs font-medium uppercase tracking-wide text-default-500 sm:text-left">
                     {t("settings.gamepadTester.diagramViewTitle")}
@@ -227,7 +227,7 @@ export function GamepadTesterCard() {
             ) : null}
 
             {selectedTelemetry ? (
-              <div className="grid gap-4 rounded-lg border border-default-200/80 bg-default-50/40 p-4 dark:border-default-100/60 dark:bg-default-100/10">
+              <div className="grid gap-4 rounded-xl bg-content2/60 p-4">
                 <p className="text-xs font-medium uppercase tracking-wide text-default-500">
                   {t("settings.gamepadTester.numericDetailTitle")}
                 </p>

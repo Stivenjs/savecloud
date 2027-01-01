@@ -116,15 +116,11 @@ export const StreamingWindowPage = () => {
           }}
           onMouseLeave={() => setShowToolbar(false)}>
           <div
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/15 shadow-2xl transition-all duration-300 cursor-none ${
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/80 backdrop-blur-md sc-overlay-elevated transition-all duration-300 cursor-none ${
               showToolbar ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 pointer-events-none"
             }`}>
             {isMirror ? (
-              <Chip
-                size="sm"
-                color="accent"
-                variant="soft"
-                className="font-semibold text-xs border border-secondary-500/30 cursor-none">
+              <Chip size="sm" color="accent" variant="soft" className="font-semibold text-xs cursor-none">
                 {t("remotePlay.lanHosts.mirrorHost")}
               </Chip>
             ) : null}

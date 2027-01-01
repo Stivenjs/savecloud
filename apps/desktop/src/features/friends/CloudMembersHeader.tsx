@@ -46,11 +46,11 @@ export function CloudMembersHeader({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2 border-b border-default-200/80 px-3 py-2.5">
+    <div className="flex w-full flex-col gap-2 border-b border-default-200/40 px-3 py-2.5">
       {/* Fila principal: icon + title + actions */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-default-100/75 text-default-700">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-content2 text-foreground">
             <Cloud size={16} />
           </span>
           <div className="min-w-0">

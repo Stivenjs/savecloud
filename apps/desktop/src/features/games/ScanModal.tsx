@@ -126,11 +126,11 @@ function CandidateRow({
 
   return (
     <li
-      className={`flex flex-col gap-3 rounded-lg border border-default-200/70 px-4 py-3 transition-colors hover:border-default-300 hover:bg-default-50 outline-none focus-within:ring-0 focus-within:border-default-200/70 sm:flex-row sm:items-center sm:justify-between ${
-        navAdd.isFocused && navAdd.inputMode === "gamepad" ? "border-primary/40 bg-primary/5" : ""
+      className={`flex flex-col gap-3 rounded-xl bg-content2/60 px-4 py-3 transition-colors hover:bg-content2 outline-none focus-within:ring-0 sm:flex-row sm:items-center sm:justify-between ${
+        navAdd.isFocused && navAdd.inputMode === "gamepad" ? "ring-2 ring-primary/60 bg-content2" : ""
       }`}>
       <div className="flex flex-1 items-start gap-3.5 min-w-0">
-        <div className="h-11 w-24 shrink-0 overflow-hidden rounded-md bg-default-100 dark:bg-default-50/50 flex items-center justify-center border border-default-200/50">
+        <div className="h-11 w-24 shrink-0 overflow-hidden rounded-md bg-content3/70 flex items-center justify-center">
           {appId ? (
             <CatalogCoverImage
               alt={displayName ?? ""}
@@ -161,7 +161,7 @@ function CandidateRow({
                 </span>
               )}
             </div>
-            <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-default-100/80 bg-default-50/80 px-2 py-1.5 dark:border-default-100/15 dark:bg-default-50/10">
+            <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-lg bg-content1/70 px-2.5 py-1.5">
               {displayPaths.map((absPath, i) => (
                 <li
                   key={`${normPathKey(absPath)}:${i}`}
@@ -326,8 +326,8 @@ export function ScanModal({ isOpen, onClose, onSelectCandidate, configuredGames 
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg" scroll="inside">
-        <Modal.Dialog className="sm:max-w-2xl">
-          <Modal.Header className="flex flex-row items-center justify-between border-b border-default-200/80 pb-3">
+        <Modal.Dialog className="sm:max-w-2xl sc-overlay-elevated">
+          <Modal.Header className="flex flex-row items-center justify-between border-b border-default-200/40 pb-3">
             <Modal.Heading className="flex items-center gap-2 text-sm font-medium">
               <FolderOpen size={15} className="text-secondary" />
               {t("library.scan.autoScanTitle")}
@@ -354,8 +354,8 @@ export function ScanModal({ isOpen, onClose, onSelectCandidate, configuredGames 
                       className="flex items-center justify-center">
                       <Suspense>
                         <MagicRings
-                          color="#fc42ff"
-                          colorTwo="#42fcff"
+                          color="#d4d4d8"
+                          colorTwo="#2dd4bf"
                           ringCount={6}
                           speed={1.5}
                           attenuation={10}
@@ -396,9 +396,7 @@ export function ScanModal({ isOpen, onClose, onSelectCandidate, configuredGames 
                     aria-label={t("library.scan.searchAriaLabel")}
                     value={searchQuery}
                     onChange={setSearchQuery}>
-                    <InputGroup
-                      variant="secondary"
-                      className="rounded-lg bg-default-100/60 border border-default-200/80 shadow-none">
+                    <InputGroup variant="secondary" className="rounded-xl bg-content2/80 shadow-none">
                       <InputGroup.Prefix>
                         <Search size={13} className="text-default-400" />
                       </InputGroup.Prefix>
@@ -409,7 +407,7 @@ export function ScanModal({ isOpen, onClose, onSelectCandidate, configuredGames 
 
                 {/* Banner descartados */}
                 {dismissedCount > 0 && (
-                  <div className="flex items-center justify-between rounded-lg border border-default-200/70 bg-default-50 px-3 py-2 text-xs">
+                  <div className="flex items-center justify-between rounded-xl bg-content2/70 px-3.5 py-2 text-xs">
                     <div className="flex items-center gap-2 text-default-500">
                       <EyeOff size={13} className="shrink-0" />
                       <span>{t("library.scan.hidden", { count: dismissedCount })}</span>
@@ -471,7 +469,7 @@ export function ScanModal({ isOpen, onClose, onSelectCandidate, configuredGames 
             )}
           </Modal.Body>
 
-          <Modal.Footer className="flex items-center justify-between border-t border-default-200/80 pt-3">
+          <Modal.Footer className="flex items-center justify-between border-t border-default-200/40 pt-3">
             <span className="text-xs text-default-400">
               {!isLoading && candidates ? t("library.scan.found", { count: visibleCandidates.length }) : ""}
             </span>

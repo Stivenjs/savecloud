@@ -31,7 +31,7 @@ export function PluginStorageModal({ plugin, isOpen, onClose }: PluginStorageMod
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg" scroll="inside">
-        <Modal.Dialog className="sm:max-w-2xl">
+        <Modal.Dialog className="sm:max-w-2xl sc-overlay-elevated">
           <Modal.CloseTrigger />
           <Modal.Header className="flex flex-col gap-1 pb-3 pr-10">
             <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export function PluginStorageModal({ plugin, isOpen, onClose }: PluginStorageMod
                       </Table.Header>
                       <Table.Body>
                         {filteredEntries.map((item: PluginStorageEntry) => (
-                          <Table.Row key={item.key} id={item.key} className="border-b border-default-100">
+                          <Table.Row key={item.key} id={item.key} className="border-b border-default-200/30">
                             <Table.Cell className="font-mono font-medium text-foreground">{item.key}</Table.Cell>
                             <Table.Cell>
                               <div className="flex items-center justify-between gap-1 group">

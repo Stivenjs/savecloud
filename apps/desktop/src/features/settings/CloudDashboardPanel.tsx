@@ -115,7 +115,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
 
   if (!hasSyncConfig) {
     return (
-      <Card className="-default-200/70 dark:-default-100/15">
+      <Card className="bg-content1 sc-elevated">
         <Card.Content className="gap-3 p-5">
           <p className="text-sm text-default-600">
             {t(
@@ -153,8 +153,8 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
         </Button>
       </div>
 
-      <div className="w-full overflow-hidden rounded-xl border border-default-200/70 bg-content1 shadow-sm dark:border-default-100/15">
-        <div className="grid grid-cols-1 divide-y divide-default-200/80 text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-default-100/15">
+      <div className="w-full overflow-hidden rounded-xl bg-content1 sc-elevated">
+        <div className="grid grid-cols-1 divide-y divide-default-200/40 text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="flex flex-col gap-1 px-4 py-3.5">
             <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-default-500">
               <Gamepad2 size={12} className="text-primary" />
@@ -228,9 +228,9 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
         </div>
       </div>
 
-      <Card className="-default-200/70 dark:-default-100/15">
+      <Card className="bg-content1 sc-elevated">
         <Card.Content className="flex flex-col gap-3 p-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default-200/70 px-4 py-3 dark:border-default-100/15">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default-200/40 px-4 py-3">
             <div>
               <p className="text-sm font-medium text-foreground">
                 {t("settings.cloudDashboard.title", "Guardados en la nube")}
@@ -368,7 +368,7 @@ const CloudDashboardGameCoverThumb = memo(function CloudDashboardGameCoverThumb(
   const showLoadingOverlay = isEffectivelyLoading || (!!displayImageUrl && !imgLoaded && !imgError);
 
   return (
-    <div className="relative h-9 w-[4.1rem] shrink-0 overflow-hidden rounded-md bg-default-100 ring-1 ring-inset ring-default-200/60 dark:ring-default-100/20">
+    <div className="relative h-9 w-[4.1rem] shrink-0 overflow-hidden rounded-md bg-content2">
       {showLoadingOverlay ? <Skeleton className="absolute inset-0 z-10 size-full rounded-md" /> : null}
       {displayImageUrl && !imgError ? (
         <img

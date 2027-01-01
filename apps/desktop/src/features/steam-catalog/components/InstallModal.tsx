@@ -373,15 +373,15 @@ export function InstallModal({
                             aria-checked={isSelected}
                             onClick={() => setSelectedHosterUri(u.uri)}
                             className={cn(
-                              "group relative flex flex-col items-start gap-1.5 rounded-xl border text-left",
+                              "group relative flex flex-col items-start gap-1.5 rounded-xl text-left",
                               "transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]",
                               "active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
                               consoleMode ? "p-4 rounded-2xl" : "p-3",
                               isSelected
                                 ? isTorrent
-                                  ? "border-secondary/60 bg-secondary/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
-                                  : "border-primary/60 bg-primary/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
-                                : "border-divider bg-content2 hover:border-default-300 hover:bg-content3"
+                                  ? "ring-1 ring-secondary/60 bg-secondary/10"
+                                  : "ring-1 ring-primary/60 bg-primary/10"
+                                : "bg-content2 hover:bg-content3"
                             )}>
                             {/* Selection ring */}
                             <span
@@ -519,11 +519,9 @@ export function InstallModal({
                         }
                       }}
                       className={cn(
-                        "group cursor-pointer rounded-xl border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        "group cursor-pointer rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         consoleMode ? "p-5" : "p-4",
-                        isSelected
-                          ? "bg-primary border-primary text-primary-foreground shadow-sm"
-                          : "bg-content2 border-divider hover:bg-content3 hover:border-default-300"
+                        isSelected ? "bg-primary text-primary-foreground shadow-sm" : "bg-content2 hover:bg-content3"
                       )}>
                       <div className="flex items-center gap-4">
                         <div

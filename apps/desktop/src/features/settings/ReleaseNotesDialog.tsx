@@ -37,7 +37,7 @@ export function ReleaseNotesDialog({ isOpen, onClose }: ReleaseNotesDialogProps)
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg" scroll="inside">
-        <Modal.Dialog className="sm:max-w-2xl">
+        <Modal.Dialog className="sm:max-w-2xl sc-overlay-elevated">
           <Modal.CloseTrigger />
           <Modal.Header className="flex flex-col gap-1 text-left">
             <Modal.Heading>{t("releaseNotes.title")}</Modal.Heading>
@@ -56,17 +56,17 @@ export function ReleaseNotesDialog({ isOpen, onClose }: ReleaseNotesDialogProps)
                 <div className="rounded-large border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
                   {t("releaseNotes.errorFallback")}
                 </div>
-                <div className="prose prose-sm max-w-full overflow-auto rounded-large border border-default-200 p-4 text-default-600 prose-pre:rounded-md prose-pre:bg-default-100 prose-pre:p-2">
+                <div className="prose prose-sm max-w-full overflow-auto rounded-xl bg-content2/60 p-4 text-default-600 prose-pre:rounded-md prose-pre:bg-content2 prose-pre:p-2">
                   <ReactMarkdown>{linkifyReleaseMarkdown(fallbackMarkdown)}</ReactMarkdown>
                 </div>
               </div>
             ) : releases.length > 0 ? (
               <div className="space-y-6">
-                <div className="rounded-large border border-default-200 bg-default-50 px-4 py-3 text-sm text-default-500">
+                <div className="rounded-xl bg-content2/70 px-4 py-3 text-sm text-default-500">
                   {t("releaseNotes.subtitle")}
                 </div>
                 {releases.map((release) => (
-                  <section key={release.id} className="space-y-3 rounded-large border border-default-200 p-4">
+                  <section key={release.id} className="space-y-3 rounded-xl bg-content2/50 p-4">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <h3 className="text-base font-semibold text-foreground">{release.name}</h3>
@@ -101,7 +101,7 @@ export function ReleaseNotesDialog({ isOpen, onClose }: ReleaseNotesDialogProps)
                 <div className="rounded-large border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
                   {t("releaseNotes.emptyFallback")}
                 </div>
-                <div className="prose prose-sm max-w-full overflow-auto rounded-large border border-default-200 p-4 text-default-600 prose-pre:rounded-md prose-pre:bg-default-100 prose-pre:p-2">
+                <div className="prose prose-sm max-w-full overflow-auto rounded-xl bg-content2/60 p-4 text-default-600 prose-pre:rounded-md prose-pre:bg-content2 prose-pre:p-2">
                   <ReactMarkdown>{linkifyReleaseMarkdown(fallbackMarkdown)}</ReactMarkdown>
                 </div>
               </div>

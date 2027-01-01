@@ -85,7 +85,7 @@ export function AddFriendGamesModal({ isOpen, onClose, friendGames, ourGameIds, 
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(o) => !o && onClose()} variant="blur">
       <Modal.Container placement="center" size="md">
-        <Modal.Dialog>
+        <Modal.Dialog className="sc-overlay-elevated">
           <Modal.CloseTrigger />
           <Modal.Header className="flex flex-row items-center gap-2">
             <UserPlus size={22} className="text-primary" />

@@ -485,7 +485,7 @@ export function SettingsPage({ compactWindowMode = false, initialSelectedTab = n
 
           <Tabs selectedKey={settingsTab} onSelectionChange={(key) => setSettingsTab(String(key) as SettingsTabKey)}>
             <Tabs.ListContainer>
-              <Tabs.List aria-label={t("settings.title")} className="gap-4 w-full border-b border-default-200">
+              <Tabs.List aria-label={t("settings.title")} className="gap-4 w-full border-b border-default-200/40">
                 {SETTINGS_TABS.map((tab) => (
                   <Tabs.Tab key={tab.key} id={tab.key} className="h-11 px-0 data-[selected=true]:font-semibold">
                     <span className="flex items-center gap-2">

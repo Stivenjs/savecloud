@@ -85,7 +85,7 @@ export function GameModeCard() {
           </Switch>
         </div>
 
-        <div className="rounded-medium border-small border-divider px-4 py-3 space-y-3">
+        <div className="rounded-xl bg-content2/60 px-4 py-3 space-y-3">
           <Checkbox
             className="max-w-full w-full items-start"
             isSelected={!!config?.gameModeThrottleSavecloudBackground}

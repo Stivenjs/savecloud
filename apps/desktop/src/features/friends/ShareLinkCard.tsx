@@ -20,7 +20,7 @@ export function ShareLinkCard({
   const { t } = useTranslation();
 
   return (
-    <Card className="border border-primary-200/50 bg-primary-50/30 dark:border-primary-500/20 dark:bg-primary-500/5">
+    <Card className="border-0 bg-content1 sc-elevated">
       <Card.Content className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <Link2 size={20} className="text-primary" />
