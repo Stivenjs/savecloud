@@ -3,6 +3,7 @@ import { CalendarBlank, Clock, CloudCheck, HardDrive } from "@phosphor-icons/rea
 import { formatBytes, formatPlaytime, formatRelativeDate } from "@utils/format";
 import { useGameSessionDuration } from "@store/GameSessionStore";
 import type { GameStats } from "@services/tauri";
+import type { AmbientColorPalette } from "@hooks/useAmbientColor";
 import { GameDetailActions, type GameDetailActionsProps } from "./GameDetailActions";
 import { useTranslation } from "react-i18next";
 
@@ -24,13 +25,13 @@ function StatTile({ icon, label, value }: { icon?: ReactNode; label: string; val
 
 export interface GameDetailActionStripProps extends GameDetailActionsProps {
   stats: GameStats | null;
-  /** Canal RGB extraído del arte del juego (ej. "180, 92, 64") para teñir sutilmente la barra. */
-  ambientRgb?: string | null;
+  /** Paleta ambiental extraída del arte del juego para teñir sutilmente la barra y el botón Jugar. */
+  ambientColor?: AmbientColorPalette | null;
 }
 
 export function GameDetailActionStrip({
   stats,
-  ambientRgb,
+  ambientColor,
   isGameRunning,
   ...actionsProps
 }: GameDetailActionStripProps) {
@@ -57,13 +58,13 @@ export function GameDetailActionStrip({
     <div
       className="sticky top-2 z-30 flex flex-col gap-4 rounded-2xl bg-content1/85 px-4 py-3 backdrop-blur-xl sc-elevated transition-colors lg:flex-row lg:items-center lg:justify-between"
       style={
-        ambientRgb
+        ambientColor
           ? {
-              backgroundImage: `linear-gradient(120deg, rgba(${ambientRgb}, 0.12) 0%, transparent 55%)`,
+              backgroundImage: `linear-gradient(120deg, rgba(${ambientColor.rgb}, 0.14) 0%, transparent 55%)`,
             }
           : undefined
       }>
-      <GameDetailActions isGameRunning={isGameRunning} {...actionsProps} />
+      <GameDetailActions isGameRunning={isGameRunning} ambientColor={ambientColor} {...actionsProps} />
       {hasMeta && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
           {isGameRunning && (

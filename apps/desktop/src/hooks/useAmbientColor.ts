@@ -4,11 +4,21 @@ import { useLowPerformanceMode } from "@hooks/useLowPerformanceMode";
 export interface AmbientColorPalette {
   /** Canal RGB listo para usar en `rgba(${rgb}, 0.22)` */
   rgb: string;
-  /** Hex calculado para depuración o estilos puntuales */
+  /** Hex calculado para fondos de acento (ej. botón Jugar) */
   hex: string;
+  /** Color de texto con contraste WCAG garantizado sobre `hex` (`#0a0a0a` o `#ffffff`) */
+  foreground: "#0a0a0a" | "#ffffff";
 }
 
 const colorCache = new Map<string, AmbientColorPalette | null>();
+
+function relativeLuminance(r: number, g: number, b: number): number {
+  const [rs, gs, bs] = [r, g, b].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+}
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -118,9 +128,11 @@ function sampleDominantColor(imageUrl: string): Promise<AmbientColorPalette | nu
         const rr = Math.round(r);
         const gg = Math.round(g);
         const bb = Math.round(b);
+        const lum = relativeLuminance(rr, gg, bb);
         finalize({
           rgb: `${rr}, ${gg}, ${bb}`,
           hex: rgbToHex(rr, gg, bb),
+          foreground: lum > 0.36 ? "#0a0a0a" : "#ffffff",
         });
       } catch {
         // Canvas tainted (CORS sin cabecera) → degradado elegante sin color extraído
@@ -133,36 +145,45 @@ function sampleDominantColor(imageUrl: string): Promise<AmbientColorPalette | nu
 }
 
 /**
- * Hook que devuelve el color ambiental extraído de la primera URL de portada/hero disponible.
+ * Hook que devuelve el color ambiental extraído de la primera URL de portada/hero que cargue con éxito.
  * Se desactiva automáticamente en modo bajo rendimiento.
  */
 export function useAmbientColor(imageUrls: readonly (string | null | undefined)[]): AmbientColorPalette | null {
   const lowPerf = useLowPerformanceMode();
-  const primaryUrl = imageUrls.find((u): u is string => Boolean(u?.trim()))?.trim() ?? null;
-  const [palette, setPalette] = useState<AmbientColorPalette | null>(() =>
-    primaryUrl ? (colorCache.get(primaryUrl) ?? null) : null
-  );
+  const urlsKey = imageUrls
+    .filter((u): u is string => Boolean(u?.trim()))
+    .map((u) => u.trim())
+    .join("|");
+
+  const [palette, setPalette] = useState<AmbientColorPalette | null>(() => {
+    const first = urlsKey.split("|")[0];
+    return first ? (colorCache.get(first) ?? null) : null;
+  });
 
   useEffect(() => {
-    if (lowPerf || !primaryUrl) {
+    const candidates = urlsKey ? urlsKey.split("|") : [];
+    if (lowPerf || candidates.length === 0) {
       setPalette(null);
       return;
     }
 
-    if (colorCache.has(primaryUrl)) {
-      setPalette(colorCache.get(primaryUrl) ?? null);
-      return;
-    }
-
     let cancelled = false;
-    void sampleDominantColor(primaryUrl).then((result) => {
-      if (!cancelled) setPalette(result);
-    });
+    void (async () => {
+      for (const url of candidates) {
+        const result = await sampleDominantColor(url);
+        if (cancelled) return;
+        if (result) {
+          setPalette(result);
+          return;
+        }
+      }
+      if (!cancelled) setPalette(null);
+    })();
 
     return () => {
       cancelled = true;
     };
-  }, [lowPerf, primaryUrl]);
+  }, [lowPerf, urlsKey]);
 
   return palette;
 }

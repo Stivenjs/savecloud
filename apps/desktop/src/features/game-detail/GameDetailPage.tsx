@@ -578,7 +578,7 @@ export function GameDetailPage() {
         <GameDetailActionStrip
           game={game}
           stats={stats}
-          ambientRgb={ambientColor?.rgb}
+          ambientColor={ambientColor}
           isGameRunning={isGameRunning}
           isStartingPlay={isStartingPlay}
           isUploadTooLarge={isUploadTooLarge}

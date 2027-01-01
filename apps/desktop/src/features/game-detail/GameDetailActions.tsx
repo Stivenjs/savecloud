@@ -3,6 +3,7 @@ import { DotsThree, DownloadSimple, FilmStrip, GameController, Graph, Play } fro
 import type { ConfiguredGame } from "@app-types/config";
 import type { GameActionsMenuModelProps } from "@features/games/game-actions";
 import { GameActionsDropdownMenu } from "@features/games/game-actions";
+import type { AmbientColorPalette } from "@hooks/useAmbientColor";
 import { useTranslation } from "react-i18next";
 
 export type GameDetailActionsProps = Omit<GameActionsMenuModelProps, "surface"> & {
@@ -14,6 +15,8 @@ export type GameDetailActionsProps = Omit<GameActionsMenuModelProps, "surface"> 
   isStartingPlay?: boolean;
   /** Abre el mapa visual del juego. */
   onOpenGraph?: (game: ConfiguredGame) => void;
+  /** Color ambiental extraído del arte del juego para el botón principal Jugar/Instalar. */
+  ambientColor?: AmbientColorPalette | null;
 };
 
 export function GameDetailActions({
@@ -27,6 +30,7 @@ export function GameDetailActions({
   onPlay,
   onInstall,
   onOpenGraph,
+  ambientColor,
   ...menuProps
 }: GameDetailActionsProps) {
   const { t } = useTranslation();
@@ -109,7 +113,15 @@ export function GameDetailActions({
           isPending={playConfig.isLoading}
           isDisabled={playConfig.isInstall ? false : playDisabled}
           aria-label={playConfig.isInstall ? undefined : playTitle}
-          className={`h-11 min-w-32 gap-2 px-6 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${playConfig.extraClassName}`}
+          style={
+            ambientColor && playConfig.variant === "primary"
+              ? {
+                  backgroundColor: ambientColor.hex,
+                  color: ambientColor.foreground,
+                }
+              : undefined
+          }
+          className={`h-11 min-w-32 gap-2 px-6 text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.97] ${playConfig.extraClassName}`}
           onPress={() => (playConfig.isInstall ? onInstall?.() : onPlay?.(game))}>
           {playConfig.isLoading ? <Spinner size="sm" color="current" /> : playConfig.icon}
           {playConfig.label}
