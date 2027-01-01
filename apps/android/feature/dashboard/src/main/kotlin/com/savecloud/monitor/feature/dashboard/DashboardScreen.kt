@@ -137,13 +137,7 @@ private fun DashboardHeader(
 ) {
     val colors = SaveCloudTheme.colors
     val sys = state.system
-    val (pillLabel, dotColor, bgColor) = when (val conn = state.connectionState) {
-        is ConnectionState.Connected -> Triple("En vivo", colors.success, colors.successBg)
-        is ConnectionState.Connecting -> Triple("Conectando...", colors.warning, colors.warningBg)
-        is ConnectionState.Reconnecting -> Triple("Reconectando #${conn.attempt}", colors.warning, colors.warningBg)
-        is ConnectionState.Error -> Triple("Desconectado", colors.danger, colors.dangerBg)
-        ConnectionState.Idle -> Triple("Inactivo", colors.muted, colors.surfaceSecondary)
-    }
+    val conn = state.connectionState
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -151,13 +145,26 @@ private fun DashboardHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = sys?.hostname?.ifBlank { "Servidor" } ?: "Servidor",
-                style = MaterialTheme.typography.headlineSmall,
-                color = colors.foreground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (conn is ConnectionState.Connected) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(colors.success),
+                    )
+                }
+                Text(
+                    text = sys?.hostname?.ifBlank { "Servidor" } ?: "Servidor",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = colors.foreground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Spacer(modifier = Modifier.height(2.dp))
             val hostLine = if (sys != null) {
                 "Uptime ${formatUptime(sys.uptimeSeconds)} · ${sys.platform}"
@@ -176,11 +183,24 @@ private fun DashboardHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            StatusPill(
-                label = pillLabel,
-                dotColor = dotColor,
-                backgroundColor = bgColor,
-            )
+            when (conn) {
+                is ConnectionState.Connecting -> StatusPill(
+                    label = "Conectando",
+                    dotColor = colors.warning,
+                    backgroundColor = colors.warningBg,
+                )
+                is ConnectionState.Reconnecting -> StatusPill(
+                    label = "Reconectando #${conn.attempt}",
+                    dotColor = colors.warning,
+                    backgroundColor = colors.warningBg,
+                )
+                is ConnectionState.Error -> StatusPill(
+                    label = "Sin conexión",
+                    dotColor = colors.danger,
+                    backgroundColor = colors.dangerBg,
+                )
+                is ConnectionState.Connected, ConnectionState.Idle -> Unit
+            }
             IconButton(onClick = onRefresh) {
                 Icon(
                     imageVector = Icons.Outlined.Refresh,
@@ -282,7 +302,7 @@ private fun TelemetryHistoryCard(state: DashboardState) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SectionHeader(
-                title = "Carga en tiempo real",
+                title = "Historial",
                 modifier = Modifier.weight(1f),
             )
             Row(
@@ -302,7 +322,7 @@ private fun TelemetryHistoryCard(state: DashboardState) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Recopilando muestras en vivo...",
+                    text = "Esperando muestras...",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.muted,
                 )

@@ -131,9 +131,6 @@ class MonitorRepository(
             return
         }
 
-        // Snapshot REST inmediato mientras conecta el WebSocket.
-        refreshSnapshot()
-
         streamJob = scope.launch {
             wsClient.stream(cfg).collect { event ->
                 val now = System.currentTimeMillis()

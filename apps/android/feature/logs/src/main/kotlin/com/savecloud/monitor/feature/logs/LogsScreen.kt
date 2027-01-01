@@ -115,7 +115,7 @@ fun LogsScreen(
         ) {
             Column {
                 Text(
-                    text = "Logs en vivo",
+                    text = "Logs",
                     style = MaterialTheme.typography.headlineSmall,
                     color = colors.foreground,
                 )
