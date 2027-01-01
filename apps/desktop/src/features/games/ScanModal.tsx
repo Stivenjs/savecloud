@@ -33,24 +33,19 @@ function CandidateMenu({ onDismiss }: { onDismiss: () => void }) {
 
   return (
     <Popover isOpen={open} onOpenChange={setOpen}>
-      <Popover.Trigger>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={t("library.scan.moreOptions")}
-          className="text-default-400 hover:text-default-600 shrink-0"
-          onPress={() => setOpen((v) => !v)}>
-          <MoreVertical size={15} />
-        </Button>
-      </Popover.Trigger>
-      <Popover.Content
-        placement="bottom end"
-        offset={4}
-        className="min-w-47.5 border border-default-200/80 p-1 shadow-sm">
-        <Popover.Dialog className="p-0">
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label={t("library.scan.moreOptions")}
+        className="text-default-400 hover:text-default-600 shrink-0">
+        <MoreVertical size={15} />
+      </Button>
+      <Popover.Content placement="bottom end" offset={4} className="min-w-47.5 p-1">
+        <Popover.Dialog className="p-0 outline-none">
           <button
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-default-100"
+            type="button"
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-default-100"
             onClick={() => {
               onDismiss();
               setOpen(false);

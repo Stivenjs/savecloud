@@ -115,9 +115,9 @@ export function GameDrawer({
   return (
     <Drawer.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && handleClose()} variant="blur">
       <Drawer.Content placement="right">
-        <Drawer.Dialog className="sm:max-w-lg">
+        <Drawer.Dialog className="w-full max-w-[30rem] overflow-x-hidden">
           <Drawer.CloseTrigger />
-          <Drawer.Header className="flex flex-col gap-1">
+          <Drawer.Header className="flex flex-col gap-1 pr-10">
             <Drawer.Heading className="text-lg font-semibold">{title}</Drawer.Heading>
             {mode === "edit" && game && (
               <p className="text-xs text-default-400 truncate">
@@ -126,30 +126,30 @@ export function GameDrawer({
             )}
           </Drawer.Header>
 
-          <Drawer.Body className="px-4">
+          <Drawer.Body className="overflow-x-hidden px-4">
             <Tabs className="w-full">
-              <Tabs.ListContainer>
-                <Tabs.List aria-label={t("library.gameDrawer.tabsAriaLabel")} className="w-full">
-                  <Tabs.Tab id="general" className="flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <Gamepad2 size={14} />
-                      <span>{t("library.gameDrawer.tabGeneral")}</span>
+              <Tabs.ListContainer className="w-full">
+                <Tabs.List aria-label={t("library.gameDrawer.tabsAriaLabel")} className="grid w-full grid-cols-3">
+                  <Tabs.Tab id="general" className="min-w-0 justify-center px-2">
+                    <div className="flex min-w-0 items-center justify-center gap-1.5">
+                      <Gamepad2 size={14} className="shrink-0" />
+                      <span className="truncate">{t("library.gameDrawer.tabGeneral")}</span>
                     </div>
                     <Tabs.Indicator />
                   </Tabs.Tab>
 
-                  <Tabs.Tab id="media" className="flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <Image size={14} />
-                      <span>{t("library.gameDrawer.tabMedia")}</span>
+                  <Tabs.Tab id="media" className="min-w-0 justify-center px-2">
+                    <div className="flex min-w-0 items-center justify-center gap-1.5">
+                      <Image size={14} className="shrink-0" />
+                      <span className="truncate">{t("library.gameDrawer.tabMedia")}</span>
                     </div>
                     <Tabs.Indicator />
                   </Tabs.Tab>
 
-                  <Tabs.Tab id="launch" className="flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <Play size={14} />
-                      <span>{t("library.gameDrawer.tabLaunch")}</span>
+                  <Tabs.Tab id="launch" className="min-w-0 justify-center px-2">
+                    <div className="flex min-w-0 items-center justify-center gap-1.5">
+                      <Play size={14} className="shrink-0" />
+                      <span className="truncate">{t("library.gameDrawer.tabLaunch")}</span>
                     </div>
                     <Tabs.Indicator />
                   </Tabs.Tab>

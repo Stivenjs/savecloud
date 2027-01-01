@@ -510,23 +510,21 @@ export function NotificationCenter({ placement = "right top" }: { placement?: Po
   return (
     <Popover isOpen={open} onOpenChange={onOpenChange}>
       {/* Disparador estilo Xbox */}
-      <Popover.Trigger>
-        <Button
-          isIconOnly
-          variant="ghost"
-          size="sm"
-          className="h-9 w-9 min-w-0 rounded-full text-foreground hover:bg-default-100/50 bg-transparent border-transparent shadow-none"
-          aria-label={t("notifications.center", "Centro de notificaciones")}>
-          <Badge.Anchor>
-            <Bell size={18} />
-            {unreadCount > 0 && (
-              <Badge color="danger" size="sm" className="text-[10px] font-bold h-4 min-w-4 right-[2px] top-[2px]">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </Badge>
-            )}
-          </Badge.Anchor>
-        </Button>
-      </Popover.Trigger>
+      <Button
+        isIconOnly
+        variant="ghost"
+        size="sm"
+        className="h-9 w-9 min-w-0 rounded-full text-foreground hover:bg-default-100/50 bg-transparent border-transparent shadow-none"
+        aria-label={t("notifications.center", "Centro de notificaciones")}>
+        <Badge.Anchor>
+          <Bell size={18} />
+          {unreadCount > 0 && (
+            <Badge color="danger" size="sm" className="text-[10px] font-bold h-4 min-w-4 right-[2px] top-[2px]">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </Badge>
+          )}
+        </Badge.Anchor>
+      </Button>
 
       {/* Ventana Popover alargada estilo Xbox App con diseño SaveCloud */}
       <Popover.Content

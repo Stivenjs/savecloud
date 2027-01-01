@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
-import { Button } from "@heroui/react";
+import { Button, Input, Popover } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { ArrowsClockwise, CloudArrowUp, Play } from "@phosphor-icons/react";
+import { ArrowsClockwise, CloudArrowUp, FolderSimple, Play, Plus, Star, X } from "@phosphor-icons/react";
 import { useAmbientColor } from "@hooks/useAmbientColor";
+import { isGameFavorite, useLibraryOrganizationStore } from "@store/LibraryOrganizationStore";
 import type { ConfiguredGame } from "@app-types/config";
 import { useNavigate } from "react-router-dom";
 import { GamesFilters } from "@features/games/GamesFilters";
@@ -185,6 +186,30 @@ export function GamesPage() {
     const unsyncedSet = new Set(unsyncedGameIds.map((id) => id.trim().toLowerCase()));
     return filteredGames.filter((game) => unsyncedSet.has(game.id.trim().toLowerCase()));
   }, [hasSyncConfig, unsyncedGameIds, filteredGames]);
+
+  const favoriteIds = useLibraryOrganizationStore((s) => s.favoriteIds);
+  const collections = useLibraryOrganizationStore((s) => s.collections);
+  const createCollection = useLibraryOrganizationStore((s) => s.createCollection);
+  const deleteCollection = useLibraryOrganizationStore((s) => s.deleteCollection);
+  const [activeCollectionFilter, setActiveCollectionFilter] = useState<string>("all");
+  const [newCollectionInput, setNewCollectionInput] = useState("");
+  const [isNewCollectionOpen, setIsNewCollectionOpen] = useState(false);
+
+  const favoriteGames = useMemo(
+    () => filteredGames.filter((game) => isGameFavorite(favoriteIds, game.id)),
+    [filteredGames, favoriteIds]
+  );
+
+  const displayedLibraryGames = useMemo(() => {
+    if (activeCollectionFilter === "all") return libraryGames;
+    if (activeCollectionFilter === "favorites") {
+      return filteredGames.filter((game) => isGameFavorite(favoriteIds, game.id));
+    }
+    const col = collections.find((c) => c.id === activeCollectionFilter);
+    if (!col) return libraryGames;
+    const idSet = new Set(col.gameIds);
+    return filteredGames.filter((game) => idSet.has(game.id.trim().toLowerCase()));
+  }, [activeCollectionFilter, libraryGames, filteredGames, favoriteIds, collections]);
 
   useEffect(() => {
     setLibraryAmbientArtworkUrls(bigPictureConsole ? [] : ambientArtworkUrls);
@@ -696,6 +721,34 @@ export function GamesPage() {
             </section>
           ) : null}
 
+          {/* Estante horizontal 3: Favoritos */}
+          {!bigPictureConsole && !debouncedSearchTerm.trim() && favoriteGames.length > 0 ? (
+            <section className="relative z-10 space-y-3" aria-label={t("library.favoritesShelfTitle", "Favoritos")}>
+              <div className="flex items-center gap-2">
+                <Star size={17} weight="fill" className="text-amber-400" aria-hidden="true" />
+                <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                  {t("library.favoritesShelfTitle", "Favoritos")}
+                </h2>
+                <span className="text-xs font-mono tabular-nums text-default-400">{favoriteGames.length}</span>
+              </div>
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-0.5">
+                {favoriteGames.map((game, index) => (
+                  <div
+                    key={game.id}
+                    className="sc-stagger-item w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80"
+                    style={{ "--stagger-index": index } as React.CSSProperties}>
+                    <GameCard
+                      game={game}
+                      orientation="horizontal"
+                      disableHeroTransition
+                      isGameRunning={Boolean(runningSessionStartTimes[game.id.trim().toLowerCase()])}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           <section className="relative z-10 space-y-3">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
               <div>
@@ -712,8 +765,130 @@ export function GamesPage() {
                 consoleMode={bigPictureConsole}
               />
             </div>
+
+            {/* Barra de colecciones y favoritos */}
+            {!bigPictureConsole ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveCollectionFilter("all")}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeCollectionFilter === "all"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-content1 text-default-500 hover:bg-content2 hover:text-foreground"
+                  }`}>
+                  <span>{t("library.filter.all", "Todos")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveCollectionFilter("favorites")}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeCollectionFilter === "favorites"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-content1 text-default-500 hover:bg-content2 hover:text-foreground"
+                  }`}>
+                  <Star
+                    size={13}
+                    weight={activeCollectionFilter === "favorites" || favoriteGames.length > 0 ? "fill" : "light"}
+                    className={activeCollectionFilter === "favorites" ? "text-primary-foreground" : "text-amber-400"}
+                  />
+                  <span>{t("library.favoritesShelfTitle", "Favoritos")}</span>
+                  {favoriteGames.length > 0 ? (
+                    <span className="font-mono text-[10px] opacity-75 tabular-nums">{favoriteGames.length}</span>
+                  ) : null}
+                </button>
+
+                {collections.map((col) => {
+                  const isActive = activeCollectionFilter === col.id;
+                  const count = filteredGames.filter((g) => col.gameIds.includes(g.id.trim().toLowerCase())).length;
+                  return (
+                    <div key={col.id} className="inline-flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => setActiveCollectionFilter(col.id)}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-content1 text-default-500 hover:bg-content2 hover:text-foreground"
+                        }`}>
+                        <FolderSimple size={13} weight="light" />
+                        <span>{col.name}</span>
+                        {count > 0 ? (
+                          <span className="font-mono text-[10px] opacity-75 tabular-nums">{count}</span>
+                        ) : null}
+                        {isActive ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Eliminar colección ${col.name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteCollection(col.id);
+                              setActiveCollectionFilter("all");
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                deleteCollection(col.id);
+                                setActiveCollectionFilter("all");
+                              }
+                            }}
+                            className="ml-0.5 rounded p-0.5 opacity-70 hover:opacity-100">
+                            <X size={11} weight="bold" />
+                          </span>
+                        ) : null}
+                      </button>
+                    </div>
+                  );
+                })}
+
+                <Popover isOpen={isNewCollectionOpen} onOpenChange={setIsNewCollectionOpen}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 gap-1 rounded-lg px-2.5 text-xs font-medium text-default-400 hover:bg-content2 hover:text-foreground">
+                    <Plus size={13} weight="light" />
+                    <span>Nueva colección</span>
+                  </Button>
+                  <Popover.Content placement="bottom start" className="w-60 p-0">
+                    <Popover.Dialog className="p-3 outline-none">
+                      <form
+                        className="flex items-center gap-1.5"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const created = createCollection(newCollectionInput);
+                          if (created) {
+                            setNewCollectionInput("");
+                            setActiveCollectionFilter(created.id);
+                            setIsNewCollectionOpen(false);
+                          }
+                        }}>
+                        <Input
+                          value={newCollectionInput}
+                          onChange={(e) => setNewCollectionInput(e.target.value)}
+                          placeholder="Nombre de colección..."
+                          aria-label="Nombre de colección"
+                          autoFocus
+                          className="h-8 flex-1 text-xs"
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="primary"
+                          isDisabled={!newCollectionInput.trim()}
+                          className="h-8 shrink-0 px-3 text-xs font-semibold">
+                          Crear
+                        </Button>
+                      </form>
+                    </Popover.Dialog>
+                  </Popover.Content>
+                </Popover>
+              </div>
+            ) : null}
+
             <GamesList
-              games={libraryGames}
+              games={displayedLibraryGames}
               consoleMode={bigPictureConsole}
               emptyFilterMessage={emptyFilterMessage}
               unsyncedGameIds={unsyncedGameIds}

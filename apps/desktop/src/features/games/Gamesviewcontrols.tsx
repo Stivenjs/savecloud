@@ -15,11 +15,19 @@ interface SortOption {
   field: GamesSortField;
   dir: GamesSortDir;
   labelKey: string;
+  fallbackLabel?: string;
 }
 
 const SORT_OPTION_DEFS: SortOption[] = [
   { key: "title_asc", field: "title", dir: "asc", labelKey: "library.viewControls.sort.titleAsc" },
   { key: "title_desc", field: "title", dir: "desc", labelKey: "library.viewControls.sort.titleDesc" },
+  {
+    key: "lastPlayed_desc",
+    field: "lastPlayed",
+    dir: "desc",
+    labelKey: "library.viewControls.sort.lastPlayedDesc",
+    fallbackLabel: "Jugado recientemente",
+  },
   { key: "lastModified_desc", field: "lastModified", dir: "desc", labelKey: "library.viewControls.sort.modifiedDesc" },
   { key: "lastModified_asc", field: "lastModified", dir: "asc", labelKey: "library.viewControls.sort.modifiedAsc" },
   { key: "playtime_desc", field: "playtime", dir: "desc", labelKey: "library.viewControls.sort.playtimeDesc" },
@@ -80,7 +88,14 @@ export function GamesViewControls({
   consoleMode = false,
 }: GamesViewControlsProps) {
   const { t } = useTranslation();
-  const sortOptions = useMemo(() => SORT_OPTION_DEFS.map((opt) => ({ ...opt, label: t(opt.labelKey) })), [t]);
+  const sortOptions = useMemo(
+    () =>
+      SORT_OPTION_DEFS.map((opt) => ({
+        ...opt,
+        label: opt.fallbackLabel ? t(opt.labelKey, opt.fallbackLabel) : t(opt.labelKey),
+      })),
+    [t]
+  );
 
   const selectedKey = `${sortBy}_${sortDir}`;
 

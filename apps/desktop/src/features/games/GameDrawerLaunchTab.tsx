@@ -105,55 +105,69 @@ export function GameDrawerLaunchTab({ form, setField, setError, isOpen }: GameDr
       <div className="flex flex-col gap-4">
         <p className="text-xs text-default-500">{t("library.gameDrawerLaunch.introSaveHint")}</p>
 
-        <Card className="border border-default-200/60 shadow-sm">
-          <Card.Content className="space-y-3 px-4 py-3">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-sm font-semibold text-default-700">
+        <Card className="border-0 bg-content2">
+          <Card.Content className="space-y-3 p-4">
+            <div className="flex flex-col gap-2.5">
+              <span className="text-sm font-semibold text-foreground">
                 {t("library.gameDrawerLaunch.launchFileTitle")}
               </span>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onPress={handlePickExecutable}>
-                  <FileSearch size={16} />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="bg-content3 hover:bg-content4"
+                  onPress={handlePickExecutable}>
+                  <FileSearch size={15} />
                   {t("library.gameDrawerLaunch.browseFile")}
                 </Button>
                 {hasLaunchPath && (
                   <Button size="sm" variant="danger-soft" onPress={handleClearLaunch}>
-                    <Trash2 size={16} />
+                    <Trash2 size={15} />
                     {t("library.gameDrawerLaunch.clearLaunch")}
                   </Button>
                 )}
               </div>
             </div>
             {hasLaunchPath ? (
-              <p className="break-all font-mono text-xs text-default-500" title={form.launchExecutablePath}>
+              <p
+                className="break-all rounded-lg bg-content1 px-2.5 py-2 font-mono text-xs text-default-500"
+                title={form.launchExecutablePath}>
                 {form.launchExecutablePath}
               </p>
             ) : (
-              <p className="text-xs text-default-400">{t("library.gameDrawerLaunch.noLaunchFileHint")}</p>
+              <p className="text-xs leading-relaxed text-default-400">
+                {t("library.gameDrawerLaunch.noLaunchFileHint")}
+              </p>
             )}
           </Card.Content>
         </Card>
 
-        <Card className="border border-default-200/60 shadow-sm">
-          <Card.Content className="space-y-3 px-4 py-3">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-default-700">
-                <Cpu size={16} />
-                {t("library.gameDrawerLaunch.processDetectionTitle")}
+        <Card className="border-0 bg-content2">
+          <Card.Content className="space-y-3 p-4">
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Cpu size={16} className="shrink-0 text-default-400" />
+                <span>{t("library.gameDrawerLaunch.processDetectionTitle")}</span>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onPress={handleOpenProcessModal}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="bg-content3 hover:bg-content4"
+                  onPress={handleOpenProcessModal}>
                   {t("library.gameDrawerLaunch.pickRunningProcess")}
                 </Button>
                 {manualNames && (
                   <Button size="sm" variant="ghost" onPress={handleResetProcessDetection}>
-                    <RotateCcw size={16} />
+                    <RotateCcw size={15} />
                     {t("library.gameDrawerLaunch.automatic")}
                   </Button>
                 )}
               </div>
             </div>
-            <p className="text-xs text-default-500">{t("library.gameDrawerLaunch.processDetectionDesc")}</p>
+            <p className="text-xs leading-relaxed text-default-500">
+              {t("library.gameDrawerLaunch.processDetectionDesc")}
+            </p>
             {manualNames ? (
               <div className="flex flex-wrap gap-2">
                 {form.executableNames.map((n) => (
