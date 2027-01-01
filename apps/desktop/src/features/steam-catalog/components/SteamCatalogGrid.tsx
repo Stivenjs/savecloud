@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { CatalogListItem, SteamAppdetailsMediaResult, SourceBestMatch } from "@services/tauri";
 import { startPeerGameDownload, startSourceDownload } from "@services/tauri";
 import { catalogListItemToConfiguredGame } from "@features/steam-catalog/model/catalogConfiguredGame";
-import { useDisclosure } from "@heroui/react";
+import { useOverlayState } from "@heroui/react";
 import type { PeerInstallOffer } from "@services/tauri/inventory.service";
 import { usePeerInstallOffers } from "@hooks/usePeerInstallOffers";
 import { pickCandidate } from "@utils/sourceMatch";
@@ -36,7 +36,7 @@ export function SteamCatalogGrid({
   const { games } = useLibrary();
   const { t } = useTranslation();
   const [pickByGame, setPickByGame] = useState<PickByGame>({});
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { isOpen, open: onOpen, setOpen: onOpenChange } = useOverlayState();
   const [installingGame, setInstallingGame] = useState<{
     name: string;
     size?: string | null;

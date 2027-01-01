@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Select, SelectItem, Switch } from "@heroui/react";
+import { Button, Card, Label, ListBox, Select, Spinner, Switch } from "@heroui/react";
 import { Beaker, Gauge, Play, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useDebouncedValue } from "@hooks/useDebouncedValue";
@@ -102,7 +102,7 @@ export function ExperimentalFeaturesCard({
 
   return (
     <Card className="bg-default-50">
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Beaker size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -124,7 +124,13 @@ export function ExperimentalFeaturesCard({
                 />
               </p>
             </div>
-            <Switch isSelected={fullBackupStreaming} onValueChange={onFullBackupStreamingChange} />
+            <Switch isSelected={fullBackupStreaming} onChange={onFullBackupStreamingChange}>
+              <Switch.Content>
+                <Switch.Control>
+                  <Switch.Thumb />
+                </Switch.Control>
+              </Switch.Content>
+            </Switch>
           </div>
 
           <div className="flex items-center justify-between gap-4 rounded-lg border border-default-200 bg-default-100/50 px-3 py-2">
@@ -134,7 +140,13 @@ export function ExperimentalFeaturesCard({
                 <Trans i18nKey="settings.experimental.dryRun.desc" components={{ strong: <strong /> }} />
               </p>
             </div>
-            <Switch isSelected={fullBackupStreamingDryRun} onValueChange={onFullBackupStreamingDryRunChange} />
+            <Switch isSelected={fullBackupStreamingDryRun} onChange={onFullBackupStreamingDryRunChange}>
+              <Switch.Content>
+                <Switch.Control>
+                  <Switch.Thumb />
+                </Switch.Control>
+              </Switch.Content>
+            </Switch>
           </div>
 
           <div className="rounded-lg border border-default-200 bg-default-100/50 px-3 py-3">
@@ -162,7 +174,7 @@ export function ExperimentalFeaturesCard({
               </label>
               <Button
                 size="sm"
-                variant="flat"
+                variant="tertiary"
                 className="shrink-0"
                 isDisabled={!hasCustomZstdLevel && localZstdLevel === PACKAGED_ZSTD_DEFAULT}
                 onPress={() => {
@@ -232,8 +244,7 @@ export function ExperimentalFeaturesCard({
               {currentMetrics ? (
                 <Button
                   size="sm"
-                  variant="flat"
-                  color="primary"
+                  variant="secondary"
                   className="h-7 text-xs font-medium"
                   onPress={() => openMetricsModal(currentMetrics)}>
                   <Sparkles size={13} className="mr-1" />
@@ -253,31 +264,37 @@ export function ExperimentalFeaturesCard({
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
                 <div className="flex-1 min-w-0">
                   <Select
-                    size="sm"
-                    label={t("settings.experimental.benchmark.selectGame", "Selecciona un juego")}
-                    selectedKeys={selectedGameId ? [selectedGameId] : []}
-                    onSelectionChange={(keys) => {
-                      const selected = Array.from(keys)[0];
-                      if (selected) setSelectedGameId(String(selected));
+                    value={selectedGameId || null}
+                    onChange={(key) => {
+                      if (key != null) setSelectedGameId(String(key));
                     }}
                     className="max-w-full">
-                    {games.map((g: ConfiguredGame) => (
-                      <SelectItem key={g.id} textValue={formatGameDisplayName(g.id)}>
-                        {formatGameDisplayName(g.id)}
-                      </SelectItem>
-                    ))}
+                    <Label>{t("settings.experimental.benchmark.selectGame", "Selecciona un juego")}</Label>
+                    <Select.Trigger>
+                      <Select.Value />
+                      <Select.Indicator />
+                    </Select.Trigger>
+                    <Select.Popover>
+                      <ListBox>
+                        {games.map((g: ConfiguredGame) => (
+                          <ListBox.Item key={g.id} id={g.id} textValue={formatGameDisplayName(g.id)}>
+                            {formatGameDisplayName(g.id)}
+                            <ListBox.ItemIndicator />
+                          </ListBox.Item>
+                        ))}
+                      </ListBox>
+                    </Select.Popover>
                   </Select>
                 </div>
 
                 <Button
                   size="md"
-                  color="primary"
-                  variant="solid"
+                  variant="primary"
                   className="h-10 px-4 font-semibold text-xs shrink-0"
-                  isLoading={testing}
+                  isPending={testing}
                   isDisabled={!selectedGameId || testing}
-                  startContent={!testing ? <Play size={15} /> : undefined}
                   onPress={handleRunBenchmark}>
+                  {testing ? <Spinner size="sm" color="current" /> : <Play size={15} />}
                   {testing
                     ? t("settings.experimental.benchmark.testing", "Comprimiendo...")
                     : t("settings.experimental.benchmark.runButton", "Ejecutar prueba")}
@@ -293,7 +310,7 @@ export function ExperimentalFeaturesCard({
             )}
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

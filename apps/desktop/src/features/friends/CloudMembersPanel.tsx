@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Spinner, useDraggable } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 import { motion } from "framer-motion";
 import { UserRound } from "lucide-react";
 import { getFriendsConfigs } from "@services/tauri";
@@ -38,8 +38,6 @@ interface CloudMembersPanelProps {
   onRemoveMember?: (userId: string) => Promise<void>;
   onCancelMemberDeletion?: (userId: string) => Promise<void>;
   onLeaveMembership?: (hostId: string) => Promise<void>;
-  containerRef?: React.RefObject<HTMLElement>;
-  draggable?: boolean;
   onDetachToWindow?: () => void;
   showCloseButton?: boolean;
 }
@@ -107,8 +105,6 @@ export function CloudMembersPanel({
   onRemoveMember,
   onCancelMemberDeletion,
   onLeaveMembership,
-  containerRef,
-  draggable = true,
   onDetachToWindow,
   showCloseButton = true,
 }: CloudMembersPanelProps) {
@@ -126,12 +122,6 @@ export function CloudMembersPanel({
     setSearchQuery("");
     setPendingAction(null);
   }, [activeProfile?.id]);
-
-  const { moveProps } = useDraggable({
-    targetRef: containerRef,
-    canOverflow: false,
-    isDisabled: !isOpen || !draggable,
-  });
 
   useCloudPresenceRealtimeInvalidation(isOpen);
 
@@ -307,7 +297,7 @@ export function CloudMembersPanel({
   return (
     <motion.div layout className="flex h-full flex-col">
       <motion.div layout className="w-full">
-        <div {...moveProps} className="w-full p-0">
+        <div className="w-full p-0">
           <CloudMembersHeader
             key={activeProfile?.id ?? "no-profile"}
             isRefreshing={isRefreshing}
@@ -315,7 +305,6 @@ export function CloudMembersPanel({
             onClose={onClose}
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
-            moveProps={draggable ? moveProps : undefined}
             onDetachToWindow={onDetachToWindow}
             showCloseButton={showCloseButton}
           />
@@ -326,7 +315,7 @@ export function CloudMembersPanel({
         <div className="h-full overflow-y-auto px-2.5 py-2.5">
           {membershipsLoading ? (
             <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-default-500">
-              <Spinner size="md" color="primary" />
+              <Spinner size="md" color="accent" />
               <p className="text-sm">{t("friends.cloudMembersPanel.loading")}</p>
             </div>
           ) : null}

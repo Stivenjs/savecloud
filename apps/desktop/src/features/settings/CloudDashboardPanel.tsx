@@ -1,18 +1,5 @@
 import { memo, useMemo, useState } from "react";
-import {
-  Button,
-  Card,
-  CardBody,
-  ScrollShadow,
-  Skeleton,
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@heroui/react";
+import { Button, Card, ScrollShadow, Skeleton, Spinner, Table } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { emitTo } from "@tauri-apps/api/event";
 import { Cloud, CloudOff, Database, Gamepad2, RefreshCw } from "lucide-react";
@@ -120,7 +107,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
   if (configLoading) {
     return (
       <div className="flex min-h-50 items-center justify-center gap-3 text-default-500">
-        <Spinner size="md" color="default" />
+        <Spinner size="md" color="current" />
         <span className="text-sm">{t("settings.cloudDashboard.loadingConfig", "Cargando configuración…")}</span>
       </div>
     );
@@ -129,17 +116,17 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
   if (!hasSyncConfig) {
     return (
       <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
-        <CardBody className="gap-3 p-5">
+        <Card.Content className="gap-3 p-5">
           <p className="text-sm text-default-600">
             {t(
               "settings.cloudDashboard.noAccountConfigured",
               "No hay cuenta de nube configurada en este perfil. Configura la API en «Cuenta» para ver estadísticas y guardados remotos."
             )}
           </p>
-          <Button color="primary" variant="flat" onPress={onSelectAccountTab}>
+          <Button variant="secondary" onPress={onSelectAccountTab}>
             {t("settings.cloudDashboard.goToAccount", "Ir a Cuenta")}
           </Button>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
@@ -157,12 +144,11 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
         </p>
         <Button
           size="sm"
-          variant="bordered"
-          radius="md"
-          className="border-default-300/70"
-          startContent={isFetching ? <Spinner size="sm" color="default" /> : <RefreshCw size={16} />}
+          variant="outline"
+          className="rounded-md border-default-300/70"
           isDisabled={isFetching}
           onPress={() => void handleRefresh()}>
+          {isFetching ? <Spinner size="sm" color="current" /> : <RefreshCw size={16} />}
           {t("settings.cloudDashboard.refresh", "Actualizar")}
         </Button>
       </div>
@@ -192,7 +178,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {lastSyncLoading ? (
-                <Spinner size="sm" color="default" />
+                <Spinner size="sm" color="current" />
               ) : lastSyncAt ? (
                 <Cloud size={14} className="shrink-0 text-default-500" />
               ) : (
@@ -223,7 +209,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {lastSyncLoading ? (
-                <Spinner size="sm" color="default" />
+                <Spinner size="sm" color="current" />
               ) : (
                 <span className="text-base font-semibold text-foreground">
                   {hasCloudGames ? formatSize(totalCloudSize) : t("settings.cloudDashboard.empty", "vacío")}
@@ -243,7 +229,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
       </div>
 
       <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
-        <CardBody className="flex flex-col gap-3 p-0">
+        <Card.Content className="flex flex-col gap-3 p-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default-200/70 px-4 py-3 dark:border-default-100/15">
             <div>
               <p className="text-sm font-medium text-foreground">
@@ -261,8 +247,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
                 <Button
                   key={key}
                   size="sm"
-                  variant={sortKey === key ? "flat" : "light"}
-                  color={sortKey === key ? "primary" : "default"}
+                  variant={sortKey === key ? "secondary" : "ghost"}
                   className="min-w-0"
                   onPress={() => setSortKey(key)}>
                   {key === "modified" && t("settings.cloudDashboard.sortModified", "Última modif.")}
@@ -287,74 +272,72 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
                 {t("settings.cloudDashboard.noCloudSavesYet", "No hay guardados en la nube todavía.")}
               </p>
             ) : (
-              <Table
-                aria-label={t("settings.cloudDashboard.tableAria", "Guardados en la nube por juego")}
-                removeWrapper
-                radius="none"
-                classNames={{
-                  base: "overflow-x-auto",
-                  thead: "[&>tr]:first:rounded-none",
-                }}>
-                <TableHeader>
-                  <TableColumn>{t("settings.cloudDashboard.colGame", "Juego")}</TableColumn>
-                  <TableColumn>{t("settings.cloudDashboard.colFiles", "Archivos")}</TableColumn>
-                  <TableColumn>{t("settings.cloudDashboard.colSize", "Tamaño")}</TableColumn>
-                  <TableColumn>{t("settings.cloudDashboard.colLastModified", "Última modif. (nube)")}</TableColumn>
-                  <TableColumn>{t("settings.cloudDashboard.colActions", "Acciones")}</TableColumn>
-                </TableHeader>
-                <TableBody>
-                  {sortedGames.map((row: CloudGameSummary, rowIndex: number) => {
-                    const inLibrary = localGameIdsLower.has(row.gameId.toLowerCase());
-                    const displayTitle = formatGameDisplayName(row.gameId);
-                    const gameForMedia = gamesForCloudTableMedia[rowIndex]!;
-                    const resolvedSteamAppId = resolvedSteamAppIds[gameForMedia.id];
-                    return (
-                      <TableRow key={row.gameId}>
-                        <TableCell>
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <CloudDashboardGameCoverThumb
-                              game={gameForMedia}
-                              displayName={displayTitle}
-                              mediaBySteamAppId={mediaBySteamAppId}
-                              resolvedSteamAppId={resolvedSteamAppId}
-                            />
-                            <div className="flex min-w-0 flex-col gap-0.5">
-                              <span className="truncate font-medium text-foreground">{displayTitle}</span>
-                              <span className="truncate font-mono text-[11px] text-default-400">{row.gameId}</span>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-default-600">{row.fileCount}</TableCell>
-                        <TableCell className="whitespace-nowrap text-default-600">
-                          {formatSize(row.totalSize)}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-default-500">
-                          {row.lastModified ? formatRelativeDate(row.lastModified) : "—"}
-                        </TableCell>
-                        <TableCell>
-                          {inLibrary ? (
-                            <span className="text-xs text-default-400">
-                              {t("settings.cloudDashboard.inLibrary", "En biblioteca")}
-                            </span>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="flat"
-                              color="primary"
-                              className="h-8 min-w-0 px-2 text-xs"
-                              onPress={() => handleBringToDevice(row.gameId)}>
-                              {t("settings.cloudDashboard.bringToDevice", "Traer a este equipo")}
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
+              <Table variant="secondary" className="w-full overflow-x-auto">
+                <Table.ScrollContainer>
+                  <Table.Content aria-label={t("settings.cloudDashboard.tableAria", "Guardados en la nube por juego")}>
+                    <Table.Header>
+                      <Table.Column isRowHeader>{t("settings.cloudDashboard.colGame", "Juego")}</Table.Column>
+                      <Table.Column>{t("settings.cloudDashboard.colFiles", "Archivos")}</Table.Column>
+                      <Table.Column>{t("settings.cloudDashboard.colSize", "Tamaño")}</Table.Column>
+                      <Table.Column>
+                        {t("settings.cloudDashboard.colLastModified", "Última modif. (nube)")}
+                      </Table.Column>
+                      <Table.Column>{t("settings.cloudDashboard.colActions", "Acciones")}</Table.Column>
+                    </Table.Header>
+                    <Table.Body>
+                      {sortedGames.map((row: CloudGameSummary, rowIndex: number) => {
+                        const inLibrary = localGameIdsLower.has(row.gameId.toLowerCase());
+                        const displayTitle = formatGameDisplayName(row.gameId);
+                        const gameForMedia = gamesForCloudTableMedia[rowIndex]!;
+                        const resolvedSteamAppId = resolvedSteamAppIds[gameForMedia.id];
+                        return (
+                          <Table.Row key={row.gameId} id={row.gameId}>
+                            <Table.Cell>
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <CloudDashboardGameCoverThumb
+                                  game={gameForMedia}
+                                  displayName={displayTitle}
+                                  mediaBySteamAppId={mediaBySteamAppId}
+                                  resolvedSteamAppId={resolvedSteamAppId}
+                                />
+                                <div className="flex min-w-0 flex-col gap-0.5">
+                                  <span className="truncate font-medium text-foreground">{displayTitle}</span>
+                                  <span className="truncate font-mono text-[11px] text-default-400">{row.gameId}</span>
+                                </div>
+                              </div>
+                            </Table.Cell>
+                            <Table.Cell className="text-default-600">{row.fileCount}</Table.Cell>
+                            <Table.Cell className="whitespace-nowrap text-default-600">
+                              {formatSize(row.totalSize)}
+                            </Table.Cell>
+                            <Table.Cell className="whitespace-nowrap text-default-500">
+                              {row.lastModified ? formatRelativeDate(row.lastModified) : "—"}
+                            </Table.Cell>
+                            <Table.Cell>
+                              {inLibrary ? (
+                                <span className="text-xs text-default-400">
+                                  {t("settings.cloudDashboard.inLibrary", "En biblioteca")}
+                                </span>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  className="h-8 min-w-0 px-2 text-xs"
+                                  onPress={() => handleBringToDevice(row.gameId)}>
+                                  {t("settings.cloudDashboard.bringToDevice", "Traer a este equipo")}
+                                </Button>
+                              )}
+                            </Table.Cell>
+                          </Table.Row>
+                        );
+                      })}
+                    </Table.Body>
+                  </Table.Content>
+                </Table.ScrollContainer>
               </Table>
             )}
           </ScrollShadow>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );

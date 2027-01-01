@@ -6,7 +6,7 @@
 
 import { useState, useCallback } from "react";
 import { invoke } from "@services/tauri/invoke";
-import { Button, Card, CardHeader, CardBody, Slider, Switch, Chip } from "@heroui/react";
+import { Button, Card, Slider, Switch, Chip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { Video, Monitor, Gamepad2, Sliders, ShieldCheck, Zap, Layers, Radio, UserX } from "lucide-react";
 import { HostSetupModal } from "@components/streaming/HostSetupModal";
@@ -139,20 +139,16 @@ export const StreamingPanel = () => {
               ? "bg-emerald-500/15 border border-emerald-500/40 dark:bg-emerald-900/20"
               : "bg-success-500/10 border border-success-500/30"
           }`}>
-          <CardBody className="p-5 flex flex-row items-center justify-between gap-4 overflow-hidden">
+          <Card.Content className="p-5 flex flex-row items-center justify-between gap-4 overflow-hidden">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 {hasActiveViewer ? (
-                  <Chip
-                    color="success"
-                    variant="flat"
-                    size="sm"
-                    startContent={<Radio size={14} className="animate-pulse text-success-500 ml-1" />}
-                    className="font-bold border border-emerald-500/30">
+                  <Chip color="success" variant="soft" size="sm" className="font-bold border border-emerald-500/30">
+                    <Radio size={14} className="animate-pulse text-success-500 ml-1" />
                     {t("remotePlay.viewerConnected")}
                   </Chip>
                 ) : (
-                  <Chip color="success" variant="flat" size="sm" className="font-semibold border border-success-500/20">
+                  <Chip color="success" variant="soft" size="sm" className="font-semibold border border-success-500/20">
                     {t("remotePlay.hostingActive")}
                   </Chip>
                 )}
@@ -171,39 +167,38 @@ export const StreamingPanel = () => {
             <div className="flex items-center gap-2">
               {hasActiveViewer ? (
                 <Button
-                  color="warning"
-                  variant="flat"
+                  variant="tertiary"
                   size="sm"
-                  startContent={<UserX size={14} />}
                   onPress={handleCancelActiveSession}
-                  className="font-medium">
+                  className="font-medium bg-warning/15 text-warning">
+                  <UserX size={14} />
                   {t("remotePlay.disconnectViewer")}
                 </Button>
               ) : null}
-              <Button color="danger" variant="flat" size="sm" onPress={handleStop} className="font-medium">
+              <Button variant="danger-soft" size="sm" onPress={handleStop} className="font-medium">
                 {t("remotePlay.stopHost")}
               </Button>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
       ) : null}
 
       {isPlaying ? (
         <Card className="bg-primary/10 border border-primary/30 shadow-xs overflow-hidden">
-          <CardBody className="p-5 flex flex-row items-center justify-between gap-4 overflow-hidden">
+          <Card.Content className="p-5 flex flex-row items-center justify-between gap-4 overflow-hidden">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
-                <Chip color="primary" variant="flat" size="sm" className="font-semibold border border-primary/20">
+                <Chip color="accent" variant="soft" size="sm" className="font-semibold border border-primary/20">
                   {t("remotePlay.connectedToHost")}
                 </Chip>
                 <span className="text-xs font-mono text-default-400">{playingHostIp}</span>
               </div>
               <p className="text-xs text-default-500">{t("remotePlay.connectedDesc", { hostIp: playingHostIp })}</p>
             </div>
-            <Button color="danger" variant="flat" size="sm" onPress={handleStop} className="font-medium">
+            <Button variant="danger-soft" size="sm" onPress={handleStop} className="font-medium">
               {t("remotePlay.disconnect")}
             </Button>
-          </CardBody>
+          </Card.Content>
         </Card>
       ) : null}
 
@@ -211,46 +206,50 @@ export const StreamingPanel = () => {
       {isIdle ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Card de Anfitrión */}
-          <Card
-            isPressable
-            onPress={() => setIsHostModalOpen(true)}
-            className="bg-default-50/60 dark:bg-default-50/30 hover:bg-default-100/80 border border-default-200/50 dark:border-default-100/10 transition-all hover:border-primary/40 group rounded-2xl shadow-xs overflow-hidden">
-            <CardBody className="flex flex-row items-center gap-4 p-5 overflow-hidden">
-              <div className="p-3.5 rounded-xl bg-primary/10 text-primary group-hover:scale-105 transition-transform shrink-0">
-                <Video size={24} />
-              </div>
-              <div className="flex flex-col items-start min-w-0">
-                <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
-                  {t("remotePlay.host")}
-                </h3>
-                <p className="text-xs text-default-500 text-left mt-0.5 truncate">{t("remotePlay.hostSubtitle")}</p>
-              </div>
-            </CardBody>
-          </Card>
+          <button
+            type="button"
+            onClick={() => setIsHostModalOpen(true)}
+            className="w-full text-left cursor-pointer group">
+            <Card className="bg-default-50/60 dark:bg-default-50/30 hover:bg-default-100/80 border border-default-200/50 dark:border-default-100/10 transition-all hover:border-primary/40 rounded-2xl shadow-xs overflow-hidden">
+              <Card.Content className="flex flex-row items-center gap-4 p-5 overflow-hidden">
+                <div className="p-3.5 rounded-xl bg-primary/10 text-primary group-hover:scale-105 transition-transform shrink-0">
+                  <Video size={24} />
+                </div>
+                <div className="flex flex-col items-start min-w-0">
+                  <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                    {t("remotePlay.host")}
+                  </h3>
+                  <p className="text-xs text-default-500 text-left mt-0.5 truncate">{t("remotePlay.hostSubtitle")}</p>
+                </div>
+              </Card.Content>
+            </Card>
+          </button>
 
           {/* Card de Unirse a Juego */}
-          <Card
-            isPressable
-            onPress={() => setIsBrowserOpen(true)}
-            className="bg-default-50/60 dark:bg-default-50/30 hover:bg-default-100/80 border border-default-200/50 dark:border-default-100/10 transition-all hover:border-success/40 group rounded-2xl shadow-xs overflow-hidden">
-            <CardBody className="flex flex-row items-center gap-4 p-5 overflow-hidden">
-              <div className="p-3.5 rounded-xl bg-success/10 text-success group-hover:scale-105 transition-transform shrink-0">
-                <Monitor size={24} />
-              </div>
-              <div className="flex flex-col items-start min-w-0">
-                <h3 className="text-base font-bold text-foreground group-hover:text-success transition-colors">
-                  {t("remotePlay.join")}
-                </h3>
-                <p className="text-xs text-default-500 text-left mt-0.5 truncate">{t("remotePlay.joinSubtitle")}</p>
-              </div>
-            </CardBody>
-          </Card>
+          <button
+            type="button"
+            onClick={() => setIsBrowserOpen(true)}
+            className="w-full text-left cursor-pointer group">
+            <Card className="bg-default-50/60 dark:bg-default-50/30 hover:bg-default-100/80 border border-default-200/50 dark:border-default-100/10 transition-all hover:border-success/40 rounded-2xl shadow-xs overflow-hidden">
+              <Card.Content className="flex flex-row items-center gap-4 p-5 overflow-hidden">
+                <div className="p-3.5 rounded-xl bg-success/10 text-success group-hover:scale-105 transition-transform shrink-0">
+                  <Monitor size={24} />
+                </div>
+                <div className="flex flex-col items-start min-w-0">
+                  <h3 className="text-base font-bold text-foreground group-hover:text-success transition-colors">
+                    {t("remotePlay.join")}
+                  </h3>
+                  <p className="text-xs text-default-500 text-left mt-0.5 truncate">{t("remotePlay.joinSubtitle")}</p>
+                </div>
+              </Card.Content>
+            </Card>
+          </button>
         </div>
       ) : null}
 
       {/* Card Principal de Calibración de Transmisión */}
       <Card className="bg-default-50/60 dark:bg-default-50/30 border border-default-200/50 dark:border-default-100/10 rounded-2xl shadow-xs overflow-hidden">
-        <CardHeader className="flex items-center justify-between px-6 pt-6 pb-2">
+        <Card.Header className="flex flex-row items-center justify-between px-6 pt-6 pb-2">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <Sliders size={20} />
@@ -262,16 +261,15 @@ export const StreamingPanel = () => {
           </div>
           <Button
             size="sm"
-            variant="flat"
-            color="primary"
+            variant="tertiary"
             onPress={handleMirrorConnect}
             className="text-xs font-semibold gap-1.5 border border-primary/20 bg-primary/10 text-primary">
             <Gamepad2 size={15} />
             {t("remotePlay.lanHosts.mirrorHost")}
           </Button>
-        </CardHeader>
+        </Card.Header>
 
-        <CardBody className="px-6 pb-6 gap-6 overflow-hidden">
+        <Card.Content className="px-6 pb-6 flex flex-col gap-6 overflow-hidden">
           {/* Selector de Presets */}
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold text-default-400 uppercase tracking-wider">
@@ -284,8 +282,7 @@ export const StreamingPanel = () => {
                   <Button
                     key={p}
                     size="sm"
-                    variant="flat"
-                    color={isSelected ? "primary" : "default"}
+                    variant="tertiary"
                     onPress={() => handlePresetSelect(p)}
                     className={`font-medium text-xs ${
                       isSelected
@@ -314,8 +311,7 @@ export const StreamingPanel = () => {
                     <Button
                       key={resKey}
                       size="sm"
-                      variant="flat"
-                      color={isSelected ? "primary" : "default"}
+                      variant="tertiary"
                       onPress={() => updateConfig((c) => ({ ...c, resolution: resKey, preset: "custom" }))}
                       className={`justify-between px-3 text-xs ${
                         isSelected
@@ -341,8 +337,7 @@ export const StreamingPanel = () => {
                     <Button
                       key={fpsVal}
                       size="sm"
-                      variant="flat"
-                      color={isSelected ? "primary" : "default"}
+                      variant="tertiary"
                       onPress={() => updateConfig((c) => ({ ...c, fps: fpsVal, preset: "custom" }))}
                       className={`text-xs font-semibold ${
                         isSelected
@@ -380,8 +375,8 @@ export const StreamingPanel = () => {
                       <span className="font-bold text-sm text-foreground">{cOption.label}</span>
                       <Chip
                         size="sm"
-                        variant="flat"
-                        color={isSelected ? "primary" : "default"}
+                        variant="soft"
+                        color={isSelected ? "accent" : "default"}
                         className="text-[10px] h-5 px-1.5 font-medium">
                         {cOption.badge}
                       </Chip>
@@ -403,7 +398,6 @@ export const StreamingPanel = () => {
               <span className="font-mono text-sm font-bold text-primary">{config.bitrateMbps} Mbps</span>
             </div>
             <Slider
-              size="sm"
               step={5}
               minValue={5}
               maxValue={100}
@@ -413,9 +407,12 @@ export const StreamingPanel = () => {
                 const numVal = Array.isArray(val) ? val[0] : val;
                 updateConfig((c) => ({ ...c, bitrateMbps: numVal, preset: "custom" }));
               }}
-              color="primary"
-              className="max-w-full"
-            />
+              className="max-w-full">
+              <Slider.Track>
+                <Slider.Fill />
+                <Slider.Thumb />
+              </Slider.Track>
+            </Slider>
           </div>
 
           {/* Toggles de Latencia, V-Sync y Audio */}
@@ -430,10 +427,14 @@ export const StreamingPanel = () => {
               </div>
               <Switch
                 size="sm"
-                color="primary"
                 isSelected={config.lowLatencyMode}
-                onValueChange={(val) => updateConfig((c) => ({ ...c, lowLatencyMode: val, preset: "custom" }))}
-              />
+                onChange={(val) => updateConfig((c) => ({ ...c, lowLatencyMode: val, preset: "custom" }))}>
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                </Switch.Content>
+              </Switch>
             </div>
 
             <div className="flex items-center justify-between p-3.5 bg-default-100/40 rounded-xl border border-default-200/40 dark:border-default-100/10">
@@ -446,10 +447,14 @@ export const StreamingPanel = () => {
               </div>
               <Switch
                 size="sm"
-                color="primary"
                 isSelected={config.enableVsync}
-                onValueChange={(val) => updateConfig((c) => ({ ...c, enableVsync: val, preset: "custom" }))}
-              />
+                onChange={(val) => updateConfig((c) => ({ ...c, enableVsync: val, preset: "custom" }))}>
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                </Switch.Content>
+              </Switch>
             </div>
 
             <div className="flex items-center justify-between p-3.5 bg-default-100/40 rounded-xl border border-default-200/40 dark:border-default-100/10">
@@ -462,13 +467,17 @@ export const StreamingPanel = () => {
               </div>
               <Switch
                 size="sm"
-                color="primary"
                 isSelected={config.audioEnabled}
-                onValueChange={(val) => updateConfig((c) => ({ ...c, audioEnabled: val, preset: "custom" }))}
-              />
+                onChange={(val) => updateConfig((c) => ({ ...c, audioEnabled: val, preset: "custom" }))}>
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                </Switch.Content>
+              </Switch>
             </div>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* Modales de Control de Conexión */}

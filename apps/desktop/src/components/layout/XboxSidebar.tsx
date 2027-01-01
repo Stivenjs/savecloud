@@ -92,9 +92,54 @@ export const XboxSidebar = memo(function XboxSidebar({
       aria-label="Barra de navegación principal">
       {/* Sección superior: Avatar y Perfil de Usuario */}
       <div className="flex flex-col items-center gap-4 w-full">
-        <Tooltip
-          content={
-            isConfigured ? (
+        <Tooltip delay={150} closeDelay={0}>
+          <Tooltip.Trigger>
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              onPointerEnter={() => onIntentOpenProfile?.()}
+              onFocus={() => onIntentOpenProfile?.()}
+              className="group relative size-11 rounded-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label={t("profile.openProfile", "Abrir Perfil")}>
+              <div className="relative size-10 rounded-xl overflow-hidden border border-default-200/80 bg-default-100/60 dark:border-default-100/30 dark:bg-default-50/20 shadow-inner group-hover:border-primary/60 transition-colors">
+                {profileAvatar ? (
+                  <ProfileAvatarVisual rawAvatar={profileAvatar} alt="avatar" className="size-full object-cover" />
+                ) : (
+                  <Avatar
+                    size="sm"
+                    className="size-full min-h-10 min-w-10 rounded-xl bg-primary/15 text-primary font-bold">
+                    <Avatar.Fallback>{userId ? userId.slice(0, 2).toUpperCase() : ""}</Avatar.Fallback>
+                  </Avatar>
+                )}
+              </div>
+
+              {frameSrc ? (
+                <img
+                  src={frameSrc}
+                  alt=""
+                  className="pointer-events-none absolute inset-0 z-10 size-full object-contain opacity-[0.95]"
+                />
+              ) : null}
+
+              {/* Punto indicador de estado circular */}
+              {hasSyncConfig && (
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 z-20 size-3 rounded-full ring-2 ring-background ${
+                    connectionStatus === "connected"
+                      ? "bg-emerald-500 shadow-xs"
+                      : connectionStatus === "connecting" || connectionStatus === "retrying"
+                        ? "bg-amber-500 animate-pulse"
+                        : connectionStatus === "error"
+                          ? "bg-rose-500"
+                          : "bg-default-400"
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          </Tooltip.Trigger>
+          <Tooltip.Content placement="right">
+            {isConfigured ? (
               <div className="flex flex-col gap-0.5 py-0.5">
                 <span className="font-semibold text-foreground">{userId}</span>
                 <span className="text-[11px] text-default-400">
@@ -109,59 +154,8 @@ export const XboxSidebar = memo(function XboxSidebar({
               </div>
             ) : (
               t("library.userBadge.notConfigured", "Configurar Perfil")
-            )
-          }
-          placement="right"
-          delay={150}
-          closeDelay={0}>
-          <button
-            type="button"
-            onClick={onOpenProfile}
-            onPointerEnter={() => onIntentOpenProfile?.()}
-            onFocus={() => onIntentOpenProfile?.()}
-            className="group relative size-11 rounded-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label={t("profile.openProfile", "Abrir Perfil")}>
-            <div className="relative size-10 rounded-xl overflow-hidden border border-default-200/80 bg-default-100/60 dark:border-default-100/30 dark:bg-default-50/20 shadow-inner group-hover:border-primary/60 transition-colors">
-              {profileAvatar ? (
-                <ProfileAvatarVisual rawAvatar={profileAvatar} alt="avatar" className="size-full object-cover" />
-              ) : (
-                <Avatar
-                  size="sm"
-                  radius="none"
-                  showFallback
-                  classNames={{
-                    base: "size-full min-h-10 min-w-10 rounded-xl bg-primary/15 text-primary font-bold",
-                    img: "object-cover",
-                  }}
-                  name={userId ? userId.slice(0, 2).toUpperCase() : undefined}
-                />
-              )}
-            </div>
-
-            {frameSrc ? (
-              <img
-                src={frameSrc}
-                alt=""
-                className="pointer-events-none absolute inset-0 z-10 size-full object-contain opacity-[0.95]"
-              />
-            ) : null}
-
-            {/* Punto indicador de estado circular */}
-            {hasSyncConfig && (
-              <span
-                className={`absolute -bottom-0.5 -right-0.5 z-20 size-3 rounded-full ring-2 ring-background ${
-                  connectionStatus === "connected"
-                    ? "bg-emerald-500 shadow-xs"
-                    : connectionStatus === "connecting" || connectionStatus === "retrying"
-                      ? "bg-amber-500 animate-pulse"
-                      : connectionStatus === "error"
-                        ? "bg-rose-500"
-                        : "bg-default-400"
-                }`}
-                aria-hidden="true"
-              />
             )}
-          </button>
+          </Tooltip.Content>
         </Tooltip>
 
         <div className="w-8 h-px bg-default-200/50 dark:bg-default-100/15" />
@@ -193,21 +187,24 @@ export const XboxSidebar = memo(function XboxSidebar({
             const label = t(item.translationKey, item.fallbackLabel);
 
             return (
-              <Tooltip key={item.id} content={label} placement="right" delay={150} closeDelay={0}>
-                <button
-                  type="button"
-                  onClick={() => handleNavItemClick(item.id)}
-                  className={`group relative size-11 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-150 ${
-                    isActive
-                      ? "text-primary dark:text-primary-400 font-semibold"
-                      : "text-default-400 hover:text-foreground hover:bg-default-100/60 dark:hover:bg-default-100/10"
-                  }`}
-                  aria-label={label}
-                  aria-current={isActive ? "page" : undefined}>
-                  <div className="relative z-10 transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
-                    {item.icon}
-                  </div>
-                </button>
+              <Tooltip key={item.id} delay={150} closeDelay={0}>
+                <Tooltip.Trigger>
+                  <button
+                    type="button"
+                    onClick={() => handleNavItemClick(item.id)}
+                    className={`group relative size-11 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-150 ${
+                      isActive
+                        ? "text-primary dark:text-primary-400 font-semibold"
+                        : "text-default-400 hover:text-foreground hover:bg-default-100/60 dark:hover:bg-default-100/10"
+                    }`}
+                    aria-label={label}
+                    aria-current={isActive ? "page" : undefined}>
+                    <div className="relative z-10 transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
+                      {item.icon}
+                    </div>
+                  </button>
+                </Tooltip.Trigger>
+                <Tooltip.Content placement="right">{label}</Tooltip.Content>
               </Tooltip>
             );
           })}
@@ -218,46 +215,54 @@ export const XboxSidebar = memo(function XboxSidebar({
       <div className="flex flex-col items-center gap-2 w-full pt-2">
         <div className="w-8 h-px bg-default-200/50 dark:bg-default-100/15 mb-1" />
 
-        <Tooltip content={t("nav.socialMembers", "Miembros Cloud")} placement="right" delay={150} closeDelay={0}>
-          <div className="flex items-center justify-center cursor-pointer">
-            <CloudMembersLauncher />
-          </div>
+        <Tooltip delay={150} closeDelay={0}>
+          <Tooltip.Trigger>
+            <div className="flex items-center justify-center cursor-pointer">
+              <CloudMembersLauncher />
+            </div>
+          </Tooltip.Trigger>
+          <Tooltip.Content placement="right">{t("nav.socialMembers", "Miembros Cloud")}</Tooltip.Content>
         </Tooltip>
 
-        <Tooltip content={t("notifications.title", "Notificaciones")} placement="right" delay={150} closeDelay={0}>
-          <div className="flex items-center justify-center cursor-pointer">
-            <NotificationCenter placement="right-end" />
-          </div>
+        <Tooltip delay={150} closeDelay={0}>
+          <Tooltip.Trigger>
+            <div className="flex items-center justify-center cursor-pointer">
+              <NotificationCenter placement="right bottom" />
+            </div>
+          </Tooltip.Trigger>
+          <Tooltip.Content placement="right">{t("notifications.title", "Notificaciones")}</Tooltip.Content>
         </Tooltip>
 
-        <Tooltip content={t("nav.settings", "Ajustes")} placement="right" delay={150} closeDelay={0}>
-          <Button
-            isIconOnly
-            variant="light"
-            radius="full"
-            size="sm"
-            className="h-9 w-9 min-w-0 text-default-400 hover:text-foreground hover:bg-default-100/50 transition-colors cursor-pointer"
-            aria-label={t("nav.settings", "Ajustes")}
-            onPress={() => void openOrFocusSettingsWindow()}>
-            <Settings size={19} />
-          </Button>
+        <Tooltip delay={150} closeDelay={0}>
+          <Tooltip.Trigger>
+            <Button
+              isIconOnly
+              variant="ghost"
+              size="sm"
+              className="h-9 w-9 min-w-0 rounded-full text-default-400 hover:text-foreground hover:bg-default-100/50 transition-colors cursor-pointer"
+              aria-label={t("nav.settings", "Ajustes")}
+              onPress={() => void openOrFocusSettingsWindow()}>
+              <Settings size={19} />
+            </Button>
+          </Tooltip.Trigger>
+          <Tooltip.Content placement="right">{t("nav.settings", "Ajustes")}</Tooltip.Content>
         </Tooltip>
 
-        <Tooltip
-          content={isDark ? t("common.theme.light", "Modo Claro") : t("common.theme.dark", "Modo Oscuro")}
-          placement="right"
-          delay={150}
-          closeDelay={0}>
-          <Button
-            isIconOnly
-            variant="light"
-            radius="full"
-            size="sm"
-            className="h-9 w-9 min-w-0 text-default-400 hover:text-foreground hover:bg-default-100/50 transition-colors cursor-pointer"
-            aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-            onPress={() => setTheme(isDark ? "light" : "dark")}>
-            {isDark ? <Sun size={19} /> : <Moon size={19} />}
-          </Button>
+        <Tooltip delay={150} closeDelay={0}>
+          <Tooltip.Trigger>
+            <Button
+              isIconOnly
+              variant="ghost"
+              size="sm"
+              className="h-9 w-9 min-w-0 rounded-full text-default-400 hover:text-foreground hover:bg-default-100/50 transition-colors cursor-pointer"
+              aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              onPress={() => setTheme(isDark ? "light" : "dark")}>
+              {isDark ? <Sun size={19} /> : <Moon size={19} />}
+            </Button>
+          </Tooltip.Trigger>
+          <Tooltip.Content placement="right">
+            {isDark ? t("common.theme.light", "Modo Claro") : t("common.theme.dark", "Modo Oscuro")}
+          </Tooltip.Content>
         </Tooltip>
       </div>
     </aside>

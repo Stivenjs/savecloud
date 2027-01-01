@@ -1,7 +1,7 @@
 import { memo, startTransition, addTransitionType } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button, Select, SelectItem, Skeleton, cn } from "@heroui/react";
+import { Button, ListBox, Select, Skeleton, cn } from "@heroui/react";
 import { ArrowUpRight } from "lucide-react";
 import type { CatalogListItem, SteamAppdetailsMediaResult, SourceBestMatch } from "@services/tauri";
 import type { ConfiguredGame } from "@app-types/config";
@@ -27,18 +27,8 @@ export type CatalogGridItemProps = {
   priority?: boolean;
 };
 
-const CONSOLE_SOURCE_LISTBOX_PROPS = {
-  itemClasses: {
-    base: "min-h-14 rounded-lg px-4 py-2 data-[hover=true]:bg-default-200/55 dark:data-[hover=true]:bg-default-100/25",
-    title: "text-base font-semibold leading-snug text-foreground sm:text-lg",
-    wrapper: "py-1",
-    selectedIcon: "text-primary [&_svg]:size-5",
-  },
-  classNames: {
-    list: "gap-1 px-1 py-2",
-    base: "p-0",
-  },
-};
+const CONSOLE_SOURCE_ITEM_CLASS =
+  "min-h-14 rounded-lg px-4 py-2 text-base font-semibold leading-snug text-foreground sm:text-lg data-[hovered=true]:bg-default-200/55 dark:data-[hovered=true]:bg-default-100/25";
 
 export const CatalogGridItem = memo(function CatalogGridItem({
   item,
@@ -109,56 +99,60 @@ export const CatalogGridItem = memo(function CatalogGridItem({
           ) : libraryGame ? (
             <Button
               size={consoleMode ? "md" : "sm"}
-              color="success"
-              variant="flat"
+              variant="secondary"
               onPress={openGame}
-              endContent={<ArrowUpRight size={14} />}
               className={cn(
-                "w-full font-semibold border-success-300/60 dark:border-success-500/30 transition-colors duration-150 hover:bg-success/20 active:scale-[0.98]",
+                "w-full font-semibold bg-content2 text-foreground transition-colors duration-150 hover:bg-content3 active:scale-[0.98]",
                 consoleMode ? "h-11 text-base rounded-xl" : "h-8 text-xs rounded-medium"
               )}>
               {t("steamCatalog.grid.openInLibrary")}
+              <ArrowUpRight size={14} />
             </Button>
           ) : best ? (
             <>
               {candidates.length > 1 ? (
                 <Select
-                  size={consoleMode ? "lg" : "sm"}
-                  variant="bordered"
+                  variant="secondary"
                   className="w-full"
                   placeholder={best ? `${best.source_name} — ${best.item_title}` : t("steamCatalog.grid.source")}
                   aria-label={t("steamCatalog.grid.chooseSource", { name: item.name })}
                   selectionMode="single"
-                  selectedKeys={new Set([selectKey ?? sourceCandidateKey(best)])}
-                  onSelectionChange={(keys) => {
-                    const next = [...keys][0];
-                    onPickChange(item.name, next !== undefined ? String(next) : sourceCandidateKey(best));
-                  }}
-                  maxListboxHeight={consoleMode ? 520 : undefined}
-                  listboxProps={consoleMode ? CONSOLE_SOURCE_LISTBOX_PROPS : undefined}
-                  classNames={
-                    consoleMode
-                      ? {
-                          trigger: "h-12 min-h-12 rounded-xl text-base",
-                          value: "text-base font-semibold",
-                          listbox: "gap-0 p-0 text-base",
-                          popoverContent: "min-w-[var(--trigger-width)] p-2 text-base",
-                        }
-                      : {
-                          trigger: "h-8 min-h-8 rounded-medium text-xs",
-                          value: "text-xs font-medium",
-                        }
-                  }>
-                  {candidates.map((c) => (
-                    <SelectItem key={sourceCandidateKey(c)} textValue={`${c.source_name} ${c.item_title}`}>
-                      {c.source_name} — {c.item_title}
-                    </SelectItem>
-                  ))}
+                  value={selectKey ?? sourceCandidateKey(best)}
+                  onChange={(key) => {
+                    onPickChange(item.name, key != null ? String(key) : sourceCandidateKey(best));
+                  }}>
+                  <Select.Trigger
+                    className={cn(
+                      "w-full min-w-0 overflow-hidden",
+                      consoleMode ? "h-12 min-h-12 rounded-xl text-base" : "h-8 min-h-8 rounded-medium text-xs"
+                    )}>
+                    <Select.Value
+                      className={cn(
+                        "min-w-0 flex-1 truncate text-left",
+                        consoleMode ? "text-base font-semibold" : "text-xs font-medium"
+                      )}
+                    />
+                    <Select.Indicator className="shrink-0" />
+                  </Select.Trigger>
+                  <Select.Popover className={consoleMode ? "min-w-[var(--trigger-width)] p-2 text-base" : undefined}>
+                    <ListBox className={consoleMode ? "max-h-[520px] gap-1 px-1 py-2" : undefined}>
+                      {candidates.map((c) => (
+                        <ListBox.Item
+                          key={sourceCandidateKey(c)}
+                          id={sourceCandidateKey(c)}
+                          textValue={`${c.source_name} ${c.item_title}`}
+                          className={consoleMode ? CONSOLE_SOURCE_ITEM_CLASS : undefined}>
+                          {c.source_name} — {c.item_title}
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
+                      ))}
+                    </ListBox>
+                  </Select.Popover>
                 </Select>
               ) : null}
               <Button
                 size={consoleMode ? "md" : "sm"}
-                color="primary"
+                variant="primary"
                 className={cn(
                   "w-full font-semibold tracking-wide shadow-sm shadow-primary/20 transition-all duration-150 hover:shadow-md hover:shadow-primary/30 hover:brightness-110 active:scale-[0.98]",
                   consoleMode ? "h-11 text-base rounded-xl" : "h-8 text-xs rounded-medium"

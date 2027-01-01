@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Button, Card, CardBody, Spinner } from "@heroui/react";
+import { Button, Card, Spinner } from "@heroui/react";
 import { ArrowLeft, Network } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSaveGraphStore } from "@store/SaveGraphStore";
@@ -81,15 +81,16 @@ export function LibrarySaveGraphPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button radius="full" startContent={<ArrowLeft size={16} />} variant="flat" onPress={() => navigate("/")}>
+              <Button className="rounded-full" variant="tertiary" onPress={() => navigate("/")}>
+                <ArrowLeft size={16} />
                 Volver a juegos
               </Button>
               <Button
-                radius="full"
-                color="primary"
-                startContent={<Network size={16} />}
+                className="rounded-full"
+                variant="primary"
                 onPress={() => navigate("/games/" + (libraryQuery.data?.[0]?.id ?? ""))}
                 isDisabled={!libraryQuery.data?.length}>
+                <Network size={16} />
                 Abrir un juego
               </Button>
             </div>
@@ -111,14 +112,14 @@ export function LibrarySaveGraphPage() {
             <SaveGraphFilters onResetSelection={() => setSelectedNodeId(null)} />
             <SaveGraphLegend />
             <Card className="border border-divider bg-content1">
-              <CardBody className="p-3">
+              <Card.Content className="p-3">
                 {libraryQuery.isLoading ||
                 statsQuery.isPending ||
                 historyQuery.isPending ||
                 remoteSummaryQuery.isPending ||
                 (hasGames && fullBackupsQuery.isPending) ? (
                   <div className="flex min-h-[52vh] flex-col items-center justify-center gap-3">
-                    <Spinner size="lg" color="primary" />
+                    <Spinner size="lg" color="accent" />
                     <p className="text-default-500">Construyendo el mapa general...</p>
                   </div>
                 ) : null}
@@ -140,7 +141,7 @@ export function LibrarySaveGraphPage() {
                 !fullBackupsQuery.isPending ? (
                   <SaveGraphCanvas nodes={flow.nodes} edges={flow.edges} onNodeSelect={setSelectedNodeId} />
                 ) : null}
-              </CardBody>
+              </Card.Content>
             </Card>
           </section>
 

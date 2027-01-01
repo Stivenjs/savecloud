@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Switch } from "@heroui/react";
+import { Button, Card, Spinner, Switch } from "@heroui/react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Code2, PanelRightClose, PanelRightOpen } from "lucide-react";
@@ -40,7 +40,7 @@ export function DeveloperModeCard({ enabled, onEnabledChange }: DeveloperModeCar
 
   return (
     <Card className="bg-default-50">
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-start gap-3">
             <Code2 size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -55,36 +55,40 @@ export function DeveloperModeCard({ enabled, onEnabledChange }: DeveloperModeCar
           <Switch
             className="shrink-0"
             isSelected={enabled}
-            onValueChange={onEnabledChange}
-            aria-label={t("settings.developer.title")}
-          />
+            onChange={onEnabledChange}
+            aria-label={t("settings.developer.title")}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
 
         <div className="flex flex-wrap gap-2 border-t border-default-200/70 pt-3 dark:border-default-100/15">
           <Button
             size="sm"
-            color="primary"
-            variant="flat"
-            startContent={<PanelRightOpen size={16} />}
+            variant="secondary"
             isDisabled={!devtoolsActionsUnlocked}
-            isLoading={devtoolsBusy === "open"}
+            isPending={devtoolsBusy === "open"}
             onPress={() => void runDevtools("open")}>
+            {devtoolsBusy === "open" ? <Spinner size="sm" color="current" /> : <PanelRightOpen size={16} />}
             {t("settings.developer.openDevTools")}
           </Button>
           <Button
             size="sm"
-            variant="flat"
-            startContent={<PanelRightClose size={16} />}
+            variant="tertiary"
             isDisabled={!devtoolsActionsUnlocked}
-            isLoading={devtoolsBusy === "close"}
+            isPending={devtoolsBusy === "close"}
             onPress={() => void runDevtools("close")}>
+            {devtoolsBusy === "close" ? <Spinner size="sm" color="current" /> : <PanelRightClose size={16} />}
             {t("settings.developer.closeDevTools")}
           </Button>
           {!devtoolsActionsUnlocked ? (
             <p className="w-full text-[11px] text-default-400">{t("settings.developer.lockedInfo")}</p>
           ) : null}
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

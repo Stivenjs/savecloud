@@ -38,10 +38,9 @@ export function DownloadsHeader({
       <Button
         isIconOnly
         size={consoleMode ? "md" : "sm"}
-        variant="flat"
-        radius="lg"
+        variant="tertiary"
         aria-label={collapsed ? t("downloads.expand") : t("downloads.collapse")}
-        className={consoleMode ? "h-10 w-10 min-w-10 hover:bg-default-200/80" : ""}
+        className={consoleMode ? "h-10 w-10 min-w-10 rounded-lg hover:bg-default-200/80" : "rounded-lg"}
         onPress={onToggleCollapse}>
         {collapsed ? <ChevronUp size={consoleMode ? 20 : 16} /> : <ChevronDown size={consoleMode ? 20 : 16} />}
       </Button>

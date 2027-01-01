@@ -24,8 +24,8 @@ export default function RemotePlayPage() {
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("remotePlay.pageTitle")}</h1>
           <Chip
-            color="primary"
-            variant="flat"
+            color="accent"
+            variant="soft"
             size="sm"
             className="font-semibold border border-primary/20 bg-primary/10 text-primary">
             Zero-Config LAN

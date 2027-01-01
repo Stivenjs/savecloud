@@ -1,4 +1,4 @@
-import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader } from "@heroui/react";
+import { Button, Drawer } from "@heroui/react";
 import { Download } from "lucide-react";
 import type { ConfiguredGame } from "@app-types/config";
 import { useGameForm } from "@/hooks/useGameForm";
@@ -25,41 +25,44 @@ export function GameTorrentDrawer({ isOpen, onClose, game, cloudEnabled = true }
   };
 
   return (
-    <Drawer isOpen={isOpen} onOpenChange={(open) => !open && handleClose()} placement="right" size="lg">
-      <DrawerContent>
-        <DrawerHeader className="flex flex-col gap-1">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Download size={20} aria-hidden />
-            Torrent
-          </h2>
-          {game && <p className="truncate text-xs text-default-400">{game.id}</p>}
-        </DrawerHeader>
+    <Drawer.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && handleClose()} variant="blur">
+      <Drawer.Content placement="right">
+        <Drawer.Dialog className="sm:max-w-lg">
+          <Drawer.CloseTrigger />
+          <Drawer.Header className="flex flex-col gap-1">
+            <Drawer.Heading className="flex items-center gap-2 text-lg font-semibold">
+              <Download size={20} aria-hidden />
+              Torrent
+            </Drawer.Heading>
+            {game && <p className="truncate text-xs text-default-400">{game.id}</p>}
+          </Drawer.Header>
 
-        <DrawerBody className="px-4">
-          {game && (
-            <GameDrawerTorrentTab
-              form={form}
-              setField={setField}
-              setError={setError}
-              gameId={form.gameId}
-              savePath={form.paths[0] ?? ""}
-              mode="edit"
-              cloudEnabled={cloudEnabled}
-            />
-          )}
-          {error && (
-            <div className="mt-3 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2">
-              <p className="text-xs text-danger">{error}</p>
-            </div>
-          )}
-        </DrawerBody>
+          <Drawer.Body className="px-4">
+            {game && (
+              <GameDrawerTorrentTab
+                form={form}
+                setField={setField}
+                setError={setError}
+                gameId={form.gameId}
+                savePath={form.paths[0] ?? ""}
+                mode="edit"
+                cloudEnabled={cloudEnabled}
+              />
+            )}
+            {error && (
+              <div className="mt-3 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2">
+                <p className="text-xs text-danger">{error}</p>
+              </div>
+            )}
+          </Drawer.Body>
 
-        <DrawerFooter>
-          <Button variant="flat" onPress={handleClose}>
-            Cerrar
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+          <Drawer.Footer>
+            <Button variant="tertiary" onPress={handleClose}>
+              Cerrar
+            </Button>
+          </Drawer.Footer>
+        </Drawer.Dialog>
+      </Drawer.Content>
+    </Drawer.Backdrop>
   );
 }

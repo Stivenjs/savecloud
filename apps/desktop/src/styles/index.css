@@ -1,6 +1,240 @@
 @import "tailwindcss";
+@import "@heroui/styles";
 @config "../../tailwind.config.js";
 @import "sileo/styles.css";
+
+/* SaveCloud "Neutral Carbon" Theme — pure achromatic surfaces (zero blue/purple tint) + high-contrast monochrome accent */
+:root,
+.light,
+[data-theme="light"] {
+  /* HeroUI v3 native semantic tokens (Light: Crisp Paper + Carbon Ink) */
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.145 0 0);
+  --surface: oklch(1 0 0);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(0.96 0 0);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: oklch(0.925 0 0);
+  --surface-tertiary-foreground: var(--foreground);
+  --overlay: oklch(1 0 0);
+  --overlay-foreground: var(--foreground);
+  --muted: oklch(0.48 0 0);
+  --default: oklch(0.94 0 0);
+  --default-foreground: oklch(0.16 0 0);
+  --field-background: oklch(1 0 0);
+  --field-foreground: oklch(0.145 0 0);
+  --border: oklch(0.89 0 0);
+  --separator: oklch(0.91 0 0);
+  --accent: oklch(0.18 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --focus: oklch(0.32 0 0);
+  --success: oklch(0.56 0.10 190);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.72 0.14 78);
+  --warning-foreground: oklch(0.16 0 0);
+  --danger: oklch(0.57 0.20 25);
+  --danger-foreground: oklch(0.99 0 0);
+
+  /* SaveCloud Tailwind bridge tokens */
+  --sc-divider: rgba(0, 0, 0, 0.1);
+  --sc-content1: #ffffff;
+  --sc-content2: #f5f5f5;
+  --sc-content3: #e5e5e5;
+  --sc-content4: #d4d4d4;
+  --sc-default-50: #fafafa;
+  --sc-default-100: #f5f5f5;
+  --sc-default-200: #e5e5e5;
+  --sc-default-300: #d4d4d4;
+  --sc-default-400: #a3a3a3;
+  --sc-default-500: #737373;
+  --sc-default-600: #525252;
+  --sc-default-700: #404040;
+  --sc-default-800: #262626;
+  --sc-default-900: #171717;
+  --sc-primary: #171717;
+  --sc-primary-50: #fafafa;
+  --sc-primary-100: #f5f5f5;
+  --sc-primary-200: #e5e5e5;
+  --sc-primary-300: #d4d4d4;
+  --sc-primary-400: #737373;
+  --sc-primary-500: #404040;
+  --sc-primary-600: #262626;
+  --sc-primary-700: #171717;
+  --sc-primary-800: #0a0a0a;
+  --sc-primary-900: #050505;
+  --sc-primary-foreground: #ffffff;
+  --sc-secondary: #525252;
+  --sc-secondary-foreground: #ffffff;
+  --sc-success-50: #f0fdfa;
+  --sc-success-100: #ccfbf1;
+  --sc-success-200: #99f6e4;
+  --sc-success-300: #5eead4;
+  --sc-success-400: #2dd4bf;
+  --sc-success-500: #14b8a6;
+  --sc-success-600: #0d9488;
+  --sc-success-700: #0f766e;
+  --sc-warning-50: #fefce8;
+  --sc-warning-100: #fef9c3;
+  --sc-warning-200: #fef08a;
+  --sc-warning-300: #fde047;
+  --sc-warning-400: #facc15;
+  --sc-warning-500: #eab308;
+  --sc-warning-600: #ca8a04;
+  --sc-warning-700: #a16207;
+  --sc-danger-50: #fef2f2;
+  --sc-danger-100: #fee2e2;
+  --sc-danger-200: #fecaca;
+  --sc-danger-300: #fca5a5;
+  --sc-danger-400: #f87171;
+  --sc-danger-500: #ef4444;
+  --sc-danger-600: #dc2626;
+  --sc-danger-700: #b91c1c;
+}
+
+.dark,
+[data-theme="dark"] {
+  /* HeroUI v3 native semantic tokens (Dark: Pure Neutral Carbon + Crisp White Accent) */
+  --background: oklch(0.13 0 0);
+  --foreground: oklch(0.945 0 0);
+  --surface: oklch(0.165 0 0);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(0.205 0 0);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: oklch(0.25 0 0);
+  --surface-tertiary-foreground: var(--foreground);
+  --overlay: oklch(0.18 0 0);
+  --overlay-foreground: var(--foreground);
+  --muted: oklch(0.64 0 0);
+  --default: oklch(0.22 0 0);
+  --default-foreground: oklch(0.93 0 0);
+  --field-background: oklch(0.175 0 0);
+  --field-foreground: oklch(0.945 0 0);
+  --border: oklch(0.26 0 0);
+  --separator: oklch(0.24 0 0);
+  --accent: oklch(0.95 0 0);
+  --accent-foreground: oklch(0.13 0 0);
+  --focus: oklch(0.75 0 0);
+  --success: oklch(0.72 0.09 188);
+  --success-foreground: oklch(0.13 0 0);
+  --warning: oklch(0.78 0.14 82);
+  --warning-foreground: oklch(0.14 0 0);
+  --danger: oklch(0.63 0.19 24);
+  --danger-foreground: oklch(0.99 0 0);
+
+  /* SaveCloud Tailwind bridge tokens */
+  --sc-divider: rgba(255, 255, 255, 0.1);
+  --sc-content1: #111111;
+  --sc-content2: #191919;
+  --sc-content3: #222222;
+  --sc-content4: #2e2e2e;
+  --sc-default-50: #111111;
+  --sc-default-100: #191919;
+  --sc-default-200: #262626;
+  --sc-default-300: #363636;
+  --sc-default-400: #6e6e6e;
+  --sc-default-500: #999999;
+  --sc-default-600: #bdbdbd;
+  --sc-default-700: #d9d9d9;
+  --sc-default-800: #ededed;
+  --sc-default-900: #fafafa;
+  --sc-primary: #f5f5f5;
+  --sc-primary-50: #171717;
+  --sc-primary-100: #262626;
+  --sc-primary-200: #404040;
+  --sc-primary-300: #525252;
+  --sc-primary-400: #a3a3a3;
+  --sc-primary-500: #d4d4d4;
+  --sc-primary-600: #e5e5e5;
+  --sc-primary-700: #f5f5f5;
+  --sc-primary-800: #fafafa;
+  --sc-primary-900: #ffffff;
+  --sc-primary-foreground: #0a0a0a;
+  --sc-secondary: #a3a3a3;
+  --sc-secondary-foreground: #0a0a0a;
+  --sc-success-50: #0a2422;
+  --sc-success-100: #113b38;
+  --sc-success-200: #185752;
+  --sc-success-300: #20766f;
+  --sc-success-400: #3bb8aa;
+  --sc-success-500: #5cd0c2;
+  --sc-success-600: #8ee2d8;
+  --sc-success-700: #c2f2ec;
+  --sc-warning-50: #2e2005;
+  --sc-warning-100: #523a0a;
+  --sc-warning-200: #78540f;
+  --sc-warning-300: #a16207;
+  --sc-warning-400: #eab308;
+  --sc-warning-500: #facc15;
+  --sc-warning-600: #fde047;
+  --sc-warning-700: #fef08a;
+  --sc-danger-50: #2e0808;
+  --sc-danger-100: #5c1010;
+  --sc-danger-200: #7f1d1d;
+  --sc-danger-300: #b91c1c;
+  --sc-danger-400: #ef4444;
+  --sc-danger-500: #f87171;
+  --sc-danger-600: #fca5a5;
+  --sc-danger-700: #fecaca;
+}
+
+@theme inline {
+  --color-divider: var(--sc-divider);
+  --color-content1: var(--sc-content1);
+  --color-content2: var(--sc-content2);
+  --color-content3: var(--sc-content3);
+  --color-content4: var(--sc-content4);
+  --color-default-50: var(--sc-default-50);
+  --color-default-100: var(--sc-default-100);
+  --color-default-200: var(--sc-default-200);
+  --color-default-300: var(--sc-default-300);
+  --color-default-400: var(--sc-default-400);
+  --color-default-500: var(--sc-default-500);
+  --color-default-600: var(--sc-default-600);
+  --color-default-700: var(--sc-default-700);
+  --color-default-800: var(--sc-default-800);
+  --color-default-900: var(--sc-default-900);
+  --color-primary: var(--sc-primary);
+  --color-primary-50: var(--sc-primary-50);
+  --color-primary-100: var(--sc-primary-100);
+  --color-primary-200: var(--sc-primary-200);
+  --color-primary-300: var(--sc-primary-300);
+  --color-primary-400: var(--sc-primary-400);
+  --color-primary-500: var(--sc-primary-500);
+  --color-primary-600: var(--sc-primary-600);
+  --color-primary-700: var(--sc-primary-700);
+  --color-primary-800: var(--sc-primary-800);
+  --color-primary-900: var(--sc-primary-900);
+  --color-primary-foreground: var(--sc-primary-foreground);
+  --color-secondary: var(--sc-secondary);
+  --color-secondary-foreground: var(--sc-secondary-foreground);
+  --color-success-50: var(--sc-success-50);
+  --color-success-100: var(--sc-success-100);
+  --color-success-200: var(--sc-success-200);
+  --color-success-300: var(--sc-success-300);
+  --color-success-400: var(--sc-success-400);
+  --color-success-500: var(--sc-success-500);
+  --color-success-600: var(--sc-success-600);
+  --color-success-700: var(--sc-success-700);
+  --color-warning-50: var(--sc-warning-50);
+  --color-warning-100: var(--sc-warning-100);
+  --color-warning-200: var(--sc-warning-200);
+  --color-warning-300: var(--sc-warning-300);
+  --color-warning-400: var(--sc-warning-400);
+  --color-warning-500: var(--sc-warning-500);
+  --color-warning-600: var(--sc-warning-600);
+  --color-warning-700: var(--sc-warning-700);
+  --color-danger-50: var(--sc-danger-50);
+  --color-danger-100: var(--sc-danger-100);
+  --color-danger-200: var(--sc-danger-200);
+  --color-danger-300: var(--sc-danger-300);
+  --color-danger-400: var(--sc-danger-400);
+  --color-danger-500: var(--sc-danger-500);
+  --color-danger-600: var(--sc-danger-600);
+  --color-danger-700: var(--sc-danger-700);
+  --radius-small: 0.5rem;
+  --radius-medium: 0.75rem;
+  --radius-large: 0.875rem;
+}
 
 [data-sileo-viewport] {
   color-scheme: only light;
@@ -210,9 +444,9 @@ html.low-perf *::after {
   height: 2.25rem;
   cursor: pointer;
   font-weight: 700;
-  background: var(--heroui-primary, #006fee) !important;
-  color: var(--heroui-primary-foreground, #fff) !important;
-  border-color: var(--heroui-primary, #006fee) !important;
+  background: var(--accent, #f5f5f5) !important;
+  color: var(--accent-foreground, #0a0a0a) !important;
+  border-color: var(--accent, #f5f5f5) !important;
 }
 
 @keyframes sg-hero-ken-burns {
@@ -295,4 +529,17 @@ img {
 .animate-text-swap {
   animation: download-text-swap 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
+}
+
+/* HeroUI v3 Select ergonomics: vertical centering, consistent icon spacing, and single-line truncation */
+[data-slot="select-trigger"] {
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-slot="select-value"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

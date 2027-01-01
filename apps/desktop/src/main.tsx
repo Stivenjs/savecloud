@@ -3,7 +3,6 @@ import ReactDOM from "react-dom/client";
 import "@lib/i18n";
 import i18n from "@lib/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { HeroUIProvider } from "@heroui/react";
 import { SavecloudToaster } from "@components/toast/SavecloudToaster";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AppErrorBoundary } from "@components/error/AppErrorBoundary";
@@ -85,9 +84,7 @@ function OverlayWrapper({ children }: { children: React.ReactNode }) {
   useBackgroundPause();
   return (
     <ThemeProvider {...THEME_CONFIG}>
-      <QueryClientProvider client={queryClient}>
-        <HeroUIProvider>{children}</HeroUIProvider>
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </ThemeProvider>
   );
 }
@@ -109,7 +106,7 @@ function AppConfigProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lowPerf]);
 
-  return <HeroUIProvider disableAnimation={lowPerf}>{children}</HeroUIProvider>;
+  return <>{children}</>;
 }
 
 function MainAppWrapper({ children }: { children: React.ReactNode }) {

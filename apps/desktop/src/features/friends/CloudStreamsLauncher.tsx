@@ -13,11 +13,9 @@ export function CloudStreamsLauncher() {
     <>
       <Button
         isIconOnly
-        variant="light"
-        radius="full"
-        color="default"
+        variant="ghost"
         size="sm"
-        className="h-9 w-9 min-w-0 text-foreground hover:bg-default-100/50"
+        className="h-9 w-9 min-w-0 rounded-full text-foreground hover:bg-default-100/50"
         aria-label="Abrir transmisiones cloud"
         onPress={() => setOpen(true)}>
         <Radio size={18} />

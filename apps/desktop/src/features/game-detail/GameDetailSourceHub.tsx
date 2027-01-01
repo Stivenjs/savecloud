@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Button, Select, SelectItem, Skeleton } from "@heroui/react";
+import { Button, Label, ListBox, Select, Skeleton } from "@heroui/react";
 import { Download, HardDrive, Layers, Radio } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { pickCandidate, sourceCandidateKey } from "@utils/sourceMatch";
@@ -104,12 +104,11 @@ export function GameDetailSourceHub({
         </div>
 
         <Button
-          color="primary"
-          variant="solid"
+          variant="primary"
           size="md"
           className="font-bold h-10 px-5 shrink-0 shadow-sm shadow-primary/15 transition-all duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          startContent={<Download size={16} />}
           onPress={onInstall}>
+          <Download size={16} />
           {chosen.file_size ? `${t("library.detail.install")} (${chosen.file_size})` : t("library.detail.install")}
         </Button>
       </div>
@@ -118,40 +117,44 @@ export function GameDetailSourceHub({
         <div className="border-t border-default-200/50 px-5 py-3 dark:border-default-100/10">
           <Select
             aria-label={t("library.detail.chooseSource")}
-            label={t("library.detail.chooseSource")}
-            size="sm"
-            variant="bordered"
-            radius="lg"
             className="w-full max-w-lg"
             selectionMode="single"
-            disallowEmptySelection
-            classNames={{
-              popoverContent: "min-w-[22rem]",
-              trigger: "min-h-10",
-            }}
-            selectedKeys={new Set([selectedSourceKey ?? sourceCandidateKey(sourceCandidates[0])])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) {
-                onSelectSourceKey(String(next));
+            value={selectedSourceKey ?? sourceCandidateKey(sourceCandidates[0])}
+            onChange={(key) => {
+              if (key !== null) {
+                onSelectSourceKey(String(key));
               }
             }}>
-            {sourceCandidates.map((c: SourceBestMatch) => {
-              const key = sourceCandidateKey(c);
-              return (
-                <SelectItem key={key} textValue={`${c.source_name} • ${c.file_size ?? ""}`} className="py-2">
-                  <div className="flex flex-col gap-0.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-semibold text-xs text-foreground">{c.source_name}</span>
-                      {c.file_size && (
-                        <span className="text-[10px] font-mono text-default-400 shrink-0">{c.file_size}</span>
-                      )}
-                    </div>
-                    <span className="text-[11px] text-default-500 truncate">{c.item_title}</span>
-                  </div>
-                </SelectItem>
-              );
-            })}
+            <Label>{t("library.detail.chooseSource")}</Label>
+            <Select.Trigger className="min-h-10 rounded-lg">
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover className="min-w-[22rem]">
+              <ListBox>
+                {sourceCandidates.map((c: SourceBestMatch) => {
+                  const key = sourceCandidateKey(c);
+                  return (
+                    <ListBox.Item
+                      key={key}
+                      id={key}
+                      textValue={`${c.source_name} • ${c.file_size ?? ""}`}
+                      className="py-2">
+                      <div className="flex flex-col gap-0.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-semibold text-xs text-foreground">{c.source_name}</span>
+                          {c.file_size && (
+                            <span className="text-[10px] font-mono text-default-400 shrink-0">{c.file_size}</span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-default-500 truncate">{c.item_title}</span>
+                      </div>
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  );
+                })}
+              </ListBox>
+            </Select.Popover>
           </Select>
         </div>
       )}

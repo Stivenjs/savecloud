@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Chip, Progress, Spinner, Tooltip } from "@heroui/react";
+import { Button, Card, Chip, ProgressBar, Spinner, Tooltip } from "@heroui/react";
 import { AlertCircle, CheckCircle2, Download, ExternalLink, FolderOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "@utils/format";
@@ -46,24 +46,24 @@ export function EmulatorCatalogCard({
             <Chip
               size="sm"
               color="success"
-              variant="flat"
-              startContent={<CheckCircle2 size={12} />}
-              className="border border-success-400/20 bg-background/90 text-[10px] font-medium backdrop-blur-sm">
+              variant="soft"
+              className="bg-background/90 text-[10px] font-medium backdrop-blur-sm">
+              <CheckCircle2 size={12} />
               {t("settings.emulators.detected")}
             </Chip>
           ) : busy ? (
             <Chip
               size="sm"
               color="warning"
-              variant="flat"
-              startContent={<Spinner size="sm" color="warning" />}
+              variant="soft"
               className="border border-warning-400/20 bg-background/90 text-[10px] font-medium backdrop-blur-sm">
+              <Spinner size="sm" color="warning" />
               {downloading ? t("settings.emulators.downloading") : t("settings.emulators.extracting")}
             </Chip>
           ) : (
             <Chip
               size="sm"
-              variant="flat"
+              variant="soft"
               className="border border-default-200/60 bg-background/90 text-[10px] font-medium backdrop-blur-sm">
               {t("settings.emulators.notInstalled")}
             </Chip>
@@ -71,7 +71,7 @@ export function EmulatorCatalogCard({
         </div>
       </div>
 
-      <CardBody className="gap-4 p-4 sm:p-5">
+      <Card.Content className="gap-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-base font-semibold tracking-tight text-foreground">{emulator.name}</h2>
@@ -105,10 +105,13 @@ export function EmulatorCatalogCard({
         </div>
 
         {installed && status?.path && (
-          <Tooltip content={status.path} placement="top" delay={400}>
-            <p className="truncate rounded-md bg-default-50 px-2.5 py-2 font-mono text-[10px] text-default-500 dark:bg-default-100/5">
-              {status.path}
-            </p>
+          <Tooltip delay={400}>
+            <Tooltip.Trigger>
+              <p className="truncate rounded-md bg-default-50 px-2.5 py-2 font-mono text-[10px] text-default-500 dark:bg-default-100/5">
+                {status.path}
+              </p>
+            </Tooltip.Trigger>
+            <Tooltip.Content placement="top">{status.path}</Tooltip.Content>
           </Tooltip>
         )}
 
@@ -121,12 +124,16 @@ export function EmulatorCatalogCard({
 
         {busy && progress && (
           <div className="space-y-1.5">
-            <Progress
+            <ProgressBar
               size="sm"
-              color={extracting ? "secondary" : "primary"}
+              color="accent"
+              aria-label={downloading ? t("settings.emulators.downloading") : t("settings.emulators.extracting")}
               value={extracting ? 100 : progress.total > 0 ? (progress.loaded / progress.total) * 100 : 0}
-              isIndeterminate={extracting || progress.total <= 0}
-            />
+              isIndeterminate={extracting || progress.total <= 0}>
+              <ProgressBar.Track>
+                <ProgressBar.Fill />
+              </ProgressBar.Track>
+            </ProgressBar>
             {downloading && progress.total > 0 && (
               <div className="flex justify-between font-mono text-[10px] text-default-400">
                 <span>
@@ -144,12 +151,11 @@ export function EmulatorCatalogCard({
         <div className="flex flex-wrap items-center gap-2 border-t border-default-100 pt-3 dark:border-default-100/10">
           <Button
             size="sm"
-            color="primary"
-            variant={installed ? "flat" : "solid"}
+            variant={installed ? "secondary" : "primary"}
             isDisabled={statusUnavailable || busy || installed || !emulator.managedInstall}
             onPress={() => onInstall(emulator.id)}
-            startContent={busy ? <Spinner size="sm" color="current" /> : <Download size={13} />}
             className="h-8 min-w-28 text-xs font-medium active:scale-[0.98]">
+            {busy ? <Spinner size="sm" color="current" /> : <Download size={13} />}
             {busy
               ? extracting
                 ? t("settings.emulators.extracting")
@@ -161,25 +167,22 @@ export function EmulatorCatalogCard({
           {emulator.saveSyncSupported && (
             <Button
               size="sm"
-              variant="flat"
+              variant="secondary"
               isDisabled={busy}
               onPress={() => onPickExecutable(emulator.id, emulator.name)}
-              startContent={<FolderOpen size={13} />}
               className="h-8 text-xs active:scale-[0.98]">
+              <FolderOpen size={13} />
               {installed ? t("settings.emulators.changeExecutable") : t("settings.emulators.selectExecutable")}
             </Button>
           )}
           <div className="ml-auto flex items-center gap-1">
-            <Button
-              size="sm"
-              variant="light"
-              onPress={() => onOpenUrl(emulator.downloadUrl)}
-              endContent={<ExternalLink size={12} />}>
+            <Button size="sm" variant="ghost" onPress={() => onOpenUrl(emulator.downloadUrl)}>
               {t("settings.emulators.officialDownloads")}
+              <ExternalLink size={12} />
             </Button>
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

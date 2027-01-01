@@ -1,4 +1,4 @@
-import { Card, CardBody, Switch } from "@heroui/react";
+import { Card, Switch } from "@heroui/react";
 import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +17,7 @@ export function ProfileStartupBehaviorCard({
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Users size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -26,9 +26,15 @@ export function ProfileStartupBehaviorCard({
               <p className="mt-0.5 text-sm text-default-500">{t("settings.startupBehavior.subtitle")}</p>
             </div>
           </div>
-          <Switch isSelected={alwaysShowProfileSelector} onValueChange={onChange} isDisabled={loading} />
+          <Switch isSelected={alwaysShowProfileSelector} onChange={onChange} isDisabled={loading}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

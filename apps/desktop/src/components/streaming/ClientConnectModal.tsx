@@ -6,7 +6,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { invoke } from "@services/tauri/invoke";
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Spinner, Chip, Input } from "@heroui/react";
+import { Modal, Button, Spinner, Chip, Input, TextField, Label, Description } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { Monitor, AlertCircle, RefreshCw } from "lucide-react";
 import { openOrFocusStreamingWindow } from "@/windows/streamingWindow";
@@ -99,111 +99,117 @@ export const ClientConnectModal = ({ host, isOpen, onClose, config }: ClientConn
   }, [isOpen]);
 
   return (
-    <Modal
+    <Modal.Backdrop
       isOpen={isOpen}
-      onClose={onClose}
-      backdrop="blur"
-      placement="center"
-      classNames={{
-        base: "bg-content1/90 backdrop-blur-xl border border-default-200/50 dark:border-default-100/10 shadow-2xl rounded-3xl overflow-hidden max-w-md",
-      }}>
-      <ModalContent>
-        {(onCloseModal) => (
-          <>
-            <ModalHeader className="flex items-center gap-3 pt-6 px-6 pb-2">
-              <div className="p-2.5 rounded-2xl bg-primary/15 text-primary border border-primary/20 shadow-xs shrink-0">
-                <Monitor size={22} />
-              </div>
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg font-bold text-foreground tracking-tight truncate">
-                    {t("remotePlay.clientConnect.title", { hostname: host.hostname })}
-                  </span>
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      variant="blur">
+      <Modal.Container placement="center" size="md">
+        <Modal.Dialog className="bg-content1/90 backdrop-blur-xl border border-default-200/50 dark:border-default-100/10 shadow-2xl rounded-3xl overflow-hidden max-w-md p-0">
+          {({ close: onCloseModal }) => (
+            <>
+              <Modal.CloseTrigger />
+              <Modal.Header className="flex flex-row items-center gap-3 pt-6 px-6 pb-2">
+                <div className="p-2.5 rounded-2xl bg-primary/15 text-primary border border-primary/20 shadow-xs shrink-0">
+                  <Monitor size={22} />
                 </div>
-                <p className="text-xs text-default-400 font-normal">Iniciando flujo RTSP securizado ({host.ip})</p>
-              </div>
-            </ModalHeader>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <Modal.Heading className="text-lg font-bold text-foreground tracking-tight truncate">
+                      {t("remotePlay.clientConnect.title", { hostname: host.hostname })}
+                    </Modal.Heading>
+                  </div>
+                  <p className="text-xs text-default-400 font-normal">Iniciando flujo RTSP securizado ({host.ip})</p>
+                </div>
+              </Modal.Header>
 
-            <ModalBody className="px-6 py-4 gap-4">
-              {!isMirror && !isConnecting ? (
-                <Input
-                  label={t("remotePlay.clientConnect.pairingCode", "Código de emparejamiento")}
-                  description={t(
-                    "remotePlay.clientConnect.pairingCodeHelp",
-                    "Pide al host el código que aparece en su pantalla."
-                  )}
-                  value={pairingCode}
-                  onValueChange={(value) => setPairingCode(value.replace(/\D/g, "").slice(0, 6))}
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoComplete="one-time-code"
-                  isDisabled={isConnecting}
-                  classNames={{ input: "font-mono tracking-[0.35em]" }}
-                />
-              ) : null}
-              {isConnecting ? (
-                <div className="flex flex-col items-center justify-center py-8 gap-5 text-center">
-                  <div className="relative flex items-center justify-center">
-                    <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 animate-ping absolute" />
-                    <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary relative">
-                      <Spinner size="md" color="primary" />
+              <Modal.Body className="px-6 py-4 flex flex-col gap-4">
+                {!isMirror && !isConnecting ? (
+                  <TextField
+                    value={pairingCode}
+                    onChange={(value) => setPairingCode(value.replace(/\D/g, "").slice(0, 6))}
+                    isDisabled={isConnecting}
+                    maxLength={6}>
+                    <Label>{t("remotePlay.clientConnect.pairingCode", "Código de emparejamiento")}</Label>
+                    <Input
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoComplete="one-time-code"
+                      className="font-mono tracking-[0.35em]"
+                    />
+                    <Description>
+                      {t(
+                        "remotePlay.clientConnect.pairingCodeHelp",
+                        "Pide al host el código que aparece en su pantalla."
+                      )}
+                    </Description>
+                  </TextField>
+                ) : null}
+                {isConnecting ? (
+                  <div className="flex flex-col items-center justify-center py-8 gap-5 text-center">
+                    <div className="relative flex items-center justify-center">
+                      <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 animate-ping absolute" />
+                      <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary relative">
+                        <Spinner size="md" color="accent" />
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-sm font-bold text-foreground">{t("remotePlay.clientConnect.establishing")}</p>
+                      <p className="text-xs text-default-500">Realizando handshake de emparejamiento TLS...</p>
+                    </div>
+
+                    {/* Ficha técnica de la sesión */}
+                    <div className="flex flex-wrap items-center justify-center gap-2 p-3 bg-default-100/40 rounded-2xl border border-default-200/40 dark:border-default-100/10 w-full text-xs">
+                      <Chip size="sm" variant="soft" color="accent" className="font-semibold text-[11px]">
+                        {resDetails.label}
+                      </Chip>
+                      <Chip size="sm" variant="soft" color="accent" className="font-semibold text-[11px]">
+                        {activeConfig.fps} FPS
+                      </Chip>
+                      <Chip size="sm" variant="soft" color="accent" className="font-semibold text-[11px]">
+                        {activeConfig.bitrateMbps} Mbps
+                      </Chip>
+                      <Chip size="sm" variant="soft" color="accent" className="font-semibold text-[11px]">
+                        {activeConfig.codec.toUpperCase()}
+                      </Chip>
                     </div>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-sm font-bold text-foreground">{t("remotePlay.clientConnect.establishing")}</p>
-                    <p className="text-xs text-default-500">Realizando handshake de emparejamiento TLS...</p>
-                  </div>
+                ) : null}
 
-                  {/* Ficha técnica de la sesión */}
-                  <div className="flex flex-wrap items-center justify-center gap-2 p-3 bg-default-100/40 rounded-2xl border border-default-200/40 dark:border-default-100/10 w-full text-xs">
-                    <Chip size="sm" variant="flat" color="primary" className="font-semibold text-[11px]">
-                      {resDetails.label}
-                    </Chip>
-                    <Chip size="sm" variant="flat" color="primary" className="font-semibold text-[11px]">
-                      {activeConfig.fps} FPS
-                    </Chip>
-                    <Chip size="sm" variant="flat" color="primary" className="font-semibold text-[11px]">
-                      {activeConfig.bitrateMbps} Mbps
-                    </Chip>
-                    <Chip size="sm" variant="flat" color="primary" className="font-semibold text-[11px]">
-                      {activeConfig.codec.toUpperCase()}
-                    </Chip>
+                {error ? (
+                  <div className="bg-danger-500/10 text-danger-500 p-4 rounded-2xl border border-danger-500/20 text-sm flex items-start gap-3">
+                    <AlertCircle size={20} className="shrink-0 mt-0.5" />
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <p className="font-bold text-sm">{t("remotePlay.clientConnect.errorTitle")}</p>
+                      <p className="text-xs font-mono opacity-90 wrap-break-word">{error}</p>
+                    </div>
                   </div>
-                </div>
-              ) : null}
+                ) : null}
+              </Modal.Body>
 
-              {error ? (
-                <div className="bg-danger-500/10 text-danger-500 p-4 rounded-2xl border border-danger-500/20 text-sm flex items-start gap-3">
-                  <AlertCircle size={20} className="shrink-0 mt-0.5" />
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <p className="font-bold text-sm">{t("remotePlay.clientConnect.errorTitle")}</p>
-                    <p className="text-xs font-mono opacity-90 wrap-break-word">{error}</p>
-                  </div>
-                </div>
-              ) : null}
-            </ModalBody>
-
-            <ModalFooter className="px-6 pb-6 pt-2 gap-2">
-              <Button
-                variant="light"
-                onPress={onCloseModal}
-                isDisabled={isConnecting}
-                className="font-semibold text-xs flex-1">
-                {t("remotePlay.clientConnect.close")}
-              </Button>
-              <Button
-                color="primary"
-                onPress={handleConnect}
-                isLoading={isConnecting}
-                isDisabled={!isMirror && pairingCode.length !== 6}
-                className="font-semibold text-xs flex-1 gap-1.5">
-                {error ? <RefreshCw size={14} /> : null}
-                {error ? t("remotePlay.clientConnect.retry") : t("remotePlay.clientConnect.connect", "Conectar")}
-              </Button>
-            </ModalFooter>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
+              <Modal.Footer className="px-6 pb-6 pt-2 gap-2">
+                <Button
+                  variant="ghost"
+                  onPress={onCloseModal}
+                  isDisabled={isConnecting}
+                  className="font-semibold text-xs flex-1">
+                  {t("remotePlay.clientConnect.close")}
+                </Button>
+                <Button
+                  variant="primary"
+                  onPress={handleConnect}
+                  isPending={isConnecting}
+                  isDisabled={!isMirror && pairingCode.length !== 6}
+                  className="font-semibold text-xs flex-1 gap-1.5">
+                  {isConnecting ? <Spinner size="sm" color="current" /> : error ? <RefreshCw size={14} /> : null}
+                  {error ? t("remotePlay.clientConnect.retry") : t("remotePlay.clientConnect.connect", "Conectar")}
+                </Button>
+              </Modal.Footer>
+            </>
+          )}
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 };

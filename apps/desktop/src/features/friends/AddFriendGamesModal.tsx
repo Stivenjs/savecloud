@@ -1,14 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Checkbox,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  ScrollShadow,
-} from "@heroui/react";
+import { Button, Checkbox, Modal, ScrollShadow, Spinner } from "@heroui/react";
 import { UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ConfiguredGame } from "@app-types/config";
@@ -92,51 +83,60 @@ export function AddFriendGamesModal({ isOpen, onClose, friendGames, ourGameIds, 
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={(o) => !o && onClose()} size="md">
-      <ModalContent>
-        <ModalHeader className="flex items-center gap-2">
-          <UserPlus size={22} className="text-primary" />
-          {t("friends.gamesSection.actions.addGames")}
-        </ModalHeader>
-        <ModalBody>
-          <p className="text-sm text-default-600">{t("friends.addGamesModal.desc")}</p>
-          {gamesToOffer.length === 0 ? (
-            <p className="py-4 text-default-500">{t("friends.addGamesModal.noNewGames")}</p>
-          ) : (
-            <>
-              <div className="flex gap-2">
-                <Button size="sm" variant="flat" onPress={selectAll}>
-                  {t("friends.addGamesModal.selectAll")}
-                </Button>
-                <Button size="sm" variant="flat" onPress={selectNone}>
-                  {t("friends.addGamesModal.selectNone")}
-                </Button>
-              </div>
-              <ScrollShadow className="max-h-[40vh]">
-                <div className="flex flex-col gap-2">
-                  {gamesToOffer.map((g) => (
-                    <Checkbox key={g.id} isSelected={selected.has(g.id)} onValueChange={() => toggle(g.id)}>
-                      {formatGameDisplayName(g.id)}
-                    </Checkbox>
-                  ))}
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={(o) => !o && onClose()} variant="blur">
+      <Modal.Container placement="center" size="md">
+        <Modal.Dialog>
+          <Modal.CloseTrigger />
+          <Modal.Header className="flex flex-row items-center gap-2">
+            <UserPlus size={22} className="text-primary" />
+            <Modal.Heading>{t("friends.gamesSection.actions.addGames")}</Modal.Heading>
+          </Modal.Header>
+          <Modal.Body>
+            <p className="text-sm text-default-600">{t("friends.addGamesModal.desc")}</p>
+            {gamesToOffer.length === 0 ? (
+              <p className="py-4 text-default-500">{t("friends.addGamesModal.noNewGames")}</p>
+            ) : (
+              <>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="secondary" onPress={selectAll}>
+                    {t("friends.addGamesModal.selectAll")}
+                  </Button>
+                  <Button size="sm" variant="secondary" onPress={selectNone}>
+                    {t("friends.addGamesModal.selectNone")}
+                  </Button>
                 </div>
-              </ScrollShadow>
-            </>
-          )}
-        </ModalBody>
-        <ModalFooter>
-          <Button variant="flat" onPress={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            color="primary"
-            onPress={handleAdd}
-            isDisabled={gamesToOffer.length === 0 || selected.size === 0}
-            isLoading={saving}>
-            {t("friends.addGamesModal.addButton", { count: selected.size })}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+                <ScrollShadow className="max-h-[40vh]">
+                  <div className="flex flex-col gap-2">
+                    {gamesToOffer.map((g) => (
+                      <Checkbox key={g.id} isSelected={selected.has(g.id)} onChange={() => toggle(g.id)}>
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                          {formatGameDisplayName(g.id)}
+                        </Checkbox.Content>
+                      </Checkbox>
+                    ))}
+                  </div>
+                </ScrollShadow>
+              </>
+            )}
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onPress={onClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant="primary"
+              onPress={handleAdd}
+              isDisabled={gamesToOffer.length === 0 || selected.size === 0}
+              isPending={saving}>
+              {saving ? <Spinner size="sm" color="current" /> : null}
+              {t("friends.addGamesModal.addButton", { count: selected.size })}
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

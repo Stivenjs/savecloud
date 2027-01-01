@@ -60,6 +60,10 @@ pub fn run() {
 
     #[cfg(desktop)]
     {
+        // Referencia en builds debug para evitar aviso cargo::unused_dependencies
+        #[cfg(debug_assertions)]
+        use tauri_plugin_single_instance as _;
+
         #[cfg(not(debug_assertions))]
         {
             builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {

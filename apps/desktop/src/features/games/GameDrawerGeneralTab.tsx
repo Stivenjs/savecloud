@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Button, Input } from "@heroui/react";
+import { Button, Description, FieldError, Input, InputGroup, Label, TextField } from "@heroui/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { FolderOpen, CheckCircle2, AlertTriangle, Loader2, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -59,20 +59,18 @@ function SavePathRow({
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-default-200 bg-default-50/40 px-3 py-2.5 dark:border-default-100/15 dark:bg-default-100/10">
       <div className="flex gap-2">
-        <Input
+        <TextField
           className="flex-1 min-w-0"
           aria-label={t("library.gameDrawerGeneral.savePathAria")}
-          placeholder={t("library.gameDrawerGeneral.pathPlaceholder")}
           value={pathValue}
-          onValueChange={onChange}
-          size="sm"
-          variant="bordered"
-          isInvalid={result?.exists === false && pathValue.trim() !== "" && !isValidating}
-        />
+          onChange={onChange}
+          isInvalid={result?.exists === false && pathValue.trim() !== "" && !isValidating}>
+          <Input placeholder={t("library.gameDrawerGeneral.pathPlaceholder")} variant="secondary" />
+        </TextField>
         <Button
           isIconOnly
           size="sm"
-          variant="light"
+          variant="ghost"
           className="shrink-0 text-danger"
           aria-label={t("library.gameDrawerGeneral.removePath")}
           onPress={onRemove}>
@@ -122,19 +120,15 @@ export function GameDrawerGeneralTab({ form, setField, setError, error, mode }: 
 
   return (
     <div className="flex flex-col gap-4">
-      <Input
-        label={t("library.gameDrawerGeneral.gameNameLabel")}
-        placeholder={t("library.gameDrawerGeneral.gameNamePlaceholder")}
-        value={form.gameId}
-        onValueChange={(v) => setField("gameId", v)}
-        description={
-          mode === "add"
+      <TextField value={form.gameId} onChange={(v) => setField("gameId", v)} autoFocus>
+        <Label>{t("library.gameDrawerGeneral.gameNameLabel")}</Label>
+        <Input placeholder={t("library.gameDrawerGeneral.gameNamePlaceholder")} variant="secondary" />
+        <Description>
+          {mode === "add"
             ? t("library.gameDrawerGeneral.gameNameDescAdd")
-            : t("library.gameDrawerGeneral.gameNameDescEdit")
-        }
-        variant="bordered"
-        autoFocus
-      />
+            : t("library.gameDrawerGeneral.gameNameDescEdit")}
+        </Description>
+      </TextField>
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -144,12 +138,8 @@ export function GameDrawerGeneralTab({ form, setField, setError, error, mode }: 
               {t("library.gameDrawerGeneral.savePathsDescLong")}
             </p>
           </div>
-          <Button
-            size="sm"
-            variant="flat"
-            color="primary"
-            startContent={<FolderOpen size={16} />}
-            onPress={() => void handleBrowseFolders()}>
+          <Button size="sm" variant="secondary" onPress={() => void handleBrowseFolders()}>
+            <FolderOpen size={16} />
             {t("library.gameDrawerGeneral.addFolders")}
           </Button>
         </div>
@@ -181,46 +171,36 @@ export function GameDrawerGeneralTab({ form, setField, setError, error, mode }: 
         )}
 
         <div className="flex flex-wrap gap-2">
-          <Input
-            className="min-w-48 flex-1"
-            label={t("library.gameDrawerGeneral.manualPathLabel")}
-            placeholder={t("library.gameDrawerGeneral.manualPathPlaceholder")}
-            value={manualDraft}
-            size="sm"
-            variant="bordered"
-            onValueChange={setManualDraft}
-            endContent={
-              <Button
-                size="sm"
-                isIconOnly
-                variant="light"
-                aria-label={t("library.gameDrawerGeneral.addWrittenPath")}
-                onPress={appendManualDraft}>
-                <Plus size={18} />
-              </Button>
-            }
-            errorMessage={error}
-            isInvalid={!!error}
-          />
+          <TextField className="min-w-48 flex-1" value={manualDraft} onChange={setManualDraft} isInvalid={!!error}>
+            <Label>{t("library.gameDrawerGeneral.manualPathLabel")}</Label>
+            <InputGroup variant="secondary">
+              <InputGroup.Input placeholder={t("library.gameDrawerGeneral.manualPathPlaceholder")} />
+              <InputGroup.Suffix>
+                <Button
+                  size="sm"
+                  isIconOnly
+                  variant="ghost"
+                  aria-label={t("library.gameDrawerGeneral.addWrittenPath")}
+                  onPress={appendManualDraft}>
+                  <Plus size={18} />
+                </Button>
+              </InputGroup.Suffix>
+            </InputGroup>
+            {error && <FieldError>{error}</FieldError>}
+          </TextField>
         </div>
       </div>
 
-      <Input
-        label={t("library.gameDrawerGeneral.editionLabel")}
-        placeholder={t("library.gameDrawerGeneral.editionPlaceholder")}
-        value={form.editionLabel}
-        onValueChange={(v) => setField("editionLabel", v)}
-        description={t("library.gameDrawerGeneral.editionDesc")}
-        variant="bordered"
-      />
-      <Input
-        label={t("library.gameDrawerGeneral.sourceUrlLabel")}
-        placeholder={t("library.gameDrawerGeneral.sourceUrlPlaceholder")}
-        value={form.sourceUrl}
-        onValueChange={(v) => setField("sourceUrl", v)}
-        variant="bordered"
-        type="url"
-      />
+      <TextField value={form.editionLabel} onChange={(v) => setField("editionLabel", v)}>
+        <Label>{t("library.gameDrawerGeneral.editionLabel")}</Label>
+        <Input placeholder={t("library.gameDrawerGeneral.editionPlaceholder")} variant="secondary" />
+        <Description>{t("library.gameDrawerGeneral.editionDesc")}</Description>
+      </TextField>
+
+      <TextField value={form.sourceUrl} onChange={(v) => setField("sourceUrl", v)} type="url">
+        <Label>{t("library.gameDrawerGeneral.sourceUrlLabel")}</Label>
+        <Input placeholder={t("library.gameDrawerGeneral.sourceUrlPlaceholder")} variant="secondary" />
+      </TextField>
     </div>
   );
 }

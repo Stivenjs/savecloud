@@ -108,12 +108,10 @@ export const VideoPlayer = ({ wsPort, webTransportPort, certHash }: VideoPlayerP
         <div className="absolute top-4 right-4 z-50 pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
           <Chip
             size="sm"
-            variant="flat"
-            color={
-              activeBackend === "webgpu" ? ("emerald" as any) : activeBackend === "webgl2" ? "secondary" : "warning"
-            }
-            startContent={<Cpu size={12} className="ml-1" />}
+            variant="soft"
+            color={activeBackend === "webgpu" ? "success" : activeBackend === "webgl2" ? "accent" : "warning"}
             className="text-[10px] font-semibold tracking-wide uppercase bg-black/60 backdrop-blur-md border border-white/10 text-white shadow-lg">
+            <Cpu size={12} className="ml-1" />
             {activeBackend === "webgpu"
               ? "WebGPU 0-Copy VRAM"
               : activeBackend === "webgl2"

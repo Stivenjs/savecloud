@@ -1,4 +1,4 @@
-import { Progress, cn } from "@heroui/react";
+import { ProgressBar, cn } from "@heroui/react";
 import { Clock, Layers, Pause, Play, Upload, Users, X, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PlayingGameThumbnail } from "@features/games/PlayingGameThumbnail";
@@ -95,15 +95,11 @@ export function DownloadItemRow({
       </div>
 
       {/* Barra de progreso */}
-      <Progress
-        size={consoleMode ? "md" : "sm"}
-        value={row.value}
-        aria-label={row.label}
-        classNames={{
-          track: consoleMode ? "h-2 bg-default-200 rounded-full" : "h-1.5 bg-default-200",
-          indicator: row.torrentExtra?.state === "paused" ? "bg-warning" : "bg-primary",
-        }}
-      />
+      <ProgressBar size={consoleMode ? "md" : "sm"} value={row.value} aria-label={row.label}>
+        <ProgressBar.Track className={consoleMode ? "h-2 bg-default-200 rounded-full" : "h-1.5 bg-default-200"}>
+          <ProgressBar.Fill className={row.torrentExtra?.state === "paused" ? "bg-warning" : "bg-primary"} />
+        </ProgressBar.Track>
+      </ProgressBar>
 
       {/* Stats comunes: bytes, velocidad de bajada y ETA */}
       {row.id === "remote-sources-sync" ? (

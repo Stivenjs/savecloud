@@ -1,5 +1,5 @@
-import { Input, type InputProps } from "@heroui/react";
-import { Search } from "lucide-react";
+import { InputGroup, TextField } from "@heroui/react";
+import { Search, X } from "lucide-react";
 import { useState, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { ConfiguredGame } from "@app-types/config";
@@ -25,8 +25,6 @@ export function DebouncedGamesSearchInput({
   searchTerm,
   onSearchChange,
   className = "max-w-xs",
-  variant = "bordered",
-  size = "md",
   compact = false,
   autoFocus,
   isClearable = true,
@@ -37,12 +35,12 @@ export function DebouncedGamesSearchInput({
   searchTerm: string;
   onSearchChange: (value: string) => void;
   className?: string;
-  variant?: "flat" | "bordered" | "faded" | "underlined";
+  variant?: "flat" | "bordered" | "faded" | "underlined" | "primary" | "secondary";
   size?: "sm" | "md" | "lg";
   compact?: boolean;
   autoFocus?: boolean;
   isClearable?: boolean;
-  classNames?: InputProps["classNames"];
+  classNames?: Record<string, string>;
   /** Sustituye el icono de lupa inicial (ej. rail consola). */
   startContent?: ReactNode;
   placeholder?: string;
@@ -68,34 +66,45 @@ export function DebouncedGamesSearchInput({
   }, [searchTerm]);
 
   return (
-    <Input
+    <TextField
       type="text"
       aria-label={t("library.searchPlaceholder")}
-      placeholder={placeholder ?? (compact ? t("library.searchPlaceholderCompact") : t("library.searchPlaceholder"))}
       value={localSearch}
       autoFocus={autoFocus}
-      onValueChange={setLocalSearch}
+      onChange={setLocalSearch}
       onKeyDown={(e: ReactKeyboardEvent) => {
         if (e.key === "Escape") {
           setLocalSearch("");
           onSearchChangeRef.current("");
         }
       }}
-      startContent={startSlot ?? <Search size={compact ? 16 : 18} className="text-default-400" />}
-      className={`min-w-0 ${className}`}
-      classNames={inputClassNames}
-      size={compact ? "sm" : size}
-      variant={variant}
-      isClearable={isClearable}
-      onClear={
-        isClearable
-          ? () => {
-              setLocalSearch("");
-              onSearchChangeRef.current("");
-            }
-          : undefined
-      }
-    />
+      className={`min-w-0 ${className} ${inputClassNames?.base ?? ""}`}>
+      <InputGroup variant="secondary" className={inputClassNames?.inputWrapper}>
+        <InputGroup.Prefix>
+          {startSlot ?? <Search size={compact ? 16 : 18} className="text-default-400" />}
+        </InputGroup.Prefix>
+        <InputGroup.Input
+          placeholder={
+            placeholder ?? (compact ? t("library.searchPlaceholderCompact") : t("library.searchPlaceholder"))
+          }
+          className={inputClassNames?.input}
+        />
+        {isClearable && localSearch ? (
+          <InputGroup.Suffix>
+            <button
+              type="button"
+              onClick={() => {
+                setLocalSearch("");
+                onSearchChangeRef.current("");
+              }}
+              className="rounded-full p-0.5 text-default-400 hover:text-foreground cursor-pointer"
+              aria-label={t("common.clear", "Limpiar")}>
+              <X size={14} />
+            </button>
+          </InputGroup.Suffix>
+        ) : null}
+      </InputGroup>
+    </TextField>
   );
 }
 

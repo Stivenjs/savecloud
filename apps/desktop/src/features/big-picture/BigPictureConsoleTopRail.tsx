@@ -1,4 +1,3 @@
-import type { InputProps } from "@heroui/react";
 import { Button, Tooltip } from "@heroui/react";
 import { Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useState } from "react";
@@ -36,17 +35,6 @@ function useBpSearchRailMaxPx() {
   }, []);
   return px;
 }
-
-const RAIL_INPUT_CLASS_NAMES: InputProps["classNames"] = {
-  base: "min-h-0 min-w-0 flex-1",
-  innerWrapper: "bg-transparent px-0",
-  inputWrapper:
-    "!min-h-0 !h-auto !rounded-none border-none !border-0 !bg-transparent p-0 !py-2 shadow-none after:hidden before:hidden hover:!border-transparent hover:!bg-transparent data-[focus=true]:!border-transparent data-[focus=true]:!bg-transparent data-[hover=true]:!bg-transparent group-data-[focus=true]:!bg-transparent",
-  input:
-    "!min-h-[1.375rem] !text-[15px] !leading-snug !text-white !shadow-none outline-none md:!text-[0.975rem] placeholder:!text-zinc-400 [appearance:textfield] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
-  clearButton:
-    "text-white [--heroui-colors-default-foreground:theme(colors.white)] data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-white/55 data-[focus-visible=true]:outline-offset-0",
-};
 
 /**
  * Barra superior fija modo consola (mismo anclaje y cristal en todas las rutas).
@@ -130,46 +118,46 @@ export function BigPictureConsoleTopRail({
                           aria-hidden
                         />
                       }
-                      classNames={RAIL_INPUT_CLASS_NAMES}
                     />
                   </div>
                 </div>
 
                 {!searchRailOpen ? (
-                  <Tooltip
-                    content={
-                      libraryMode ? t("bigPictureUi.searchLibraryTooltip") : t("bigPictureUi.searchCatalogTooltip")
-                    }
-                    placement="bottom"
-                    delay={300}>
-                    <Button
-                      isIconOnly
-                      size="md"
-                      radius="full"
-                      variant="light"
-                      aria-expanded={false}
-                      aria-label={
-                        libraryMode ? t("bigPictureUi.openLibrarySearch") : t("bigPictureUi.openCatalogSearch")
-                      }
-                      className={`${GLASS_BTN} shrink-0 hover:bg-white/11`}
-                      onPress={() => setSearchRailOpen(true)}>
-                      <Search size={21} aria-hidden strokeWidth={2} className="text-white drop-shadow-sm" />
-                    </Button>
+                  <Tooltip delay={300}>
+                    <Tooltip.Trigger>
+                      <Button
+                        isIconOnly
+                        size="md"
+                        variant="ghost"
+                        aria-expanded={false}
+                        aria-label={
+                          libraryMode ? t("bigPictureUi.openLibrarySearch") : t("bigPictureUi.openCatalogSearch")
+                        }
+                        className={`${GLASS_BTN} shrink-0 hover:bg-white/11`}
+                        onPress={() => setSearchRailOpen(true)}>
+                        <Search size={21} aria-hidden strokeWidth={2} className="text-white drop-shadow-sm" />
+                      </Button>
+                    </Tooltip.Trigger>
+                    <Tooltip.Content placement="bottom">
+                      {libraryMode ? t("bigPictureUi.searchLibraryTooltip") : t("bigPictureUi.searchCatalogTooltip")}
+                    </Tooltip.Content>
                   </Tooltip>
                 ) : (
-                  <Tooltip content={t("bigPictureUi.closeSearch")} placement="bottom" delay={260}>
-                    <Button
-                      isIconOnly
-                      size="md"
-                      radius="full"
-                      variant="light"
-                      aria-expanded
-                      aria-controls="games-library-search-rail"
-                      aria-label={t("bigPictureUi.closeSearchAria")}
-                      className={`${GLASS_BTN} shrink-0 hover:bg-white/11`}
-                      onPress={closeRail}>
-                      <X size={21} aria-hidden strokeWidth={2} className="text-white drop-shadow-sm" />
-                    </Button>
+                  <Tooltip delay={260}>
+                    <Tooltip.Trigger>
+                      <Button
+                        isIconOnly
+                        size="md"
+                        variant="ghost"
+                        aria-expanded
+                        aria-controls="games-library-search-rail"
+                        aria-label={t("bigPictureUi.closeSearchAria")}
+                        className={`${GLASS_BTN} shrink-0 hover:bg-white/11`}
+                        onPress={closeRail}>
+                        <X size={21} aria-hidden strokeWidth={2} className="text-white drop-shadow-sm" />
+                      </Button>
+                    </Tooltip.Trigger>
+                    <Tooltip.Content placement="bottom">{t("bigPictureUi.closeSearch")}</Tooltip.Content>
                   </Tooltip>
                 )}
               </>

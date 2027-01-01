@@ -5,8 +5,9 @@ export function PageLoader() {
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center">
-      <Spinner size="lg" color="primary" label={t("common.loading")} />
+    <div className="flex min-h-[80vh] flex-col items-center justify-center gap-2">
+      <Spinner size="lg" color="accent" />
+      <span className="text-sm text-default-500">{t("common.loading")}</span>
     </div>
   );
 }

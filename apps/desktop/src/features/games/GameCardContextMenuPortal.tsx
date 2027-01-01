@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { Dropdown, DropdownTrigger } from "@heroui/react";
+import { Dropdown } from "@heroui/react";
 import type { ConfiguredGame } from "@app-types/config";
 import { useGameStat } from "@hooks/useGameStat";
 import { GameActionsDropdownMenu } from "@features/games/game-actions";
@@ -93,31 +93,30 @@ export function GameCardContextMenuPortal({
           isOpen
           onOpenChange={(open) => {
             if (!open) onClose();
-          }}
-          placement="bottom-start"
-          shouldFlip
-          offset={2}>
+          }}>
           {/* Plain visible 1px trigger — not sr-only, so getBoundingClientRect is accurate */}
-          <DropdownTrigger>
+          <Dropdown.Trigger>
             <span style={{ display: "block", width: 1, height: 1 }} />
-          </DropdownTrigger>
-          <GameActionsDropdownMenu
-            surface="list"
-            game={game}
-            isGameRunning={gameRunningStatus[game.id] ?? false}
-            isUploadTooLarge={(stats?.localSizeBytes ?? 0) >= LARGE_GAME_BLOCK_SIZE_BYTES}
-            isSyncing={syncingId === game.id || syncingId === "all"}
-            isDownloading={downloadingId === game.id || downloadingId === "all"}
-            isFullBackupUploading={fullBackupUploadingGameId === game.id}
-            onEdit={wrap(onEdit)}
-            onTorrent={wrap(onTorrent)}
-            onOpenFolder={wrap(onOpenFolder)}
-            onSync={wrap(onSync)}
-            onFullBackupUpload={wrap(onFullBackupUpload)}
-            onRecoverFromCloud={wrap(onRecoverFromCloud)}
-            onShare={wrap(onShare)}
-            onRemove={wrap(onRemove)}
-          />
+          </Dropdown.Trigger>
+          <Dropdown.Popover placement="bottom start" shouldFlip offset={2}>
+            <GameActionsDropdownMenu
+              surface="list"
+              game={game}
+              isGameRunning={gameRunningStatus[game.id] ?? false}
+              isUploadTooLarge={(stats?.localSizeBytes ?? 0) >= LARGE_GAME_BLOCK_SIZE_BYTES}
+              isSyncing={syncingId === game.id || syncingId === "all"}
+              isDownloading={downloadingId === game.id || downloadingId === "all"}
+              isFullBackupUploading={fullBackupUploadingGameId === game.id}
+              onEdit={wrap(onEdit)}
+              onTorrent={wrap(onTorrent)}
+              onOpenFolder={wrap(onOpenFolder)}
+              onSync={wrap(onSync)}
+              onFullBackupUpload={wrap(onFullBackupUpload)}
+              onRecoverFromCloud={wrap(onRecoverFromCloud)}
+              onShare={wrap(onShare)}
+              onRemove={wrap(onRemove)}
+            />
+          </Dropdown.Popover>
         </Dropdown>
       </div>
     </div>

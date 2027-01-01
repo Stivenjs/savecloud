@@ -1,7 +1,7 @@
 import { useNavigationStore } from "@features/input/store";
 import { useRegisterGlobalBack } from "@hooks/useRegisterGlobalBack";
 import { Github, ArrowUpRight, ShoppingBag, Download, Flame } from "lucide-react";
-import { Button, Link } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -182,18 +182,14 @@ export function AboutPage() {
         </div>
         <div className="flex gap-3 shrink-0">
           <Button
-            as={Link}
-            href="https://github.com/Stivenjs/savecloud"
-            target="_blank"
-            rel="noopener noreferrer"
-            color="primary"
+            variant="primary"
             size="lg"
             onPress={async () => {
               await openUrl("https://github.com/Stivenjs/savecloud");
-            }}
-            startContent={<Github className="w-4 h-4" />}
-            endContent={<ArrowUpRight className="w-4 h-4" />}>
+            }}>
+            <Github className="w-4 h-4" />
             {t("about.githubButton")}
+            <ArrowUpRight className="w-4 h-4" />
           </Button>
         </div>
       </section>

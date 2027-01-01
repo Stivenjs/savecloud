@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Chip, Select, SelectItem } from "@heroui/react";
+import { Button, Card, Chip, Description, Label, ListBox, Select } from "@heroui/react";
 import { invoke } from "@services/tauri/invoke";
 import { AlertCircle, Mic } from "lucide-react";
 import { toastError, toastInfo } from "@utils/toast";
@@ -55,7 +55,7 @@ export function VoiceCommandsCard() {
 
   return (
     <Card>
-      <CardBody className="gap-3">
+      <Card.Content className="gap-3">
         <div className="flex items-start gap-3">
           <Mic size={20} className="mt-0.5 shrink-0 text-default-500" />
           <div>
@@ -85,20 +85,30 @@ export function VoiceCommandsCard() {
             </p>
             <Select
               aria-label={t("voiceCommands.card.noiseSensitivityAria")}
-              size="sm"
-              selectedKeys={[noiseSensitivity]}
-              disallowEmptySelection
-              onSelectionChange={(keys) => {
-                const selected = Array.from(keys)[0];
-                if (selected === "low" || selected === "medium" || selected === "high") {
-                  setNoiseSensitivity(selected);
+              value={noiseSensitivity}
+              onChange={(key) => {
+                if (key === "low" || key === "medium" || key === "high") {
+                  setNoiseSensitivity(key);
                 }
-              }}>
-              {noiseLevelOptions.map((option) => (
-                <SelectItem key={option.key} description={option.description}>
-                  {option.label}
-                </SelectItem>
-              ))}
+              }}
+              className="w-full">
+              <Select.Trigger className="h-9 text-sm">
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {noiseLevelOptions.map((option) => (
+                    <ListBox.Item key={option.key} id={option.key} textValue={option.label}>
+                      <div className="flex flex-col">
+                        <Label>{option.label}</Label>
+                        <Description>{option.description}</Description>
+                      </div>
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
             </Select>
           </div>
           <div className="space-y-2">
@@ -106,10 +116,10 @@ export function VoiceCommandsCard() {
               {t("voiceCommands.card.recognitionState")}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <Chip size="sm" variant="flat" color={isNoisy ? "warning" : "success"}>
+              <Chip size="sm" variant="soft" color={isNoisy ? "warning" : "success"}>
                 {isNoisy ? t("voiceCommands.card.noiseDetected") : t("voiceCommands.card.signalStable")}
               </Chip>
-              <Chip size="sm" variant="flat">
+              <Chip size="sm" variant="soft">
                 {t("voiceCommands.card.quality", { confidence: formatConfidence(lastAvgConfidence) })}
               </Chip>
             </div>
@@ -117,11 +127,11 @@ export function VoiceCommandsCard() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="flat" onPress={handleTestWakeWord}>
+          <Button size="sm" variant="tertiary" onPress={handleTestWakeWord}>
             {t("voiceCommands.card.testWakeWord")}
           </Button>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

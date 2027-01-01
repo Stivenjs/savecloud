@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { Button, Spinner, Tab, Tabs } from "@heroui/react";
+import { Button, Spinner, Tabs, useOverlayState } from "@heroui/react";
 import { ArrowLeft, Cpu, Gamepad2, LayoutList, ScrollText } from "lucide-react";
 import { formatGameDisplayName } from "@utils/gameImage";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -49,7 +49,6 @@ import { GameDetailHero } from "@features/game-detail/GameDetailHero";
 import { GameDetailActionStrip } from "@features/game-detail/GameDetailActionStrip";
 import { GameDetailSourceHub } from "@features/game-detail/GameDetailSourceHub";
 import { GameDetailSyncSetupBanner } from "@features/game-detail/GameDetailSyncSetupBanner";
-import { useDisclosure } from "@heroui/react";
 
 // Modales y drawers cargados de forma diferida (lazy)
 const GameDrawerLazy = lazy(() => import("@features/games/GameDrawer").then((m) => ({ default: m.GameDrawer })));
@@ -123,11 +122,7 @@ export function GameDetailPage() {
     gameId: string;
     conflicts: DownloadConflict[];
   } | null>(null);
-  const {
-    isOpen: isInstallModalOpen,
-    onOpen: onInstallModalOpen,
-    onOpenChange: onInstallModalOpenChange,
-  } = useDisclosure();
+  const { isOpen: isInstallModalOpen, open: onInstallModalOpen, setOpen: setInstallModalOpen } = useOverlayState();
   const [installingFromSource, setInstallingFromSource] = useState<{
     size?: string | null;
     protocols?: string[];
@@ -522,7 +517,7 @@ export function GameDetailPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
-        <Spinner size="lg" color="primary" />
+        <Spinner size="lg" color="accent" />
         <p className="text-default-500">{t("library.detail.loading")}</p>
       </div>
     );
@@ -534,11 +529,8 @@ export function GameDetailPage() {
         <Gamepad2 size={56} className="text-default-400" strokeWidth={1.2} />
         <p className="text-lg font-medium text-default-600">{t("library.detail.notFound")}</p>
         <p className="text-sm text-default-400">{t("library.detail.notConfigured", { gameId })}</p>
-        <Button
-          color="primary"
-          variant="bordered"
-          startContent={<ArrowLeft size={18} />}
-          onPress={handleBackWithTransition}>
+        <Button variant="outline" onPress={handleBackWithTransition}>
+          <ArrowLeft size={18} />
           {t("common.back")}
         </Button>
       </div>
@@ -710,50 +702,53 @@ export function GameDetailPage() {
           <Tabs
             selectedKey={activeTab}
             onSelectionChange={handleTabsSelectionChange}
-            variant="underlined"
-            color="primary"
-            size="lg"
-            classNames={{
-              base: "w-full",
-              tabList:
-                "sticky top-0 z-20 w-full min-h-[3.25rem] flex-nowrap gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-default-200/80 bg-background/85 px-0 pt-1 backdrop-blur-md [scrollbar-width:thin] supports-[backdrop-filter]:bg-background/75 dark:border-default-100/25 dark:bg-background/70",
-              tab: "min-w-[9rem] shrink-0 gap-2 px-3 py-2 text-default-600 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center",
-              tabContent: "group flex items-center gap-2",
-              cursor: "bg-primary",
-              panel: "min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10",
-            }}
-            aria-label={t("library.detail.ariaLabelTabs")}>
-            <Tab
-              key="summary"
-              title={
-                <span className="flex items-center gap-2">
-                  <LayoutList size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
-                  <span>{t("library.detail.tabSummary")}</span>
-                </span>
-              }>
-              <GameDetailSummaryPanel details={steamDetails} />
-            </Tab>
-            <Tab
-              key="details"
-              title={
-                <span className="flex items-center gap-2">
-                  <ScrollText size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
-                  <span>{t("library.detail.tabDetails")}</span>
-                </span>
-              }>
-              <GameDetailSteamDetailsPanel details={steamDetails} />
-            </Tab>
-            {showRequirementsTab ? (
-              <Tab
-                key="requirements"
-                title={
+            variant="secondary"
+            className="w-full">
+            <Tabs.ListContainer>
+              <Tabs.List
+                aria-label={t("library.detail.ariaLabelTabs")}
+                className="sticky top-0 z-20 w-full flex-nowrap gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-default-200/80 bg-background/85 px-0 backdrop-blur-md [scrollbar-width:thin] supports-[backdrop-filter]:bg-background/75 dark:border-default-100/25 dark:bg-background/70">
+                <Tabs.Tab
+                  id="summary"
+                  className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
                   <span className="flex items-center gap-2">
-                    <Cpu size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
-                    <span>{t("library.detail.tabRequirements")}</span>
+                    <LayoutList size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
+                    <span>{t("library.detail.tabSummary")}</span>
                   </span>
-                }>
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+                <Tabs.Tab
+                  id="details"
+                  className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
+                  <span className="flex items-center gap-2">
+                    <ScrollText size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
+                    <span>{t("library.detail.tabDetails")}</span>
+                  </span>
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+                {showRequirementsTab ? (
+                  <Tabs.Tab
+                    id="requirements"
+                    className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
+                    <span className="flex items-center gap-2">
+                      <Cpu size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
+                      <span>{t("library.detail.tabRequirements")}</span>
+                    </span>
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                ) : null}
+              </Tabs.List>
+            </Tabs.ListContainer>
+            <Tabs.Panel id="summary" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
+              <GameDetailSummaryPanel details={steamDetails} />
+            </Tabs.Panel>
+            <Tabs.Panel id="details" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
+              <GameDetailSteamDetailsPanel details={steamDetails} />
+            </Tabs.Panel>
+            {showRequirementsTab ? (
+              <Tabs.Panel id="requirements" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
                 <GameDetailRequirementsPanel details={steamDetails} />
-              </Tab>
+              </Tabs.Panel>
             ) : null}
           </Tabs>
         </div>
@@ -769,7 +764,7 @@ export function GameDetailPage() {
         <InstallModal
           isOpen={isInstallModalOpen}
           onOpenChange={(open) => {
-            onInstallModalOpenChange();
+            setInstallModalOpen(open);
             if (!open) {
               setInstallingFromSource(null);
             }

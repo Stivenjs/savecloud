@@ -1,4 +1,4 @@
-import { Button, Card, CardHeader, CardBody, CardFooter } from "@heroui/react";
+import { Button, Card, Spinner } from "@heroui/react";
 import { exportPluginSdk } from "@services/tauri";
 import { useState } from "react";
 import { toastSuccess, toastError } from "@utils/toast";
@@ -31,7 +31,7 @@ export function DevSdk() {
   return (
     <>
       <Card className="p-2">
-        <CardHeader className="flex flex-col items-start gap-2">
+        <Card.Header className="flex flex-col items-start gap-2">
           <div className="flex items-center gap-2">
             <Code2 size={18} className="text-primary" />
             <h3 className="text-lg font-semibold">{t("settings.sdk.title")}</h3>
@@ -46,9 +46,9 @@ export function DevSdk() {
               }}
             />
           </p>
-        </CardHeader>
+        </Card.Header>
 
-        <CardBody className="gap-3">
+        <Card.Content className="gap-3">
           <div className="text-sm text-default-600">
             <span className="font-medium">{t("settings.sdk.includes")}</span>{" "}
             <span className="text-default-500">{t("settings.sdk.includesDesc")}</span>
@@ -68,21 +68,19 @@ export function DevSdk() {
               <Trans i18nKey="settings.sdk.warning" components={{ code: <code className="font-mono" /> }} />
             </span>
           </div>
-        </CardBody>
+        </Card.Content>
 
-        <CardFooter className="flex gap-2">
-          <Button
-            onPress={handleExportSdk}
-            color="primary"
-            isLoading={isExporting}
-            startContent={!isExporting && <Download size={16} />}>
+        <Card.Footer className="flex gap-2">
+          <Button onPress={handleExportSdk} variant="primary" isPending={isExporting}>
+            {isExporting ? <Spinner size="sm" color="current" /> : <Download size={16} />}
             {isExporting ? t("settings.sdk.generating") : t("settings.sdk.exportButton")}
           </Button>
 
-          <Button onPress={() => setLogsOpen(true)} variant="flat" startContent={<ScrollText size={16} />}>
+          <Button onPress={() => setLogsOpen(true)} variant="tertiary">
+            <ScrollText size={16} />
             {t("settings.sdk.viewLogs")}
           </Button>
-        </CardFooter>
+        </Card.Footer>
       </Card>
 
       <PluginLogsModal isOpen={logsOpen} onClose={() => setLogsOpen(false)} />

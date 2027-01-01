@@ -1,5 +1,5 @@
 import { useCallback, useTransition } from "react";
-import { Card, CardBody, Select, SelectItem } from "@heroui/react";
+import { Card, ListBox, Select } from "@heroui/react";
 import { Languages } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -48,7 +48,7 @@ export function LanguageSettingsCard() {
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Languages size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -59,24 +59,35 @@ export function LanguageSettingsCard() {
           </div>
           <Select
             aria-label={t("settings.language.title")}
-            selectedKeys={[selectedKey]}
+            value={selectedKey}
             isDisabled={loading || pending}
-            onChange={(e) => onChange(e.target.value)}
-            className="w-full sm:max-w-[200px]"
-            disallowEmptySelection
-            size="sm">
-            <SelectItem key="auto" textValue={t("settings.language.auto")}>
-              {t("settings.language.auto")}
-            </SelectItem>
-            <SelectItem key="es" textValue={t("settings.language.es")}>
-              {t("settings.language.es")}
-            </SelectItem>
-            <SelectItem key="en" textValue={t("settings.language.en")}>
-              {t("settings.language.en")}
-            </SelectItem>
+            onChange={(key) => {
+              if (key != null) onChange(String(key));
+            }}
+            className="w-full sm:max-w-[200px]">
+            <Select.Trigger>
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                <ListBox.Item id="auto" textValue={t("settings.language.auto")}>
+                  {t("settings.language.auto")}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+                <ListBox.Item id="es" textValue={t("settings.language.es")}>
+                  {t("settings.language.es")}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+                <ListBox.Item id="en" textValue={t("settings.language.en")}>
+                  {t("settings.language.en")}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              </ListBox>
+            </Select.Popover>
           </Select>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

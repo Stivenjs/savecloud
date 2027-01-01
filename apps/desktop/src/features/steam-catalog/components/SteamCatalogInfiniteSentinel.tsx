@@ -48,7 +48,10 @@ export function SteamCatalogInfiniteSentinel({
   return (
     <div ref={sentinelRef} className="flex h-16 items-center justify-center py-2">
       {isFetchingNextPage ? (
-        <Spinner size="md" color="primary" label={t("steamCatalog.loadingMore", "Cargando más juegos...")} />
+        <div className="flex items-center gap-2.5">
+          <Spinner size="md" color="accent" />
+          <span className="text-sm text-default-500">{t("steamCatalog.loadingMore", "Cargando más juegos...")}</span>
+        </div>
       ) : null}
     </div>
   );

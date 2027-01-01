@@ -56,8 +56,23 @@ export function NetworkStatusPill() {
   const isConnected = wsState?.connected ?? false;
 
   return (
-    <Tooltip
-      content={
+    <Tooltip closeDelay={100}>
+      <Tooltip.Trigger>
+        <button
+          type="button"
+          onClick={() => openOrFocusSettingsWindow()}
+          className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-zinc-900/80 hover:bg-zinc-800/90 border border-zinc-800/80 transition-colors cursor-pointer text-xs select-none">
+          <span className="relative flex h-2 w-2">
+            <span
+              className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? "bg-emerald-500" : "bg-amber-500"}`}
+            />
+          </span>
+          <span className="text-[10px] font-semibold text-zinc-300 tracking-wide">
+            {isConnected ? "WS LIVE" : "RECONECTANDO"}
+          </span>
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Content placement="bottom">
         <div className="p-2 space-y-1 text-xs">
           <div className="font-bold flex items-center gap-1.5 text-zinc-100">
             <span className={`w-2 h-2 rounded-full ${isConnected ? "bg-emerald-400" : "bg-amber-400"}`} />
@@ -72,21 +87,7 @@ export function NetworkStatusPill() {
             Abrir panel de observabilidad →
           </p>
         </div>
-      }
-      placement="bottom"
-      closeDelay={100}>
-      <button
-        onClick={() => openOrFocusSettingsWindow()}
-        className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-zinc-900/80 hover:bg-zinc-800/90 border border-zinc-800/80 transition-colors cursor-pointer text-xs select-none">
-        <span className="relative flex h-2 w-2">
-          <span
-            className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? "bg-emerald-500" : "bg-amber-500"}`}
-          />
-        </span>
-        <span className="text-[10px] font-semibold text-zinc-300 tracking-wide">
-          {isConnected ? "WS LIVE" : "RECONECTANDO"}
-        </span>
-      </button>
+      </Tooltip.Content>
     </Tooltip>
   );
 }

@@ -132,23 +132,29 @@ export function GameCardSyncProgress({ progress }: GameCardSyncProgressProps) {
           </p>
           {progress.type === "upload" && !isIndeterminate && (
             <div className="mt-1.5 flex shrink-0 gap-1">
-              <Tooltip content={t("library.gameCardSync.pauseUpload")} placement="top">
-                <button
-                  type="button"
-                  onClick={onPauseUpload}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-foreground hover:bg-default-200"
-                  aria-label={t("library.gameCardSync.pauseUpload")}>
-                  <Pause size={12} />
-                </button>
+              <Tooltip>
+                <Tooltip.Trigger>
+                  <button
+                    type="button"
+                    onClick={onPauseUpload}
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-foreground hover:bg-default-200"
+                    aria-label={t("library.gameCardSync.pauseUpload")}>
+                    <Pause size={12} />
+                  </button>
+                </Tooltip.Trigger>
+                <Tooltip.Content placement="top">{t("library.gameCardSync.pauseUpload")}</Tooltip.Content>
               </Tooltip>
-              <Tooltip content={t("library.gameCardSync.cancelUpload")} placement="top">
-                <button
-                  type="button"
-                  onClick={onCancelUpload}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-danger hover:bg-danger/10"
-                  aria-label={t("library.gameCardSync.cancelUpload")}>
-                  <X size={12} />
-                </button>
+              <Tooltip>
+                <Tooltip.Trigger>
+                  <button
+                    type="button"
+                    onClick={onCancelUpload}
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-danger hover:bg-danger/10"
+                    aria-label={t("library.gameCardSync.cancelUpload")}>
+                    <X size={12} />
+                  </button>
+                </Tooltip.Trigger>
+                <Tooltip.Content placement="top">{t("library.gameCardSync.cancelUpload")}</Tooltip.Content>
               </Tooltip>
             </div>
           )}

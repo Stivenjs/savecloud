@@ -78,27 +78,33 @@ export function SyncFloatingBar({
             </span>
             <span className="flex shrink-0 gap-1 pointer-events-auto">
               {canPause ? (
-                <Tooltip content={t("sync.pauseUpload")} placement="top">
-                  <button
-                    type="button"
-                    onClick={onPause}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-foreground hover:bg-default-200 transition-colors"
-                    aria-label={t("sync.pauseUpload")}
-                    onPointerDownCapture={(e) => e.stopPropagation()}>
-                    <Pause size={14} />
-                  </button>
+                <Tooltip>
+                  <Tooltip.Trigger>
+                    <button
+                      type="button"
+                      onClick={onPause}
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-foreground hover:bg-default-200 transition-colors"
+                      aria-label={t("sync.pauseUpload")}
+                      onPointerDownCapture={(e) => e.stopPropagation()}>
+                      <Pause size={14} />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content placement="top">{t("sync.pauseUpload")}</Tooltip.Content>
                 </Tooltip>
               ) : null}
               {canCancel ? (
-                <Tooltip content={t("sync.cancelUpload")} placement="top">
-                  <button
-                    type="button"
-                    onClick={onCancel}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-danger hover:bg-danger/10 transition-colors"
-                    aria-label={t("sync.cancelUpload")}
-                    onPointerDownCapture={(e) => e.stopPropagation()}>
-                    <X size={14} />
-                  </button>
+                <Tooltip>
+                  <Tooltip.Trigger>
+                    <button
+                      type="button"
+                      onClick={onCancel}
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-danger hover:bg-danger/10 transition-colors"
+                      aria-label={t("sync.cancelUpload")}
+                      onPointerDownCapture={(e) => e.stopPropagation()}>
+                      <X size={14} />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content placement="top">{t("sync.cancelUpload")}</Tooltip.Content>
                 </Tooltip>
               ) : null}
             </span>
@@ -108,7 +114,7 @@ export function SyncFloatingBar({
 
       {isIndeterminate ? (
         <div className="mt-2.5 flex items-center gap-2">
-          <Spinner size="sm" color="primary" aria-label={t("sync.preparingData")} />
+          <Spinner size="sm" color="accent" aria-label={t("sync.preparingData")} />
           <p className="text-xs text-default-500">{t("sync.preparingDataDesc")}</p>
         </div>
       ) : (

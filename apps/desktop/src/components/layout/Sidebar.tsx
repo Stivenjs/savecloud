@@ -57,10 +57,9 @@ export function Sidebar({ items, activeId, onSelect }: SidebarProps) {
         {mounted && (
           <Button
             isIconOnly
-            variant="light"
-            radius="md"
-            color="primary"
+            variant="ghost"
             size="sm"
+            className="rounded-md text-primary"
             aria-label={isDark ? t("common.theme.light") : t("common.theme.dark")}
             onPress={() => setTheme(isDark ? "light" : "dark")}>
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
@@ -71,11 +70,10 @@ export function Sidebar({ items, activeId, onSelect }: SidebarProps) {
         {items.map((item) => (
           <Button
             key={item.id}
-            variant={activeId === item.id ? "flat" : "light"}
-            color={activeId === item.id ? "primary" : "default"}
-            className="justify-start"
-            startContent={item.icon}
+            variant={activeId === item.id ? "tertiary" : "ghost"}
+            className={`justify-start ${activeId === item.id ? "bg-primary/15 text-primary" : ""}`}
             onPress={() => onSelect(item.id)}>
+            {item.icon}
             {getNavLabel(item.id, item.label)}
           </Button>
         ))}

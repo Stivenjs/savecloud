@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, CardBody, Input } from "@heroui/react";
+import { Button, Card, InputGroup, Spinner, TextField } from "@heroui/react";
 import { Globe, Save, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -31,7 +31,7 @@ export function ProxySettingsCard({ proxyUrl, onProxyUrlChange, onSave, busy = f
 
   return (
     <Card className="shadow-sm">
-      <CardBody className="gap-5 p-5">
+      <Card.Content className="gap-5 p-5">
         {/* Header */}
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
@@ -50,47 +50,45 @@ export function ProxySettingsCard({ proxyUrl, onProxyUrlChange, onSave, busy = f
         <div className="space-y-3">
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-default-600">{t("settings.proxy.label")}</span>
-            <Input
-              size="sm"
-              placeholder={t("settings.proxy.placeholder")}
+            <TextField
               value={proxyUrl}
-              onValueChange={onProxyUrlChange}
+              onChange={onProxyUrlChange}
               isDisabled={isSaveDisabled}
-              startContent={<Globe size={13} className="shrink-0 text-default-400" />}
-              classNames={{
-                input: "text-xs",
-                inputWrapper: "h-9",
-              }}
-            />
+              aria-label={t("settings.proxy.label")}>
+              <InputGroup className="h-9">
+                <InputGroup.Prefix>
+                  <Globe size={13} className="shrink-0 text-default-400" />
+                </InputGroup.Prefix>
+                <InputGroup.Input placeholder={t("settings.proxy.placeholder")} className="text-xs" />
+              </InputGroup>
+            </TextField>
             <span className="text-[10px] text-default-400">{t("settings.proxy.helpText")}</span>
           </div>
 
           <div className="flex gap-2">
             <Button
               size="sm"
-              color="primary"
-              variant="flat"
-              isLoading={isSaveDisabled}
+              variant="secondary"
+              isPending={isSaveDisabled}
               onPress={handleSave}
-              startContent={!isSaveDisabled && <Save size={13} />}
               className="h-8 text-xs font-medium">
+              {isSaveDisabled ? <Spinner size="sm" color="current" /> : <Save size={13} />}
               {t("settings.proxy.saveButton")}
             </Button>
             {proxyUrl && (
               <Button
                 size="sm"
-                variant="flat"
-                color="danger"
+                variant="danger-soft"
                 isDisabled={isSaveDisabled}
                 onPress={handleClear}
-                startContent={<Trash2 size={13} />}
                 className="h-8 text-xs font-medium">
+                <Trash2 size={13} />
                 {t("settings.proxy.clearButton")}
               </Button>
             )}
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

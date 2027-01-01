@@ -225,13 +225,9 @@ export function TrendingHeroSlide({ featured, relatedItems, mediaBySteamAppId, o
             <h2 className="max-w-[18ch] text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               {featured.name}
             </h2>
-            <Button
-              size="sm"
-              color="primary"
-              className="font-semibold"
-              endContent={<ArrowRight size={14} />}
-              onPress={() => onOpenGame(featured)}>
+            <Button size="sm" variant="primary" className="font-semibold" onPress={() => onOpenGame(featured)}>
               {t("steamCatalog.trending.viewCard")}
+              <ArrowRight size={14} />
             </Button>
           </div>
         </div>

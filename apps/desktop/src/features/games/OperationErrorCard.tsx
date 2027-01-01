@@ -1,4 +1,4 @@
-import { Button, Card, CardBody } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
 import { RefreshCw, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { OperationResult } from "@/hooks/useGamesPage";
@@ -24,22 +24,18 @@ export function OperationErrorCard({ operationResult, onDismiss, onRetry }: Oper
 
   return (
     <Card className="mt-6 border border-danger-200 bg-danger-50/30 dark:border-danger-800 dark:bg-danger-900/20">
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-medium text-foreground">{title}</h3>
           <div className="flex shrink-0 gap-2">
             {canRetry && (
-              <Button
-                size="sm"
-                variant="flat"
-                color="primary"
-                startContent={<RefreshCw size={14} />}
-                onPress={() => onRetry(gameId, type)}>
+              <Button size="sm" variant="secondary" onPress={() => onRetry(gameId, type)}>
+                <RefreshCw size={14} />
                 {t("common.retry")}
               </Button>
             )}
             {onDismiss && (
-              <Button size="sm" variant="light" isIconOnly aria-label={t("common.close")} onPress={onDismiss}>
+              <Button size="sm" variant="ghost" isIconOnly aria-label={t("common.close")} onPress={onDismiss}>
                 <X size={16} />
               </Button>
             )}
@@ -53,7 +49,7 @@ export function OperationErrorCard({ operationResult, onDismiss, onRetry }: Oper
             <li>{t("library.operationError.andMore", { count: result.errors.length - 5 })}</li>
           )}
         </ul>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

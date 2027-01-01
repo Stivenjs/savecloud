@@ -71,13 +71,9 @@ export function BigPictureHeaderHud({
             ) : (
               <Avatar
                 size="sm"
-                radius="none"
-                showFallback
-                classNames={{
-                  base: "size-full min-h-11 min-w-11 rounded-none bg-primary/15 text-primary md:min-h-12 md:min-w-12",
-                  img: "object-cover",
-                }}
-              />
+                className="size-full min-h-11 min-w-11 rounded-none bg-primary/15 text-primary md:min-h-12 md:min-w-12">
+                <Avatar.Fallback className="rounded-none bg-primary/15 text-primary" />
+              </Avatar>
             )}
           </span>
           {frameSrc ? (

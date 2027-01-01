@@ -1,4 +1,4 @@
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Input } from "@heroui/react";
+import { Button, InputGroup, Label, Modal, Spinner, TextField } from "@heroui/react";
 import { User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -22,41 +22,43 @@ export function PullFriendConfigModal({
   const { t } = useTranslation();
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      isDismissable={!pulling}
-      hideCloseButton={pulling}>
-      <ModalContent>
-        <ModalHeader className="flex flex-col gap-1">{t("settings.pullFriendConfigModal.title")}</ModalHeader>
-        <ModalBody>
-          <p
-            className="text-sm text-default-500"
-            dangerouslySetInnerHTML={{ __html: t("settings.pullFriendConfigModal.desc") }}
-          />
-          <p
-            className="text-xs text-warning"
-            dangerouslySetInnerHTML={{ __html: t("settings.pullFriendConfigModal.warning") }}
-          />
-          <Input
-            label={t("settings.pullFriendConfigModal.userLabel")}
-            placeholder={t("settings.pullFriendConfigModal.userPlaceholder")}
-            value={userId}
-            onChange={(e) => onChangeUserId(e.target.value)}
-            disabled={pulling}
-            startContent={<User size={16} className="text-default-400" />}
-            className="mt-2"
-          />
-        </ModalBody>
-        <ModalFooter>
-          <Button variant="flat" onPress={onClose} isDisabled={pulling}>
-            {t("common.cancel")}
-          </Button>
-          <Button color="primary" onPress={onSubmit} isLoading={pulling} isDisabled={!userId.trim()}>
-            {t("settings.pullFriendConfigModal.confirm")}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur" isDismissable={!pulling}>
+      <Modal.Container placement="center" size="md">
+        <Modal.Dialog>
+          {!pulling && <Modal.CloseTrigger />}
+          <Modal.Header className="flex flex-col gap-1">
+            <Modal.Heading>{t("settings.pullFriendConfigModal.title")}</Modal.Heading>
+          </Modal.Header>
+          <Modal.Body className="gap-3">
+            <p
+              className="text-sm text-default-500"
+              dangerouslySetInnerHTML={{ __html: t("settings.pullFriendConfigModal.desc") }}
+            />
+            <p
+              className="text-xs text-warning"
+              dangerouslySetInnerHTML={{ __html: t("settings.pullFriendConfigModal.warning") }}
+            />
+            <TextField value={userId} onChange={onChangeUserId} isDisabled={pulling} className="mt-2">
+              <Label>{t("settings.pullFriendConfigModal.userLabel")}</Label>
+              <InputGroup>
+                <InputGroup.Prefix>
+                  <User size={16} className="text-default-400" />
+                </InputGroup.Prefix>
+                <InputGroup.Input placeholder={t("settings.pullFriendConfigModal.userPlaceholder")} />
+              </InputGroup>
+            </TextField>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="tertiary" onPress={onClose} isDisabled={pulling}>
+              {t("common.cancel")}
+            </Button>
+            <Button variant="primary" onPress={onSubmit} isPending={pulling} isDisabled={!userId.trim()}>
+              {pulling && <Spinner size="sm" color="current" />}
+              {t("settings.pullFriendConfigModal.confirm")}
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

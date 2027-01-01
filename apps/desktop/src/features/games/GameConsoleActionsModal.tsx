@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
+import { Modal } from "@heroui/react";
 import {
   Archive,
   CloudDownload,
@@ -286,76 +286,68 @@ export function GameConsoleActionsModal(props: GameConsoleActionsModalProps) {
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      placement="center"
-      size="lg"
-      backdrop="blur"
-      hideCloseButton
-      autoFocus={false}
-      classNames={{
-        header: "border-b border-divider pb-3 px-6 pt-5",
-        body: "py-4 px-6 gap-2.5 max-h-[65vh] overflow-y-auto",
-        footer: "border-t border-divider py-3.5 px-6",
-      }}>
-      <ModalContent>
-        <ModalHeader className="flex items-center gap-3.5">
-          <div className="p-3 rounded-xl bg-primary/10 text-primary shrink-0">
-            <Gamepad2 size={24} />
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-              {t("library.actionsMenu.title", { defaultValue: "Acciones del juego" })}
-            </span>
-            <h2 className="text-xl font-bold text-foreground truncate mt-0.5">{formatGameDisplayName(game.id)}</h2>
-          </div>
-        </ModalHeader>
-        <ModalBody>
-          <div className="flex flex-col gap-2">
-            {actionItems.map((item) => (
-              <ConsoleActionRow
-                key={item.key}
-                actionKey={item.key}
-                label={item.label}
-                description={item.description}
-                icon={item.icon}
-                isDestructive={item.isDestructive}
-                disabled={disabledKeys.includes(item.key)}
-                onTrigger={() => handleSelectAction(item.key)}
-              />
-            ))}
-          </div>
-        </ModalBody>
-        <ModalFooter className="flex items-center justify-start">
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2.5">
-              {selectUrl ? (
-                <img src={selectUrl} alt="A" className="size-6 object-contain pointer-events-none drop-shadow-sm" />
-              ) : (
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
-                  A
-                </span>
-              )}
-              <span className="text-sm font-medium text-default-400">
-                {t("bigPictureUi.hints.select", { defaultValue: "Seleccionar" })}
-              </span>
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
+      <Modal.Container placement="center" size="lg">
+        <Modal.Dialog>
+          <Modal.Header className="flex items-center gap-3.5 border-b border-divider pb-3 px-6 pt-5">
+            <div className="p-3 rounded-xl bg-primary/10 text-primary shrink-0">
+              <Gamepad2 size={24} />
             </div>
-            <div className="flex items-center gap-2.5">
-              {backUrl ? (
-                <img src={backUrl} alt="B" className="size-6 object-contain pointer-events-none drop-shadow-sm" />
-              ) : (
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-default-100 text-xs font-bold text-default-400">
-                  B
-                </span>
-              )}
-              <span className="text-sm font-medium text-default-400">
-                {t("bigPictureUi.hints.back", { defaultValue: "Atrás" })}
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                {t("library.actionsMenu.title", { defaultValue: "Acciones del juego" })}
               </span>
+              <Modal.Heading className="text-xl font-bold text-foreground truncate mt-0.5">
+                {formatGameDisplayName(game.id)}
+              </Modal.Heading>
             </div>
-          </div>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+          </Modal.Header>
+          <Modal.Body className="py-4 px-6 gap-2.5 max-h-[65vh] overflow-y-auto">
+            <div className="flex flex-col gap-2">
+              {actionItems.map((item) => (
+                <ConsoleActionRow
+                  key={item.key}
+                  actionKey={item.key}
+                  label={item.label}
+                  description={item.description}
+                  icon={item.icon}
+                  isDestructive={item.isDestructive}
+                  disabled={disabledKeys.includes(item.key)}
+                  onTrigger={() => handleSelectAction(item.key)}
+                />
+              ))}
+            </div>
+          </Modal.Body>
+          <Modal.Footer className="flex items-center justify-start border-t border-divider py-3.5 px-6">
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2.5">
+                {selectUrl ? (
+                  <img src={selectUrl} alt="A" className="size-6 object-contain pointer-events-none drop-shadow-sm" />
+                ) : (
+                  <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+                    A
+                  </span>
+                )}
+                <span className="text-sm font-medium text-default-400">
+                  {t("bigPictureUi.hints.select", { defaultValue: "Seleccionar" })}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {backUrl ? (
+                  <img src={backUrl} alt="B" className="size-6 object-contain pointer-events-none drop-shadow-sm" />
+                ) : (
+                  <span className="inline-flex size-6 items-center justify-center rounded-full bg-default-100 text-xs font-bold text-default-400">
+                    B
+                  </span>
+                )}
+                <span className="text-sm font-medium text-default-400">
+                  {t("bigPictureUi.hints.back", { defaultValue: "Atrás" })}
+                </span>
+              </div>
+            </div>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

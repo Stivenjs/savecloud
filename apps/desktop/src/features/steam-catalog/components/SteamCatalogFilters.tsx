@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { Accordion, AccordionItem, Button, Checkbox, Chip, Input, Skeleton, cn } from "@heroui/react";
+import { Accordion, Button, Checkbox, Chip, InputGroup, Skeleton, TextField, cn } from "@heroui/react";
 import type { CatalogFilterFacet } from "@services/tauri";
 import { useDebouncedValue } from "@hooks/useDebouncedValue";
 import { Search, TagsIcon, Swords } from "lucide-react";
@@ -79,58 +79,67 @@ const FacetFilterPanel = memo(function FacetFilterPanel({
     <div className={cn("flex flex-col gap-3 pt-1", consoleMode && "gap-4")}>
       <div className="flex flex-col gap-2">
         <p className={cn("text-default-500", consoleMode ? "text-sm font-medium" : "text-xs")}>{subtitle}</p>
-        <Input
-          size={consoleMode ? "lg" : "sm"}
-          placeholder={filterPlaceholder}
-          value={filterText}
-          startContent={<Search size={consoleMode ? 22 : 18} className="text-default-400" />}
-          onValueChange={setFilterText}
-          variant={consoleMode ? "flat" : "bordered"}
-          classNames={{
-            input: consoleMode ? "text-base font-medium" : "text-xs",
-            inputWrapper: consoleMode ? "h-12 min-h-12 rounded-xl" : "h-8 min-h-8",
-          }}
-          aria-label={t("steamCatalog.filters.filterList")}
-        />
+        <TextField value={filterText} onChange={setFilterText} aria-label={t("steamCatalog.filters.filterList")}>
+          <InputGroup
+            variant={consoleMode ? "secondary" : "primary"}
+            className={consoleMode ? "h-12 min-h-12 rounded-xl" : "h-8 min-h-8"}>
+            <InputGroup.Prefix>
+              <Search size={consoleMode ? 22 : 18} className="text-default-400" />
+            </InputGroup.Prefix>
+            <InputGroup.Input
+              placeholder={filterPlaceholder}
+              className={consoleMode ? "text-base font-medium" : "text-xs"}
+            />
+          </InputGroup>
+        </TextField>
       </div>
 
-      <div className={cn("overflow-y-auto pr-2", consoleMode ? "max-h-[calc(100dvh-320px)]" : "max-h-64")}>
+      <div
+        className={cn(
+          "overflow-y-auto overflow-x-hidden px-0.5 pr-1.5",
+          consoleMode ? "max-h-[calc(100dvh-320px)]" : "max-h-64"
+        )}>
         {filtered.length === 0 ? (
           <p className={cn("text-center text-default-400", consoleMode ? "py-6 text-sm" : "py-4 text-xs")}>
             {t("steamCatalog.filters.noMatches")}
           </p>
         ) : (
-          <ul className={cn("flex flex-col gap-1.5", consoleMode && "gap-3")}>
+          <ul className={cn("flex flex-col gap-1", consoleMode && "gap-2.5")}>
             {filtered.map((f) => {
               const isSelected = optimisticPending.has(f.label)
                 ? optimisticPending.get(f.label)!
                 : selected.has(f.label);
 
               return (
-                <li key={f.label}>
+                <li key={f.label} className="min-w-0">
                   <Checkbox
-                    size={consoleMode ? "lg" : "sm"}
-                    classNames={{
-                      base: cn(
-                        "max-w-full w-full p-1 -m-1 rounded-md hover:bg-default-100/50 transition-colors",
-                        consoleMode
-                          ? "p-3 rounded-xl min-h-12 bg-default-100/10 hover:bg-default-100/30"
-                          : "p-1 -m-1 rounded-md"
-                      ),
-                      label: cn("w-full", consoleMode ? "text-base font-semibold" : "text-xs"),
-                    }}
+                    className={cn(
+                      "max-w-full w-full rounded-md hover:bg-default-100/50 transition-colors",
+                      consoleMode
+                        ? "p-3 rounded-xl min-h-12 bg-default-100/10 hover:bg-default-100/30"
+                        : "px-1.5 py-1 rounded-md"
+                    )}
                     isSelected={isSelected}
-                    onValueChange={() => handleToggle(f.label)}>
-                    <span className="flex w-full min-w-0 items-center justify-between gap-2">
-                      <span className="truncate">{f.label}</span>
-                      <span
-                        className={cn(
-                          "shrink-0 tabular-nums text-default-400/80",
-                          consoleMode ? "text-sm" : "text-[10px]"
-                        )}>
-                        {f.count}
+                    onChange={() => handleToggle(f.label)}>
+                    <Checkbox.Content
+                      className={cn(
+                        "w-full min-w-0 flex items-center gap-2",
+                        consoleMode ? "text-base font-semibold" : "text-xs"
+                      )}>
+                      <Checkbox.Control className="shrink-0">
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                      <span className="flex w-full min-w-0 items-center justify-between gap-2">
+                        <span className="truncate">{f.label}</span>
+                        <span
+                          className={cn(
+                            "shrink-0 tabular-nums text-default-400/80",
+                            consoleMode ? "text-sm" : "text-[10px]"
+                          )}>
+                          {f.count}
+                        </span>
                       </span>
-                    </span>
+                    </Checkbox.Content>
                   </Checkbox>
                 </li>
               );
@@ -205,9 +214,11 @@ export function SteamCatalogFilters({
         {hasSelection ? (
           <Button
             size={consoleMode ? "md" : "sm"}
-            variant="light"
-            color="warning"
-            className={cn("h-7 min-w-0 px-2 text-xs", consoleMode && "h-9 px-3 text-sm font-semibold rounded-xl")}
+            variant="ghost"
+            className={cn(
+              "h-7 min-w-0 px-2 text-xs text-warning hover:bg-warning/10",
+              consoleMode && "h-9 px-3 text-sm font-semibold rounded-xl"
+            )}
             onPress={handleClearAll}>
             <span className="flex items-center gap-1.5">
               <span
@@ -228,71 +239,76 @@ export function SteamCatalogFilters({
           {t("steamCatalog.filters.noDataYet")}
         </p>
       ) : (
-        <Accordion
-          selectionMode="multiple"
-          defaultExpandedKeys={defaultExpandedKeys}
-          className="px-0"
-          itemClasses={{
-            base: "px-0",
-            title: cn("font-medium", consoleMode ? "text-base" : "text-sm"),
-            trigger: consoleMode ? "py-4" : "py-2",
-            content: consoleMode ? "pb-3 pt-0" : "pb-2 pt-0",
-          }}>
+        <Accordion allowsMultipleExpanded defaultExpandedKeys={defaultExpandedKeys} className="px-0">
           {genres.length > 0 ? (
-            <AccordionItem
-              key="genres"
-              aria-label={t("steamCatalog.filters.genres")}
-              title={
-                <span className="flex w-full min-w-0 items-center gap-2 pr-1">
-                  <Swords className={cn("shrink-0 text-secondary", consoleMode ? "size-5" : "size-4")} />
-                  <span
-                    className={cn(
-                      "min-w-0 flex-1 truncate text-left font-semibold",
-                      consoleMode ? "text-base" : "text-sm"
-                    )}>
-                    {t("steamCatalog.filters.genres")}
+            <Accordion.Item id="genres" className="px-0">
+              <Accordion.Heading>
+                <Accordion.Trigger
+                  aria-label={t("steamCatalog.filters.genres")}
+                  className={cn("font-medium", consoleMode ? "py-4 text-base" : "py-2 text-sm")}>
+                  <span className="flex w-full min-w-0 items-center gap-2 pr-1">
+                    <Swords className={cn("shrink-0 text-secondary", consoleMode ? "size-5" : "size-4")} />
+                    <span
+                      className={cn(
+                        "min-w-0 flex-1 truncate text-left font-semibold",
+                        consoleMode ? "text-base" : "text-sm"
+                      )}>
+                      {t("steamCatalog.filters.genres")}
+                    </span>
+                    <Chip size={consoleMode ? "md" : "sm"} variant="soft" className="shrink-0">
+                      {genres.length}
+                    </Chip>
                   </span>
-                  <Chip size={consoleMode ? "md" : "sm"} variant="flat" className="shrink-0">
-                    {genres.length}
-                  </Chip>
-                </span>
-              }>
-              <FacetFilterPanel
-                items={genres}
-                selected={genreSet}
-                onToggle={handleToggleGenre}
-                filterPlaceholder={t("steamCatalog.filters.filterPlaceholder")}
-                consoleMode={consoleMode}
-              />
-            </AccordionItem>
+                  <Accordion.Indicator />
+                </Accordion.Trigger>
+              </Accordion.Heading>
+              <Accordion.Panel>
+                <Accordion.Body className={consoleMode ? "px-1 pb-3 pt-0" : "px-0.5 pb-2 pt-0"}>
+                  <FacetFilterPanel
+                    items={genres}
+                    selected={genreSet}
+                    onToggle={handleToggleGenre}
+                    filterPlaceholder={t("steamCatalog.filters.filterPlaceholder")}
+                    consoleMode={consoleMode}
+                  />
+                </Accordion.Body>
+              </Accordion.Panel>
+            </Accordion.Item>
           ) : null}
           {tags.length > 0 ? (
-            <AccordionItem
-              key="tags"
-              aria-label={t("steamCatalog.filters.tags")}
-              title={
-                <span className="flex w-full min-w-0 items-center gap-2 pr-1">
-                  <TagsIcon className={cn("shrink-0 text-success", consoleMode ? "size-5" : "size-4")} />
-                  <span
-                    className={cn(
-                      "min-w-0 flex-1 truncate text-left font-semibold",
-                      consoleMode ? "text-base" : "text-sm"
-                    )}>
-                    {t("steamCatalog.filters.tags")}
+            <Accordion.Item id="tags" className="px-0">
+              <Accordion.Heading>
+                <Accordion.Trigger
+                  aria-label={t("steamCatalog.filters.tags")}
+                  className={cn("font-medium", consoleMode ? "py-4 text-base" : "py-2 text-sm")}>
+                  <span className="flex w-full min-w-0 items-center gap-2 pr-1">
+                    <TagsIcon className={cn("shrink-0 text-success", consoleMode ? "size-5" : "size-4")} />
+                    <span
+                      className={cn(
+                        "min-w-0 flex-1 truncate text-left font-semibold",
+                        consoleMode ? "text-base" : "text-sm"
+                      )}>
+                      {t("steamCatalog.filters.tags")}
+                    </span>
+                    <Chip size={consoleMode ? "md" : "sm"} variant="soft" className="shrink-0">
+                      {tags.length}
+                    </Chip>
                   </span>
-                  <Chip size={consoleMode ? "md" : "sm"} variant="flat" className="shrink-0">
-                    {tags.length}
-                  </Chip>
-                </span>
-              }>
-              <FacetFilterPanel
-                items={tags}
-                selected={tagSet}
-                onToggle={handleToggleTag}
-                filterPlaceholder={t("steamCatalog.filters.filterPlaceholder")}
-                consoleMode={consoleMode}
-              />
-            </AccordionItem>
+                  <Accordion.Indicator />
+                </Accordion.Trigger>
+              </Accordion.Heading>
+              <Accordion.Panel>
+                <Accordion.Body className={consoleMode ? "px-1 pb-3 pt-0" : "px-0.5 pb-2 pt-0"}>
+                  <FacetFilterPanel
+                    items={tags}
+                    selected={tagSet}
+                    onToggle={handleToggleTag}
+                    filterPlaceholder={t("steamCatalog.filters.filterPlaceholder")}
+                    consoleMode={consoleMode}
+                  />
+                </Accordion.Body>
+              </Accordion.Panel>
+            </Accordion.Item>
           ) : null}
         </Accordion>
       )}

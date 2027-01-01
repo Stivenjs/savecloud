@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Input, Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
+import { Button, Input, Label, Popover, Spinner, TextField } from "@heroui/react";
 import { motion } from "framer-motion";
 import { RefreshCw, Trash2, User } from "lucide-react";
 import Avatar from "react-nice-avatar";
@@ -156,13 +156,8 @@ export function ProfileStartupSelector({
                     </div>
                   </button>
 
-                  <Popover
-                    isOpen={isMenuOpen}
-                    onOpenChange={(open) => setOpenMenuId(open ? option.id : null)}
-                    placement="bottom-end"
-                    showArrow={false}
-                    shouldCloseOnBlur>
-                    <PopoverTrigger>
+                  <Popover isOpen={isMenuOpen} onOpenChange={(open) => setOpenMenuId(open ? option.id : null)}>
+                    <Popover.Trigger>
                       <button
                         type="button"
                         aria-label={t("profile.selector.optionsAria")}
@@ -170,22 +165,25 @@ export function ProfileStartupSelector({
                         disabled={selectingId != null || creatingProfile || isDeleting}>
                         <span className="-translate-y-px text-[14px] leading-none tracking-tight">•••</span>
                       </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="min-w-48 rounded-none border-0 bg-[#3f434d] px-4 py-3 text-white shadow-2xl shadow-black/40">
-                      <div className="space-y-3">
-                        <p className="text-sm font-semibold text-white/90">{t("profile.selector.deleteQuestion")}</p>
-                        <Button
-                          color="danger"
-                          variant="flat"
-                          size="sm"
-                          className="w-full justify-center rounded-none bg-white/10 text-white hover:bg-white/15"
-                          startContent={<Trash2 size={14} />}
-                          isDisabled={selectingId != null || creatingProfile || isDeleting}
-                          onPress={() => void handleDeleteProfile()}>
-                          {t("profile.selector.deleteButton")}
-                        </Button>
-                      </div>
-                    </PopoverContent>
+                    </Popover.Trigger>
+                    <Popover.Content
+                      placement="bottom end"
+                      className="min-w-48 rounded-none border-0 bg-[#3f434d] px-4 py-3 text-white shadow-2xl shadow-black/40">
+                      <Popover.Dialog className="p-0">
+                        <div className="space-y-3">
+                          <p className="text-sm font-semibold text-white/90">{t("profile.selector.deleteQuestion")}</p>
+                          <Button
+                            variant="danger-soft"
+                            size="sm"
+                            className="w-full justify-center rounded-none bg-white/10 text-white hover:bg-white/15"
+                            isDisabled={selectingId != null || creatingProfile || isDeleting}
+                            onPress={() => void handleDeleteProfile()}>
+                            <Trash2 size={14} />
+                            {t("profile.selector.deleteButton")}
+                          </Button>
+                        </div>
+                      </Popover.Dialog>
+                    </Popover.Content>
                   </Popover>
                 </motion.div>
               );
@@ -242,44 +240,36 @@ export function ProfileStartupSelector({
                     </p>
                     <Button
                       size="sm"
-                      variant="flat"
+                      variant="secondary"
                       className="mt-2 rounded-md bg-content2/70 text-foreground hover:bg-content2/90 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
-                      startContent={<RefreshCw size={14} />}
                       onPress={() => setAvatarSeed(generateNiceAvatarSeed())}
                       isDisabled={creatingProfile || selectingId != null}>
+                      <RefreshCw size={14} />
                       {t("profile.selector.regenerateButton")}
                     </Button>
                   </div>
                 </div>
 
-                <Input
-                  label={t("profile.selector.nameLabel")}
-                  labelPlacement="outside"
-                  value={name}
-                  onValueChange={setName}
-                  placeholder={t("profile.selector.namePlaceholder")}
-                  variant="bordered"
-                  size="sm"
-                  classNames={{
-                    label: "text-default-600 dark:text-white/70",
-                    input:
-                      "text-foreground placeholder:text-default-400 dark:text-white dark:placeholder:text-white/35",
-                    inputWrapper:
-                      "border-default-200 bg-background/80 shadow-none hover:border-default-300 data-[hover=true]:border-default-300 group-data-[focus=true]:border-primary/60 dark:border-white/15 dark:bg-white/5 dark:hover:border-white/30 dark:data-[hover=true]:border-white/30 dark:group-data-[focus=true]:border-white/55",
-                  }}
-                />
+                <TextField value={name} onChange={setName}>
+                  <Label className="text-default-600 dark:text-white/70">{t("profile.selector.nameLabel")}</Label>
+                  <Input
+                    variant="secondary"
+                    placeholder={t("profile.selector.namePlaceholder")}
+                    className="border-default-200 bg-background/80 text-foreground shadow-none placeholder:text-default-400 hover:border-default-300 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/35 dark:hover:border-white/30"
+                  />
+                </TextField>
 
                 <p className="text-xs text-default-500 dark:text-white/45">{t("profile.selector.setupLaterHint")}</p>
 
                 <div className="flex justify-end">
                   <Button
-                    color="primary"
-                    variant="solid"
+                    variant="primary"
                     size="sm"
                     onPress={() => void submitCreate()}
                     isDisabled={!canCreate}
-                    isLoading={creatingProfile}
+                    isPending={creatingProfile}
                     className="min-w-36">
+                    {creatingProfile ? <Spinner size="sm" color="current" /> : null}
                     {t("profile.selector.createProfileButton")}
                   </Button>
                 </div>

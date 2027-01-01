@@ -1,4 +1,4 @@
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
+import { Button, Modal } from "@heroui/react";
 import { CloudDownload, CloudUpload, Sparkles } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -38,42 +38,47 @@ export function BulkActionConfirmModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={handleOpenChange} placement="center">
-      <ModalContent>
-        <ModalHeader className="flex items-center gap-2">
-          {isSync ? (
-            <CloudUpload size={22} className="text-primary" />
-          ) : (
-            <CloudDownload size={22} className="text-primary" />
-          )}
-          {title}
-        </ModalHeader>
-        <ModalBody className="space-y-3">
-          <p className="text-default-600">{message}</p>
-          {showPackageRecommendation && (
-            <div className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
-              <p className="flex items-start gap-2">
-                <Sparkles size={18} className="mt-0.5 shrink-0 text-primary" />
-                <span>
-                  <Trans
-                    i18nKey="library.bulkAction.packageRecommendation"
-                    values={{ overThreshold: gamesOverSizeThreshold, total: count, gamesLabel }}
-                    components={{ strong: <strong /> }}
-                  />
-                </span>
-              </p>
-            </div>
-          )}
-        </ModalBody>
-        <ModalFooter>
-          <Button variant="flat" onPress={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button color="primary" onPress={handleConfirm}>
-            {isSync ? t("library.bulkAction.uploadAll") : t("library.bulkAction.downloadAll")}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={handleOpenChange} variant="blur">
+      <Modal.Container placement="center">
+        <Modal.Dialog>
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading className="flex items-center gap-2">
+              {isSync ? (
+                <CloudUpload size={22} className="text-primary" />
+              ) : (
+                <CloudDownload size={22} className="text-primary" />
+              )}
+              {title}
+            </Modal.Heading>
+          </Modal.Header>
+          <Modal.Body className="space-y-3">
+            <p className="text-default-600">{message}</p>
+            {showPackageRecommendation && (
+              <div className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
+                <p className="flex items-start gap-2">
+                  <Sparkles size={18} className="mt-0.5 shrink-0 text-primary" />
+                  <span>
+                    <Trans
+                      i18nKey="library.bulkAction.packageRecommendation"
+                      values={{ overThreshold: gamesOverSizeThreshold, total: count, gamesLabel }}
+                      components={{ strong: <strong /> }}
+                    />
+                  </span>
+                </p>
+              </div>
+            )}
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="tertiary" onPress={onClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button variant="primary" onPress={handleConfirm}>
+              {isSync ? t("library.bulkAction.uploadAll") : t("library.bulkAction.downloadAll")}
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

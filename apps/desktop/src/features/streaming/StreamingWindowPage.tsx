@@ -122,43 +122,50 @@ export const StreamingWindowPage = () => {
             {isMirror ? (
               <Chip
                 size="sm"
-                color="secondary"
-                variant="flat"
+                color="accent"
+                variant="soft"
                 className="font-semibold text-xs border border-secondary-500/30 cursor-none">
                 {t("remotePlay.lanHosts.mirrorHost")}
               </Chip>
             ) : null}
 
-            <Tooltip content="Alternar Pantalla Completa (F11)">
-              <Button
-                size="sm"
-                isIconOnly
-                variant="flat"
-                color="primary"
-                onPress={toggleFullscreen}
-                className="cursor-none">
-                {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-              </Button>
+            <Tooltip>
+              <Tooltip.Trigger>
+                <Button
+                  size="sm"
+                  isIconOnly
+                  variant="tertiary"
+                  onPress={toggleFullscreen}
+                  className="cursor-none bg-primary/15 text-primary">
+                  {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>Alternar Pantalla Completa (F11)</Tooltip.Content>
             </Tooltip>
 
-            <Tooltip content="Liberar Teclas Pegadas (Ctrl+Shift+Alt+R)">
-              <Button
-                size="sm"
-                isIconOnly
-                variant="flat"
-                color="warning"
-                onPress={releaseInputs}
-                className="cursor-none">
-                <RefreshCw size={15} />
-              </Button>
+            <Tooltip>
+              <Tooltip.Trigger>
+                <Button
+                  size="sm"
+                  isIconOnly
+                  variant="tertiary"
+                  onPress={releaseInputs}
+                  className="cursor-none bg-warning/15 text-warning">
+                  <RefreshCw size={15} />
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>Liberar Teclas Pegadas (Ctrl+Shift+Alt+R)</Tooltip.Content>
             </Tooltip>
 
             <div className="w-px h-4 bg-white/20 my-auto" />
 
-            <Tooltip content="Salir de Streaming">
-              <Button size="sm" isIconOnly variant="flat" color="danger" onPress={closeWindow} className="cursor-none">
-                <X size={15} />
-              </Button>
+            <Tooltip>
+              <Tooltip.Trigger>
+                <Button size="sm" isIconOnly variant="danger-soft" onPress={closeWindow} className="cursor-none">
+                  <X size={15} />
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>Salir de Streaming</Tooltip.Content>
             </Tooltip>
           </div>
         </div>

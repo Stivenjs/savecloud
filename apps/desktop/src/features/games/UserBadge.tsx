@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Avatar, Button, Divider } from "@heroui/react";
+import { Avatar, Button, Separator } from "@heroui/react";
 import { Copy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ProfileAvatarVisual } from "@features/profile/ProfileAvatarVisual";
@@ -53,15 +53,9 @@ export function UserBadge({
           {profileAvatar ? (
             <ProfileAvatarVisual rawAvatar={profileAvatar} alt="avatar" className="size-full object-cover" />
           ) : (
-            <Avatar
-              size="sm"
-              radius="none"
-              showFallback
-              classNames={{
-                base: `size-full min-h-8 min-w-8 rounded-md bg-primary/10 text-primary`,
-                img: "object-cover",
-              }}
-            />
+            <Avatar size="sm" className="size-full min-h-8 min-w-8 rounded-md bg-primary/10 text-primary">
+              <Avatar.Fallback>{userId?.slice(0, 2).toUpperCase() || "?"}</Avatar.Fallback>
+            </Avatar>
           )}
         </div>
         {frameSrc ? (
@@ -86,9 +80,8 @@ export function UserBadge({
     <div className="flex items-center gap-1.5 text-foreground pl-1.5">
       {onOpenProfile ? (
         <Button
-          variant="light"
-          radius="full"
-          className="h-9 min-h-0 min-w-0 px-2.5 hover:bg-default-100/50"
+          variant="ghost"
+          className="h-9 min-h-0 min-w-0 rounded-full px-2.5 hover:bg-default-100/50"
           onPointerEnter={() => onIntentOpenProfile?.()}
           onFocus={() => onIntentOpenProfile?.()}
           onPress={onOpenProfile}>
@@ -101,19 +94,18 @@ export function UserBadge({
       {isConfigured && (
         <Button
           size="sm"
-          variant="light"
-          radius="full"
+          variant="ghost"
           isIconOnly
           aria-label={t("library.userBadge.copyUser")}
           onPress={handleCopy}
-          className="h-7 w-7 min-w-0 text-default-400 hover:text-foreground hover:bg-default-100/50">
+          className="h-7 w-7 min-w-0 rounded-full text-default-400 hover:text-foreground hover:bg-default-100/50">
           <Copy size={13} />
         </Button>
       )}
 
       {hasSyncConfig && connectionStatus && (
         <>
-          <Divider orientation="vertical" className="mx-0.5 h-4 bg-default-200/50" />
+          <Separator orientation="vertical" className="mx-0.5 h-4 bg-default-200/50" />
           <div className="pl-1 pr-1.5">
             <ConnectionStatusIndicator status={connectionStatus} />
           </div>

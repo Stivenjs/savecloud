@@ -1,4 +1,4 @@
-import { Progress } from "@heroui/react";
+import { ProgressBar } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import type { DownloadsAggregateData } from "./types";
 
@@ -18,15 +18,14 @@ export function DownloadsAggregateProgress({ aggregate, consoleMode = false }: D
           {aggregate.percent}%
         </span>
       </div>
-      <Progress
+      <ProgressBar
         size={consoleMode ? "md" : "sm"}
         value={aggregate.percent}
-        aria-label={t("downloads.aggregateProgressAria")}
-        classNames={{
-          track: consoleMode ? "h-2 bg-default-200 rounded-full" : "bg-default-200",
-          indicator: "bg-gradient-to-r from-primary to-primary-400",
-        }}
-      />
+        aria-label={t("downloads.aggregateProgressAria")}>
+        <ProgressBar.Track className={consoleMode ? "h-2 bg-default-200 rounded-full" : "bg-default-200"}>
+          <ProgressBar.Fill className="bg-gradient-to-r from-primary to-primary-400" />
+        </ProgressBar.Track>
+      </ProgressBar>
     </div>
   );
 }

@@ -12,6 +12,9 @@ fn main() {
     #[cfg(windows)]
     {
         println!("cargo:rustc-link-lib=bcrypt");
+        if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+            println!("cargo:rustc-link-arg=/NODEFAULTLIB:LIBCMT");
+        }
     }
 
     tauri_build::build();

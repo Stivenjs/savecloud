@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { Spinner, Drawer, DrawerBody, DrawerContent, DrawerHeader, Button, Chip, cn } from "@heroui/react";
-import { Library, SlidersHorizontal } from "lucide-react";
+import { Spinner, Drawer, Button, Chip, cn } from "@heroui/react";
+import { Library, SlidersHorizontal, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useRegisterGlobalBack } from "@hooks/useRegisterGlobalBack";
 import { SteamCatalogFilters } from "@features/steam-catalog/components/SteamCatalogFilters";
@@ -213,11 +213,10 @@ export function SteamCatalogPage() {
           <div className="flex items-center gap-3">
             <Button
               size="lg"
-              variant="flat"
-              color="default"
+              variant="tertiary"
               className="font-semibold px-5 h-12 rounded-xl text-base bg-default-100/30 hover:bg-default-100/50"
-              startContent={<SlidersHorizontal size={19} />}
               onPress={() => setIsFilterDrawerOpen(true)}>
+              <SlidersHorizontal size={19} />
               {t("steamCatalog.filterButton")}
               {totalSelectedFilters > 0 && (
                 <span className="ml-1 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
@@ -254,16 +253,30 @@ export function SteamCatalogPage() {
       {hasActiveFilters ? (
         <div className="flex flex-wrap items-center gap-2" aria-label={t("steamCatalog.filters.activeFilters")}>
           {selectedGenres.map((genre) => (
-            <Chip key={`genre-${genre}`} size="sm" variant="flat" color="secondary" onClose={() => toggleGenre(genre)}>
-              {genre}
+            <Chip key={`genre-${genre}`} size="sm" variant="soft" color="accent" className="gap-1">
+              <span>{genre}</span>
+              <button
+                type="button"
+                onClick={() => toggleGenre(genre)}
+                aria-label={t("common.remove", "Quitar")}
+                className="ml-0.5 inline-flex items-center justify-center rounded-full opacity-70 hover:opacity-100">
+                <X size={12} />
+              </button>
             </Chip>
           ))}
           {selectedTags.map((tag) => (
-            <Chip key={`tag-${tag}`} size="sm" variant="flat" color="success" onClose={() => toggleTag(tag)}>
-              {tag}
+            <Chip key={`tag-${tag}`} size="sm" variant="soft" color="success" className="gap-1">
+              <span>{tag}</span>
+              <button
+                type="button"
+                onClick={() => toggleTag(tag)}
+                aria-label={t("common.remove", "Quitar")}
+                className="ml-0.5 inline-flex items-center justify-center rounded-full opacity-70 hover:opacity-100">
+                <X size={12} />
+              </button>
             </Chip>
           ))}
-          <Button size="sm" variant="light" className="h-7 min-w-0 px-2 text-xs" onPress={clearFilters}>
+          <Button size="sm" variant="ghost" className="h-7 min-w-0 px-2 text-xs" onPress={clearFilters}>
             {t("steamCatalog.filters.clearButton")}
           </Button>
         </div>
@@ -298,8 +311,9 @@ export function SteamCatalogPage() {
 
         <div className="min-w-0 flex-1 space-y-4">
           {activeIsLoading ? (
-            <div className="flex min-h-[40vh] items-center justify-center">
-              <Spinner size="lg" color="primary" label={t("steamCatalog.loadingCatalog")} />
+            <div className="flex min-h-[40vh] flex-col items-center justify-center gap-2.5">
+              <Spinner size="lg" color="accent" />
+              <span className="text-sm text-default-500">{t("steamCatalog.loadingCatalog")}</span>
             </div>
           ) : isError ? (
             <p className="text-sm text-danger">{errorMsg?.message ?? t("steamCatalog.errorLoading")}</p>
@@ -345,7 +359,7 @@ export function SteamCatalogPage() {
                     className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center rounded-large bg-background/60 pt-8 backdrop-blur-[1px]"
                     aria-busy="true"
                     aria-label={t("steamCatalog.updatingList")}>
-                    <Spinner size="md" color="primary" />
+                    <Spinner size="md" color="accent" />
                   </div>
                 ) : null}
                 <SteamCatalogGrid
@@ -415,42 +429,32 @@ export function SteamCatalogPage() {
       </div>
 
       {bigPictureConsole && (
-        <Drawer
-          isOpen={isFilterDrawerOpen}
-          onOpenChange={setIsFilterDrawerOpen}
-          placement="left"
-          size="md"
-          classNames={{
-            base: "bg-[#0e0f14]/95 backdrop-blur-2xl border-l border-white/[0.09] shadow-2xl text-foreground",
-            header: "border-b border-white/[0.06] pb-4 px-6 pt-6",
-            body: "py-6 px-6 overflow-y-auto",
-          }}>
-          <DrawerContent>
-            {() => (
-              <>
-                <DrawerHeader className="flex flex-col gap-1">
-                  <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-                    <SlidersHorizontal size={20} className="text-primary" />
-                    {t("steamCatalog.filterDrawerTitle")}
-                  </h2>
-                </DrawerHeader>
-                <DrawerBody>
-                  <SteamCatalogFilters
-                    genres={facets?.genres ?? []}
-                    tags={facets?.tags ?? []}
-                    selectedGenres={selectedGenres}
-                    selectedTags={selectedTags}
-                    onToggleGenre={toggleGenre}
-                    onToggleTag={toggleTag}
-                    onClearAll={clearFilters}
-                    isLoading={facetsLoading}
-                    consoleMode={true}
-                  />
-                </DrawerBody>
-              </>
-            )}
-          </DrawerContent>
-        </Drawer>
+        <Drawer.Backdrop isOpen={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen} variant="blur">
+          <Drawer.Content placement="left">
+            <Drawer.Dialog className="w-full max-w-md bg-[#0e0f14]/95 backdrop-blur-2xl border-r border-white/[0.09] shadow-2xl text-foreground">
+              <Drawer.CloseTrigger />
+              <Drawer.Header className="flex flex-col gap-1 border-b border-white/[0.06] pb-4 px-6 pt-6">
+                <Drawer.Heading className="flex items-center gap-2 text-lg font-bold text-white">
+                  <SlidersHorizontal size={20} className="text-primary" />
+                  {t("steamCatalog.filterDrawerTitle")}
+                </Drawer.Heading>
+              </Drawer.Header>
+              <Drawer.Body className="py-6 px-6 overflow-y-auto">
+                <SteamCatalogFilters
+                  genres={facets?.genres ?? []}
+                  tags={facets?.tags ?? []}
+                  selectedGenres={selectedGenres}
+                  selectedTags={selectedTags}
+                  onToggleGenre={toggleGenre}
+                  onToggleTag={toggleTag}
+                  onClearAll={clearFilters}
+                  isLoading={facetsLoading}
+                  consoleMode={true}
+                />
+              </Drawer.Body>
+            </Drawer.Dialog>
+          </Drawer.Content>
+        </Drawer.Backdrop>
       )}
     </div>
   );

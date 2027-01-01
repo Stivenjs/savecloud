@@ -1,15 +1,4 @@
-import {
-  Button,
-  Card,
-  CardBody,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  Select,
-  SelectItem,
-} from "@heroui/react";
+import { Button, Card, ListBox, Modal, Select, Spinner } from "@heroui/react";
 import { Archive, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -81,7 +70,7 @@ export function LocalBackupInfoCard() {
 
   return (
     <Card className="bg-default-50">
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center gap-2">
           <Archive size={20} className="text-default-500" />
           <h2 className="text-base font-semibold text-foreground">{t("settings.localBackup.title")}</h2>
@@ -96,10 +85,9 @@ export function LocalBackupInfoCard() {
           <label className="flex items-center gap-2 text-sm text-default-600">
             {t("settings.localBackup.keepLast")}
             <Select
-              selectedKeys={[String(keepLastN)]}
-              onSelectionChange={async (keys) => {
-                const selectedKey = Array.from(keys)[0];
-                if (selectedKey === undefined) return;
+              value={String(keepLastN)}
+              onChange={async (selectedKey) => {
+                if (selectedKey === undefined || selectedKey === null) return;
                 const value = Number(selectedKey);
                 if (!KEEP_OPTIONS.includes(value as (typeof KEEP_OPTIONS)[number])) return;
                 const previousValue = keepLastN;
@@ -112,57 +100,67 @@ export function LocalBackupInfoCard() {
                   toastError(t("settings.localBackup.toastSaveError"), e instanceof Error ? e.message : String(e));
                 }
               }}
-              className="min-w-22.5"
-              size="sm">
-              {KEEP_OPTIONS.map((n) => (
-                <SelectItem key={String(n)} textValue={String(n)}>
-                  {n}
-                </SelectItem>
-              ))}
+              className="min-w-22.5">
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {KEEP_OPTIONS.map((n) => (
+                    <ListBox.Item key={String(n)} id={String(n)} textValue={String(n)}>
+                      {n}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
             </Select>
             {t("settings.localBackup.backupsPerGame")}
           </label>
 
-          <Button
-            size="sm"
-            variant="flat"
-            color="primary"
-            onPress={handleCleanup}
-            isLoading={cleaning}
-            startContent={<Trash2 size={16} />}>
+          <Button size="sm" variant="secondary" onPress={handleCleanup} isPending={cleaning}>
+            {cleaning ? <Spinner size="sm" color="current" /> : <Trash2 size={16} />}
             {t("settings.localBackup.freeSpaceNow")}
           </Button>
 
-          <Button size="sm" variant="flat" color="danger" onPress={() => setIsDeleteAllModalOpen(true)}>
+          <Button size="sm" variant="danger-soft" onPress={() => setIsDeleteAllModalOpen(true)}>
             {t("settings.localBackup.deleteAll")}
           </Button>
         </div>
 
         {keepLastN === 0 && <p className="text-sm text-warning">{t("settings.localBackup.disabledDesc")}</p>}
 
-        <Modal
+        <Modal.Backdrop
           isOpen={isDeleteAllModalOpen}
           onOpenChange={(open) => setIsDeleteAllModalOpen(open)}
+          variant="blur"
           isDismissable={!cleaning}
           isKeyboardDismissDisabled={cleaning}>
-          <ModalContent>
-            <ModalHeader className="text-danger">{t("settings.localBackup.deleteAllTitle")}</ModalHeader>
-            <ModalBody>
-              <p className="text-sm text-default-700">
-                <span className="font-medium">{t("settings.localBackup.deleteAllWarning")}</span>
-              </p>
-            </ModalBody>
-            <ModalFooter>
-              <Button variant="light" onPress={() => setIsDeleteAllModalOpen(false)} isDisabled={cleaning}>
-                {t("common.cancel")}
-              </Button>
-              <Button color="danger" isLoading={cleaning} onPress={handleDeleteAllBackups}>
-                {t("settings.localBackup.confirmDelete")}
-              </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
-      </CardBody>
+          <Modal.Container placement="center" size="md">
+            <Modal.Dialog>
+              <Modal.CloseTrigger />
+              <Modal.Header>
+                <Modal.Heading className="text-danger">{t("settings.localBackup.deleteAllTitle")}</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body>
+                <p className="text-sm text-default-700">
+                  <span className="font-medium">{t("settings.localBackup.deleteAllWarning")}</span>
+                </p>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button variant="ghost" onPress={() => setIsDeleteAllModalOpen(false)} isDisabled={cleaning}>
+                  {t("common.cancel")}
+                </Button>
+                <Button variant="danger" isPending={cleaning} onPress={handleDeleteAllBackups}>
+                  {cleaning && <Spinner size="sm" color="current" />}
+                  {t("settings.localBackup.confirmDelete")}
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Card.Content>
     </Card>
   );
 }

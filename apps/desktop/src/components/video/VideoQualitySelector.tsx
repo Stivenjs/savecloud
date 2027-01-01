@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from "@heroui/react";
+import { Button, Dropdown, Label } from "@heroui/react";
+import type { DropdownPopoverProps } from "@heroui/react";
 import { Settings } from "lucide-react";
 
 export interface QualityOption {
@@ -42,24 +43,42 @@ export function VideoQualitySelector({
 
   const iconSize = buttonSize === "sm" ? 12 : 14;
 
+  const popoverPlacement = useMemo((): DropdownPopoverProps["placement"] => {
+    switch (placement) {
+      case "top-end":
+        return "top end";
+      case "bottom-end":
+        return "bottom end";
+      case "top-start":
+        return "top start";
+      case "bottom-start":
+        return "bottom start";
+      default:
+        return placement;
+    }
+  }, [placement]);
+
   return (
     <div className={className}>
-      <Dropdown placement={placement}>
-        <DropdownTrigger>
-          <Button size="sm" variant="flat" className={buttonClass}>
-            <Settings size={iconSize} />
-            {activeLabel}
-          </Button>
-        </DropdownTrigger>
-        <DropdownMenu
-          aria-label="Seleccionar Calidad"
-          selectionMode="single"
-          selectedKeys={new Set([currentQuality.toString()])}
-          onAction={(key) => onSelectQuality(Number(key))}>
-          {qualityOptions.map((q) => (
-            <DropdownItem key={q.index.toString()}>{q.label}</DropdownItem>
-          ))}
-        </DropdownMenu>
+      <Dropdown>
+        <Button size="sm" variant="tertiary" className={buttonClass}>
+          <Settings size={iconSize} />
+          {activeLabel}
+        </Button>
+        <Dropdown.Popover placement={popoverPlacement}>
+          <Dropdown.Menu
+            aria-label="Seleccionar Calidad"
+            selectionMode="single"
+            selectedKeys={new Set([currentQuality.toString()])}
+            onAction={(key) => onSelectQuality(Number(key))}>
+            {qualityOptions.map((q) => (
+              <Dropdown.Item key={q.index.toString()} id={q.index.toString()} textValue={q.label}>
+                <Label>{q.label}</Label>
+                <Dropdown.ItemIndicator />
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Menu>
+        </Dropdown.Popover>
       </Dropdown>
     </div>
   );

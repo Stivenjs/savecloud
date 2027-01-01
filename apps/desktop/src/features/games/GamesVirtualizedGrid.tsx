@@ -1,6 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { cn } from "@heroui/react";
 import type { ConfiguredGame } from "@app-types/config";
 import type { GameStats, SteamAppdetailsMediaResult } from "@services/tauri";
 import { GameCard } from "@features/games/GameCard";
@@ -207,7 +206,7 @@ export const GamesVirtualizedGrid = memo(function GamesVirtualizedGrid({
           paddingBottom: `${bottomPadding}px`,
           ...(layout === "list" ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : {}),
         }}
-        className={cn(getGridClass(layout, cardOrientation))}>
+        className={getGridClass(layout, cardOrientation)}>
         {visibleItems.map(({ item: game, index }) => (
           <div
             key={game.id}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, CardBody, Input, Tooltip, Chip, Switch, Progress, Spinner } from "@heroui/react";
+import { Button, Card, Chip, InputGroup, ProgressBar, Spinner, Switch, TextField, Tooltip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   FileJson,
@@ -64,7 +64,7 @@ export function SourceInstallSettingsCard(props: Props) {
 
   return (
     <Card className="shadow-sm">
-      <CardBody className="gap-5 p-5">
+      <Card.Content className="gap-5 p-5">
         {/* Header */}
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
@@ -76,7 +76,7 @@ export function SourceInstallSettingsCard(props: Props) {
           </div>
           {props.sources.length > 0 && (
             <div className="flex shrink-0 flex-col items-end gap-1">
-              <Chip size="sm" variant="flat" color="primary" className="h-5 text-[10px]">
+              <Chip size="sm" variant="soft" color="accent" className="h-5 text-[10px]">
                 {t("settings.sourceInstall.sourcesStats", { count: props.sources.length })}
               </Chip>
               <span className="text-[10px] text-default-400">
@@ -101,16 +101,14 @@ export function SourceInstallSettingsCard(props: Props) {
             {props.verifiedSourcesStatus ? (
               <Chip
                 size="sm"
-                variant="flat"
-                color={props.verifiedSourcesStatus.allInstalled ? "success" : "primary"}
-                startContent={
-                  props.verifiedSourcesStatus.allInstalled ? (
-                    <CheckCircle2 size={12} className="ml-1" />
-                  ) : (
-                    <Sparkles size={12} className="ml-1" />
-                  )
-                }
+                variant="soft"
+                color={props.verifiedSourcesStatus.allInstalled ? "success" : "accent"}
                 className="h-5 text-[10px]">
+                {props.verifiedSourcesStatus.allInstalled ? (
+                  <CheckCircle2 size={12} className="ml-1" />
+                ) : (
+                  <Sparkles size={12} className="ml-1" />
+                )}
                 {props.verifiedSourcesStatus.allInstalled
                   ? t("settings.sourceInstall.verifiedSourcesAllInstalled")
                   : t("settings.sourceInstall.verifiedSourcesInstalledCount", {
@@ -143,7 +141,7 @@ export function SourceInstallSettingsCard(props: Props) {
                 <Chip
                   key={name}
                   size="sm"
-                  variant="flat"
+                  variant="soft"
                   className="h-5 border border-default-200/60 bg-default-100/70 text-[10px] text-default-700">
                   {name}
                 </Chip>
@@ -153,12 +151,11 @@ export function SourceInstallSettingsCard(props: Props) {
             <div className="pt-1 flex items-center justify-between gap-3">
               <Button
                 size="sm"
-                color="primary"
-                variant={props.verifiedSourcesStatus?.allInstalled ? "flat" : "solid"}
-                isLoading={props.sourcesBusy}
+                variant={props.verifiedSourcesStatus?.allInstalled ? "secondary" : "primary"}
+                isPending={props.sourcesBusy}
                 onPress={props.onInstallVerifiedSources}
-                startContent={!props.sourcesBusy && <ShieldCheck size={14} />}
                 className="h-8 text-xs font-medium px-4">
+                {props.sourcesBusy ? <Spinner size="sm" color="current" /> : <ShieldCheck size={14} />}
                 {props.verifiedSourcesStatus?.allInstalled
                   ? t("settings.sourceInstall.reinstallVerifiedSourcesButton")
                   : t("settings.sourceInstall.installVerifiedSourcesButton")}
@@ -179,21 +176,20 @@ export function SourceInstallSettingsCard(props: Props) {
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
-              variant="flat"
-              isLoading={props.sourcesBusy}
+              variant="tertiary"
+              isPending={props.sourcesBusy}
               onPress={props.onImportFile}
-              startContent={!props.sourcesBusy && <FileJson size={13} />}
               className="h-8 text-xs">
+              {props.sourcesBusy ? <Spinner size="sm" color="current" /> : <FileJson size={13} />}
               {t("settings.sourceInstall.importFileButton")}
             </Button>
             <Button
               size="sm"
-              variant="flat"
-              color="secondary"
-              isLoading={props.sourcesBusy}
+              variant="secondary"
+              isPending={props.sourcesBusy}
               onPress={props.onImportBatch}
-              startContent={!props.sourcesBusy && <Files size={13} />}
               className="h-8 text-xs">
+              {props.sourcesBusy ? <Spinner size="sm" color="current" /> : <Files size={13} />}
               {t("settings.sourceInstall.importBatchButton")}
             </Button>
           </div>
@@ -207,42 +203,42 @@ export function SourceInstallSettingsCard(props: Props) {
               {t("settings.sourceInstall.remoteSourcesTitle")}
             </span>
             {props.remoteSources.length > 0 && (
-              <Chip size="sm" variant="flat" color="secondary" className="h-5 text-[10px]">
+              <Chip size="sm" variant="soft" color="accent" className="h-5 text-[10px]">
                 {props.remoteSources.length}
               </Chip>
             )}
           </div>
           <div className="flex gap-2">
-            <Input
-              size="sm"
-              placeholder="https://example.com/catalog.json"
+            <TextField
               value={props.remoteSourceUrl}
-              onValueChange={props.onRemoteSourceUrlChange}
+              onChange={props.onRemoteSourceUrlChange}
               isDisabled={props.sourcesBusy}
-              startContent={<Plus size={13} className="shrink-0 text-default-400" />}
-              classNames={{
-                input: "text-xs",
-                inputWrapper: "h-9",
-              }}
-            />
+              aria-label={t("settings.sourceInstall.remoteSourcesTitle")}
+              className="flex-1">
+              <InputGroup className="h-9">
+                <InputGroup.Prefix>
+                  <Plus size={13} className="shrink-0 text-default-400" />
+                </InputGroup.Prefix>
+                <InputGroup.Input placeholder="https://example.com/catalog.json" className="text-xs" />
+              </InputGroup>
+            </TextField>
             <Button
               size="sm"
-              variant="flat"
-              color="secondary"
-              isLoading={props.sourcesBusy}
+              variant="secondary"
+              isPending={props.sourcesBusy}
               isDisabled={!props.remoteSourceUrl.trim()}
               onPress={props.onRegisterRemoteSource}
               className="h-9 shrink-0 px-4 text-xs font-medium">
+              {props.sourcesBusy && <Spinner size="sm" color="current" />}
               {t("settings.sourceInstall.addButton")}
             </Button>
             <Button
               size="sm"
-              color="primary"
-              variant="flat"
-              isLoading={props.sourcesBusy}
+              variant="secondary"
+              isPending={props.sourcesBusy}
               onPress={props.onSyncRemoteSources}
-              startContent={<RefreshCw size={13} />}
               className="h-9 shrink-0 px-4 text-xs font-medium">
+              {props.sourcesBusy ? <Spinner size="sm" color="current" /> : <RefreshCw size={13} />}
               {t("settings.sourceInstall.syncAllButton")}
             </Button>
           </div>
@@ -251,23 +247,23 @@ export function SourceInstallSettingsCard(props: Props) {
             <div className="rounded-xl border border-default-200 bg-default-50/80 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <Spinner size="sm" color="primary" />
+                  <Spinner size="sm" color="accent" />
                   <span className="font-semibold text-default-800">
                     {t("sources.sync.title", { defaultValue: "Sincronizando fuentes" })}
                   </span>
                 </div>
                 {sourcesSyncProgress && sourcesSyncProgress.totalSources > 0 ? (
-                  <Chip size="sm" variant="flat" color="primary" className="h-5 text-[10px] font-medium tabular-nums">
+                  <Chip size="sm" variant="soft" color="accent" className="h-5 text-[10px] font-medium tabular-nums">
                     {sourcesSyncProgress.currentIndex} / {sourcesSyncProgress.totalSources} (
                     {Math.round((sourcesSyncProgress.currentIndex / sourcesSyncProgress.totalSources) * 100)}%)
                   </Chip>
                 ) : (
-                  <Chip size="sm" variant="flat" color="default" className="h-5 text-[10px] font-medium">
+                  <Chip size="sm" variant="soft" color="default" className="h-5 text-[10px] font-medium">
                     {t("sources.sync.starting", { defaultValue: "Iniciando…" })}
                   </Chip>
                 )}
               </div>
-              <Progress
+              <ProgressBar
                 size="sm"
                 isIndeterminate={!sourcesSyncProgress || sourcesSyncProgress.totalSources === 0}
                 value={
@@ -275,12 +271,12 @@ export function SourceInstallSettingsCard(props: Props) {
                     ? (sourcesSyncProgress.currentIndex / sourcesSyncProgress.totalSources) * 100
                     : 0
                 }
-                aria-label={t("sources.sync.title", { defaultValue: "Sincronizando fuentes" })}
-                classNames={{
-                  track: "h-1.5 bg-default-200/60",
-                  indicator: "bg-primary",
-                }}
-              />
+                color="accent"
+                aria-label={t("sources.sync.title", { defaultValue: "Sincronizando fuentes" })}>
+                <ProgressBar.Track className="h-1.5 bg-default-200/60">
+                  <ProgressBar.Fill className="bg-primary" />
+                </ProgressBar.Track>
+              </ProgressBar>
               <div className="flex items-center justify-between gap-2 text-xs">
                 <p
                   key={
@@ -329,11 +325,10 @@ export function SourceInstallSettingsCard(props: Props) {
                       <Button
                         isIconOnly
                         size="sm"
-                        variant="light"
-                        color={source.enabled ? "success" : "default"}
+                        variant="ghost"
                         isDisabled={props.sourcesBusy || isDeleting}
                         onPress={() => props.onToggleRemoteSourceEnabled(source.id, !source.enabled)}
-                        className="h-7 w-7 min-w-0 shrink-0"
+                        className={`h-7 w-7 min-w-0 shrink-0 ${source.enabled ? "text-success" : "text-default-500"}`}
                         aria-label={
                           source.enabled
                             ? t("settings.sourceInstall.pauseRemoteAria")
@@ -342,26 +337,25 @@ export function SourceInstallSettingsCard(props: Props) {
                         <Power size={13} />
                       </Button>
 
-                      <Tooltip
-                        content={
-                          isDeleting
+                      <Tooltip delay={300}>
+                        <Tooltip.Trigger>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="danger-soft"
+                            isPending={isDeleting}
+                            isDisabled={props.sourcesBusy || isDeleting}
+                            onPress={() => props.onDeleteRemoteSource(source.id)}
+                            className="h-7 w-7 min-w-0 shrink-0"
+                            aria-label={t("settings.sourceInstall.deleteRemoteTooltip")}>
+                            {isDeleting ? <Spinner size="sm" color="current" /> : <Trash2 size={13} />}
+                          </Button>
+                        </Tooltip.Trigger>
+                        <Tooltip.Content placement="left">
+                          {isDeleting
                             ? t("settings.sourceInstall.deleting")
-                            : t("settings.sourceInstall.deleteRemoteTooltip")
-                        }
-                        placement="left"
-                        delay={300}>
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="light"
-                          color="danger"
-                          isLoading={isDeleting}
-                          isDisabled={props.sourcesBusy || isDeleting}
-                          onPress={() => props.onDeleteRemoteSource(source.id)}
-                          className="h-7 w-7 min-w-0 shrink-0"
-                          aria-label={t("settings.sourceInstall.deleteRemoteTooltip")}>
-                          {!isDeleting && <Trash2 size={13} />}
-                        </Button>
+                            : t("settings.sourceInstall.deleteRemoteTooltip")}
+                        </Tooltip.Content>
                       </Tooltip>
                     </div>
                   );
@@ -388,13 +382,12 @@ export function SourceInstallSettingsCard(props: Props) {
               {props.onExportAllSources && (
                 <Button
                   size="sm"
-                  variant="flat"
-                  color="primary"
-                  isLoading={props.exportingAllSources}
+                  variant="secondary"
+                  isPending={props.exportingAllSources}
                   isDisabled={props.sourcesBusy || props.exportingAllSources || props.sources.length === 0}
                   onPress={props.onExportAllSources}
-                  startContent={!props.exportingAllSources && <FileDown size={13} />}
                   className="h-7 text-[11px] px-2.5 font-medium">
+                  {props.exportingAllSources ? <Spinner size="sm" color="current" /> : <FileDown size={13} />}
                   {props.exportingAllSources
                     ? t("settings.sourceInstall.exporting")
                     : t("settings.sourceInstall.exportAllButton")}
@@ -429,8 +422,13 @@ export function SourceInstallSettingsCard(props: Props) {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-medium text-default-800">{source.name}</p>
                         {displayUrl && (
-                          <Tooltip content={displayUrl} placement="bottom" delay={500}>
-                            <p className="mt-0.5 truncate text-[10px] text-default-400 cursor-default">{displayUrl}</p>
+                          <Tooltip delay={500}>
+                            <Tooltip.Trigger>
+                              <p className="mt-0.5 truncate text-[10px] text-default-400 cursor-default">
+                                {displayUrl}
+                              </p>
+                            </Tooltip.Trigger>
+                            <Tooltip.Content placement="bottom">{displayUrl}</Tooltip.Content>
                           </Tooltip>
                         )}
                       </div>
@@ -438,7 +436,7 @@ export function SourceInstallSettingsCard(props: Props) {
                       {/* Downloads count badge */}
                       <Chip
                         size="sm"
-                        variant="flat"
+                        variant="soft"
                         className={`h-5 shrink-0 text-[10px] transition-opacity ${
                           isHovered && !isDeleting && !isExporting ? "opacity-0" : "opacity-100"
                         }`}>
@@ -452,50 +450,48 @@ export function SourceInstallSettingsCard(props: Props) {
                         }`}>
                         {/* Export single source button */}
                         {props.onExportSource && (
-                          <Tooltip
-                            content={
-                              isExporting
+                          <Tooltip delay={300}>
+                            <Tooltip.Trigger>
+                              <Button
+                                isIconOnly
+                                size="sm"
+                                variant="ghost"
+                                isPending={isExporting}
+                                isDisabled={isDeleting || isExporting || props.sourcesBusy}
+                                onPress={() => props.onExportSource?.(source.id, source.name)}
+                                className="h-7 w-7 min-w-0 shrink-0 text-default-500 hover:text-default-800"
+                                aria-label={`${t("settings.sourceInstall.exportSourceTooltip")} ${source.name}`}>
+                                {isExporting ? <Spinner size="sm" color="current" /> : <FileDown size={13} />}
+                              </Button>
+                            </Tooltip.Trigger>
+                            <Tooltip.Content placement="left">
+                              {isExporting
                                 ? t("settings.sourceInstall.exporting")
-                                : t("settings.sourceInstall.exportSourceTooltip")
-                            }
-                            placement="left"
-                            delay={300}>
-                            <Button
-                              isIconOnly
-                              size="sm"
-                              variant="light"
-                              color="default"
-                              isLoading={isExporting}
-                              isDisabled={isDeleting || isExporting || props.sourcesBusy}
-                              onPress={() => props.onExportSource?.(source.id, source.name)}
-                              className="h-7 w-7 min-w-0 shrink-0 text-default-500 hover:text-default-800"
-                              aria-label={`${t("settings.sourceInstall.exportSourceTooltip")} ${source.name}`}>
-                              {!isExporting && <FileDown size={13} />}
-                            </Button>
+                                : t("settings.sourceInstall.exportSourceTooltip")}
+                            </Tooltip.Content>
                           </Tooltip>
                         )}
 
                         {/* Delete button */}
-                        <Tooltip
-                          content={
-                            isDeleting
+                        <Tooltip delay={300}>
+                          <Tooltip.Trigger>
+                            <Button
+                              isIconOnly
+                              size="sm"
+                              variant="danger-soft"
+                              isPending={isDeleting}
+                              isDisabled={isDeleting || isExporting || props.sourcesBusy}
+                              onPress={() => props.onDeleteSource(source.id)}
+                              className="h-7 w-7 min-w-0 shrink-0"
+                              aria-label={`${t("settings.sourceInstall.deleteSourceTooltip")} ${source.name}`}>
+                              {isDeleting ? <Spinner size="sm" color="current" /> : <Trash2 size={13} />}
+                            </Button>
+                          </Tooltip.Trigger>
+                          <Tooltip.Content placement="left">
+                            {isDeleting
                               ? t("settings.sourceInstall.deleting")
-                              : t("settings.sourceInstall.deleteSourceTooltip")
-                          }
-                          placement="left"
-                          delay={300}>
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            variant="light"
-                            color="danger"
-                            isLoading={isDeleting}
-                            isDisabled={isDeleting || isExporting || props.sourcesBusy}
-                            onPress={() => props.onDeleteSource(source.id)}
-                            className="h-7 w-7 min-w-0 shrink-0"
-                            aria-label={`${t("settings.sourceInstall.deleteSourceTooltip")} ${source.name}`}>
-                            {!isDeleting && <Trash2 size={13} />}
-                          </Button>
+                              : t("settings.sourceInstall.deleteSourceTooltip")}
+                          </Tooltip.Content>
                         </Tooltip>
                       </div>
                     </div>
@@ -528,33 +524,24 @@ export function SourceInstallSettingsCard(props: Props) {
             <FolderOpen size={13} className="text-default-500" />
             <span className="text-xs font-medium text-default-600">{t("settings.sourceInstall.defaultDestTitle")}</span>
           </div>
-          <Input
-            size="sm"
-            placeholder="D:/Games/Downloads"
+          <TextField
             value={props.defaultDownloadDir}
-            onValueChange={props.onDefaultDownloadDirChange}
-            startContent={<FolderOpen size={13} className="shrink-0 text-default-400" />}
-            classNames={{
-              input: "text-xs",
-              inputWrapper: "h-9",
-            }}
-          />
+            onChange={props.onDefaultDownloadDirChange}
+            aria-label={t("settings.sourceInstall.defaultDestTitle")}>
+            <InputGroup className="h-9">
+              <InputGroup.Prefix>
+                <FolderOpen size={13} className="shrink-0 text-default-400" />
+              </InputGroup.Prefix>
+              <InputGroup.Input placeholder="D:/Games/Downloads" className="text-xs" />
+            </InputGroup>
+          </TextField>
           <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="flat"
-              onPress={props.onPickFolder}
-              startContent={<FolderOpen size={13} />}
-              className="h-8 text-xs">
+            <Button size="sm" variant="tertiary" onPress={props.onPickFolder} className="h-8 text-xs">
+              <FolderOpen size={13} />
               {t("settings.sourceInstall.pickFolderButton")}
             </Button>
-            <Button
-              size="sm"
-              color="primary"
-              variant="flat"
-              onPress={props.onSaveDefaultDir}
-              startContent={<Save size={13} />}
-              className="h-8 text-xs">
+            <Button size="sm" variant="secondary" onPress={props.onSaveDefaultDir} className="h-8 text-xs">
+              <Save size={13} />
               {t("settings.sourceInstall.savePathButton")}
             </Button>
           </div>
@@ -579,12 +566,17 @@ export function SourceInstallSettingsCard(props: Props) {
             <Switch
               size="sm"
               isSelected={props.autoExtractDownloads}
-              onValueChange={props.onAutoExtractDownloadsChange}
-              aria-label={t("settings.sourceInstall.autoExtractLabel")}
-            />
+              onChange={props.onAutoExtractDownloadsChange}
+              aria-label={t("settings.sourceInstall.autoExtractLabel")}>
+              <Switch.Content>
+                <Switch.Control>
+                  <Switch.Thumb />
+                </Switch.Control>
+              </Switch.Content>
+            </Switch>
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

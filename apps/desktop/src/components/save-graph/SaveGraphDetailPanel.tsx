@@ -1,4 +1,4 @@
-import { Card, CardBody } from "@heroui/react";
+import { Card } from "@heroui/react";
 import { CalendarClock, Gamepad2, Hash, Sparkles } from "lucide-react";
 import { formatRelativeDate } from "@utils/format";
 import type { SaveGraphNode } from "@app-types/saveGraph";
@@ -18,7 +18,7 @@ export function SaveGraphDetailPanel({ node, emptyLabel }: SaveGraphDetailPanelP
   if (!node) {
     return (
       <Card className="border border-divider bg-content1">
-        <CardBody className="space-y-3 p-5">
+        <Card.Content className="space-y-3 p-5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-default-500">
             {t("saveGraph.detail.title")}
           </p>
@@ -31,14 +31,14 @@ export function SaveGraphDetailPanel({ node, emptyLabel }: SaveGraphDetailPanelP
               <p className="text-sm leading-6 text-default-500">{emptyLabel}</p>
             </div>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
 
   return (
     <Card className="border border-divider bg-content1">
-      <CardBody className="space-y-4 p-5">
+      <Card.Content className="space-y-4 p-5">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/15 text-primary">
             <Gamepad2 size={18} />
@@ -86,7 +86,7 @@ export function SaveGraphDetailPanel({ node, emptyLabel }: SaveGraphDetailPanelP
             <Hash size={16} className="ml-auto shrink-0 text-default-400" />
           </div>
         ) : null}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

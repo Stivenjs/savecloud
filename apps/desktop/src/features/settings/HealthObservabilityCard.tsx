@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Select, SelectItem, Tooltip } from "@heroui/react";
+import { Button, Card, ListBox, Select, Spinner, Tooltip } from "@heroui/react";
 import { invoke } from "@services/tauri/invoke";
 import { emit } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -204,17 +204,20 @@ function SuggestionChip({
 }) {
   const isPassive = !action.actionKind || action.actionKind === "copy_diagnostic";
   return (
-    <Tooltip content={action.description} placement="top" delay={400}>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => onApply(action)}
-        className={`group inline-flex items-center gap-2 rounded-full border border-default-200 bg-default-50 px-3 py-1.5 text-[12px] font-medium text-default-700 transition active:translate-y-px hover:border-default-300 hover:bg-default-100 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-default-100/60 ${
-          isPassive ? "" : "ring-1 ring-emerald-500/0 hover:ring-emerald-500/30"
-        }`}>
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/70 transition group-hover:bg-emerald-500" />
-        <span>{action.title}</span>
-      </button>
+    <Tooltip delay={400}>
+      <Tooltip.Trigger>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onApply(action)}
+          className={`group inline-flex items-center gap-2 rounded-full border border-default-200 bg-default-50 px-3 py-1.5 text-[12px] font-medium text-default-700 transition active:translate-y-px hover:border-default-300 hover:bg-default-100 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-default-100/60 ${
+            isPassive ? "" : "ring-1 ring-emerald-500/0 hover:ring-emerald-500/30"
+          }`}>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/70 transition group-hover:bg-emerald-500" />
+          <span>{action.title}</span>
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Content placement="top">{action.description}</Tooltip.Content>
     </Tooltip>
   );
 }
@@ -321,7 +324,7 @@ export function HealthObservabilityCard() {
 
   return (
     <Card>
-      <CardBody className="gap-0 p-0">
+      <Card.Content className="gap-0 p-0">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-medium bg-default-100 text-default-500">
@@ -338,33 +341,40 @@ export function HealthObservabilityCard() {
                 {t("settings.health.window")}
               </span>
               <Select
-                size="sm"
                 aria-label={t("settings.health.windowSelectAria")}
-                selectedKeys={[remoteWindow]}
-                onSelectionChange={(keys) => {
-                  const v = Array.from(keys)[0];
-                  if (typeof v === "string") setRemoteWindow(v);
+                value={remoteWindow}
+                onChange={(key) => {
+                  if (key != null) setRemoteWindow(String(key));
                 }}
-                className="min-w-20"
-                classNames={{
-                  trigger: "h-7 min-h-7 bg-transparent shadow-none border-0 px-1",
-                  value: "font-mono text-[12px]",
-                }}>
-                {REMOTE_WINDOWS.map((w) => (
-                  <SelectItem key={w} textValue={w}>
-                    {w}
-                  </SelectItem>
-                ))}
+                className="min-w-20">
+                <Select.Trigger className="h-7 min-h-7 bg-transparent shadow-none border-0 px-1">
+                  <Select.Value className="font-mono text-[12px]" />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
+                    {REMOTE_WINDOWS.map((w) => (
+                      <ListBox.Item key={w} id={w} textValue={w}>
+                        {w}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
               </Select>
             </div>
             <Button
               size="sm"
-              variant="flat"
+              variant="tertiary"
               isIconOnly
-              isLoading={isFetching && !isLoading}
+              isPending={isFetching && !isLoading}
               aria-label={t("settings.health.refreshAria")}
               onPress={() => void refetch()}>
-              <RefreshCw size={15} strokeWidth={1.5} />
+              {isFetching && !isLoading ? (
+                <Spinner size="sm" color="current" />
+              ) : (
+                <RefreshCw size={15} strokeWidth={1.5} />
+              )}
             </Button>
           </div>
         </header>
@@ -379,7 +389,8 @@ export function HealthObservabilityCard() {
           <div className="flex flex-col items-start gap-3 px-5 py-6 text-sm text-danger">
             <span className="font-medium">{t("settings.health.loadError")}</span>
             <span className="text-default-500">{getUnknownErrorMessage(error, t("errors.unexpected"))}</span>
-            <Button size="sm" variant="flat" onPress={() => void refetch()} startContent={<RotateCw size={14} />}>
+            <Button size="sm" variant="tertiary" onPress={() => void refetch()}>
+              <RotateCw size={14} />
               {t("settings.health.retry")}
             </Button>
           </div>
@@ -725,27 +736,16 @@ export function HealthObservabilityCard() {
 
             <section className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
               <div className="flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  variant="flat"
-                  color="primary"
-                  startContent={<RotateCw size={14} strokeWidth={1.7} />}
-                  isLoading={restartBusy}
-                  onPress={() => void handleRestart()}>
+                <Button size="sm" variant="secondary" isPending={restartBusy} onPress={() => void handleRestart()}>
+                  {restartBusy ? <Spinner size="sm" color="current" /> : <RotateCw size={14} strokeWidth={1.7} />}
                   {t("settings.health.restartWs")}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="flat"
-                  startContent={<FileText size={14} strokeWidth={1.7} />}
-                  onPress={() => void openDebugLog()}>
+                <Button size="sm" variant="tertiary" onPress={() => void openDebugLog()}>
+                  <FileText size={14} strokeWidth={1.7} />
                   {t("settings.health.openLog")}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="light"
-                  startContent={<Copy size={14} strokeWidth={1.7} />}
-                  onPress={() => void handleCopy()}>
+                <Button size="sm" variant="ghost" onPress={() => void handleCopy()}>
+                  <Copy size={14} strokeWidth={1.7} />
                   {t("settings.health.copyDiagnostic")}
                 </Button>
               </div>
@@ -767,7 +767,7 @@ export function HealthObservabilityCard() {
             </section>
           </>
         )}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

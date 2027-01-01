@@ -55,6 +55,12 @@
           "path": "$APPDATA/**"
         },
         {
+          "path": "$DATA/SaveCloud/**"
+        },
+        {
+          "path": "$CONFIG/SaveCloud/**"
+        },
+        {
           "path": "$LOCALDATA/**"
         },
         {

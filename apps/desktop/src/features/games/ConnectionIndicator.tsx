@@ -16,7 +16,7 @@ export function ConnectionIndicator({ status, error, onRetry }: ConnectionIndica
 
   const config = {
     connecting: {
-      icon: <Spinner size="sm" color="primary" />,
+      icon: <Spinner size="sm" color="accent" />,
       label: t("library.connection.connecting"),
       className: "text-default-500",
     },

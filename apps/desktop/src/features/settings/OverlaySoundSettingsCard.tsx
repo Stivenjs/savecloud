@@ -5,7 +5,7 @@
  */
 
 import { useState, useCallback, useRef } from "react";
-import { Button, Card, CardBody, Slider, Switch } from "@heroui/react";
+import { Button, Card, Slider, Spinner, Switch } from "@heroui/react";
 import { Volume2, LayoutGrid } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useOverlaySoundSettings } from "@hooks/useOverlaySoundSettings";
@@ -118,7 +118,7 @@ export function OverlaySoundSettingsCard() {
 
   return (
     <Card>
-      <CardBody className="gap-5">
+      <Card.Content className="gap-5">
         {/* Cabecera con Switch de Sonido */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -137,10 +137,15 @@ export function OverlaySoundSettingsCard() {
           </div>
           <Switch
             isSelected={enabled}
-            onValueChange={handleToggleEnabled}
+            onChange={handleToggleEnabled}
             isDisabled={isLoading || isSavingSound}
-            aria-label={t("settings.overlaySound.enableSound", "Activar sonido del overlay")}
-          />
+            aria-label={t("settings.overlaySound.enableSound", "Activar sonido del overlay")}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
 
         {/* Fila de controles: Slider de volumen y botón de prueba */}
@@ -154,7 +159,6 @@ export function OverlaySoundSettingsCard() {
               <span className="font-mono font-medium text-foreground">{volumePercentage}%</span>
             </div>
             <Slider
-              size="sm"
               step={1}
               minValue={0}
               maxValue={100}
@@ -163,17 +167,22 @@ export function OverlaySoundSettingsCard() {
               onChangeEnd={handleSliderChangeEnd}
               isDisabled={!enabled || isLoading}
               aria-label={t("settings.overlaySound.volume", "Volumen")}
-              className="max-w-full"
-            />
+              className="max-w-full">
+              <Slider.Track>
+                <Slider.Fill />
+                <Slider.Thumb />
+              </Slider.Track>
+            </Slider>
           </div>
 
           <Button
             size="sm"
-            variant="flat"
+            variant="tertiary"
             onPress={handleTestSound}
             isDisabled={!enabled || currentVolume === 0}
-            isLoading={isPlayingTest}
+            isPending={isPlayingTest}
             className="shrink-0 font-medium cursor-pointer">
+            {isPlayingTest && <Spinner size="sm" color="current" />}
             {t("settings.overlaySound.testButton", "Probar sonido")}
           </Button>
         </div>
@@ -231,7 +240,7 @@ export function OverlaySoundSettingsCard() {
             ))}
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

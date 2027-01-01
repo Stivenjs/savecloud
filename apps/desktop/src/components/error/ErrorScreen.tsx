@@ -20,7 +20,7 @@ export function ErrorScreen({ message }: ErrorScreenProps) {
         </pre>
       )}
 
-      <Button color="primary" onPress={() => window.location.reload()}>
+      <Button variant="primary" onPress={() => window.location.reload()}>
         {t("errors.reloadApp")}
       </Button>
     </div>
