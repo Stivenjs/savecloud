@@ -208,11 +208,28 @@ impl HosterNavigationPolicy {
             return true;
         }
 
-        // Permitir redirección final directa a un archivo comprimido/imagen en un nodo CDN del hoster.
+        // Permitir redirección final directa a un archivo comprimido/imagen en un nodo CDN del hoster,
+        // o a un endpoint firmado de descarga CDN (`/download/...`, `/uploads/users/...`) que
+        // entregue el nombre real vía `Content-Disposition` (p. ej. nodos rotativos como `dl.gsledge.xyz`),
+        // siempre que no tenga extensión peligrosa ni pertenezca a un dominio publicitario/privado.
         let lower_path = url.path().to_ascii_lowercase();
-        SAFE_ARCHIVE_EXTENSIONS
+        if DANGEROUS_DOWNLOAD_EXTENSIONS
             .iter()
             .any(|ext| lower_path.ends_with(ext))
+        {
+            return false;
+        }
+        if SAFE_ARCHIVE_EXTENSIONS
+            .iter()
+            .any(|ext| lower_path.ends_with(ext))
+        {
+            return true;
+        }
+
+        let is_signed_cdn_download_path =
+            (lower_path.starts_with("/download/") && lower_path.len() > "/download/".len() + 8)
+                || lower_path.starts_with("/uploads/users/");
+        is_signed_cdn_download_path
     }
 
     /// Valida que la descarga capturada en `on_download` sea segura y no adware/malware de un anuncio.
@@ -489,5 +506,20 @@ mod tests {
         let unknown_ad = Url::parse("https://dvwztnx4ab3fl.cloudfront.net/?tzwvd=1728256").ok();
         assert!(!unknown_ad.as_ref().is_some_and(|u| policy.is_script_allowed(u)));
         assert!(!unknown_ad.as_ref().is_some_and(|u| policy.is_first_party_host(u)));
+    }
+
+    #[test]
+    fn rotated_cdn_download_paths_are_allowed_unless_dangerous_or_ad_domain() {
+        let target = Url::parse("https://akirabox.com/Z9dzBKqQlGk1/file").ok();
+        let policy = HosterNavigationPolicy::for_target_url(target.as_ref().unwrap_or_else(|| unreachable!()));
+
+        let rotated_cdn = Url::parse("https://dl.gsledge.xyz/download/ag1.eyJjIjoiTV9EMnY1In0.sig").ok();
+        assert!(rotated_cdn.as_ref().is_some_and(|u| policy.is_navigation_allowed(u)));
+
+        let dangerous_dl = Url::parse("https://dl.gsledge.xyz/download/FakeInstaller.msi").ok();
+        assert!(!dangerous_dl.as_ref().is_some_and(|u| policy.is_navigation_allowed(u)));
+
+        let fake_ad_popup = Url::parse("https://file-link-jm0pn.i4k4ifly.store/F9zp2cAK/qo6lh2").ok();
+        assert!(!fake_ad_popup.as_ref().is_some_and(|u| policy.is_navigation_allowed(u)));
     }
 }
