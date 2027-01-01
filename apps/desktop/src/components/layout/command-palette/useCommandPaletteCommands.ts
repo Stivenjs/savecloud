@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { History, LayoutGrid, Library, Search, Settings, ShieldAlert, Users } from "lucide-react";
+import { HardDrive, History, LayoutGrid, Library, Search, Settings, ShieldAlert, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatGameDisplayName } from "@utils/gameImage";
 import { openOrFocusSettingsWindow } from "@/windows/settingsWindow";
@@ -92,6 +92,18 @@ export function useCommandPaletteCommands({
         icon: Settings,
         action: () => {
           void openOrFocusSettingsWindow();
+          onClose();
+        },
+      },
+      {
+        type: "nav",
+        id: "nav-storage",
+        title: t("commandPalette.navStorageTitle", "Gestor de Almacenamiento"),
+        subtitle: t("commandPalette.navStorageSubtitle", "Espacio en discos, mover juegos y limpiar backups"),
+        category: "navigation",
+        icon: HardDrive,
+        action: () => {
+          void openOrFocusSettingsWindow({ initialTab: "storage" });
           onClose();
         },
       },

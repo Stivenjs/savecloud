@@ -1,6 +1,6 @@
 import { useState, lazy, Suspense, useEffect, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { Tabs } from "@heroui/react";
+import { Card, Skeleton, Tabs } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   AppWindow,
@@ -10,6 +10,7 @@ import {
   DownloadSimple,
   Flask,
   GameController,
+  HardDrive,
   Monitor,
   PuzzlePiece,
   User,
@@ -108,6 +109,43 @@ const TorrentSettingsCardLazy = lazy(() =>
 const GameExitSyncCardLazy = lazy(() =>
   import("@features/settings/GameExitSyncCard").then((m) => ({ default: m.GameExitSyncCard }))
 );
+const StorageManagerSectionLazy = lazy(() =>
+  import("@features/storage/StorageManagerSection").then((m) => ({ default: m.StorageManagerSection }))
+);
+
+function StorageTabSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-1.5">
+          <Skeleton className="h-5 w-48 rounded-md" />
+          <Skeleton className="h-3.5 w-72 rounded-md" />
+        </div>
+        <Skeleton className="h-8 w-24 rounded-lg" />
+      </div>
+      <div className="flex gap-2">
+        <Skeleton className="h-9 w-28 rounded-xl" />
+        <Skeleton className="h-9 w-28 rounded-xl" />
+      </div>
+      <Card className="bg-content1 sc-elevated">
+        <Card.Content className="gap-4 p-5">
+          <Skeleton className="h-10 w-64 rounded-xl" />
+          <Skeleton className="h-3.5 w-full rounded-full" />
+          <div className="flex gap-4">
+            <Skeleton className="h-3 w-24 rounded" />
+            <Skeleton className="h-3 w-24 rounded" />
+            <Skeleton className="h-3 w-24 rounded" />
+          </div>
+        </Card.Content>
+      </Card>
+      <div className="space-y-2">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-16 w-full rounded-xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const SETTINGS_TABS: Array<{
   key: SettingsTabKey;
@@ -123,6 +161,7 @@ const SETTINGS_TABS: Array<{
   { key: "emulators", label: "Emuladores", icon: <GameController size={18} weight="light" className="opacity-90" /> },
   { key: "gamepad", label: "Mando", icon: <GameController size={18} weight="light" className="opacity-90" /> },
   { key: "plugins", label: "Plugins", icon: <PuzzlePiece size={18} weight="light" className="opacity-90" /> },
+  { key: "storage", label: "Almacenamiento", icon: <HardDrive size={18} weight="light" className="opacity-90" /> },
   { key: "updates", label: "Versiones", icon: <ArrowsClockwise size={18} weight="light" className="opacity-90" /> },
   { key: "advanced", label: "Avanzado", icon: <Flask size={18} weight="light" className="opacity-90" /> },
 ];
@@ -428,6 +467,12 @@ export function SettingsPage({ compactWindowMode = false, initialSelectedTab = n
         return (
           <Suspense fallback={<PluginsTabSkeleton />}>
             <PluginsSettingsSectionLazy />
+          </Suspense>
+        );
+      case "storage":
+        return (
+          <Suspense fallback={<StorageTabSkeleton />}>
+            <StorageManagerSectionLazy />
           </Suspense>
         );
       case "updates":

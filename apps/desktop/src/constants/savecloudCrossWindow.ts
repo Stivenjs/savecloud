@@ -16,6 +16,7 @@ const VALID_SETTINGS_TAB_KEYS = new Set<SettingsTabKey>([
   "emulators",
   "gamepad",
   "plugins",
+  "storage",
   "updates",
   "advanced",
 ]);

@@ -13,6 +13,7 @@ export type SettingsTabKey =
   | "emulators"
   | "gamepad"
   | "plugins"
+  | "storage"
   | "updates"
   | "advanced";
 
@@ -69,6 +70,8 @@ export function SettingsSidebar({ tabs, selectedTab, onSelectTab }: SettingsSide
         return t("settings.tabs.gamepad");
       case "plugins":
         return t("settings.tabs.plugins");
+      case "storage":
+        return t("settings.tabs.storage");
       case "updates":
         return t("settings.tabs.updates");
       case "advanced":

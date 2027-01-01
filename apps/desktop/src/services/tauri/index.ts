@@ -21,3 +21,19 @@ export * from "./emulators.service";
 export * from "./plugins.service";
 export * from "./clips.service";
 export * from "./trash.service";
+export {
+  STORAGE_MOVE_PROGRESS_EVENT,
+  getStorageOverview,
+  moveGameToDisk,
+  cancelGameMove,
+  cleanupGameBackups,
+  cleanupAppCache,
+  type StorageDriveInfo,
+  type StorageGameItem,
+  type StorageOverview,
+  type MoveGameToDiskParams,
+  type MoveGameResult,
+  type StorageCleanupBackupsResult,
+  type StorageMovePhase,
+  type StorageMoveProgressEvent,
+} from "./storage.service";

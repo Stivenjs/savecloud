@@ -22,6 +22,7 @@ mod sqlite;
 mod steam;
 mod steam_cache;
 mod steam_catalog;
+mod storage_manager;
 mod streaming;
 mod system;
 mod time;
