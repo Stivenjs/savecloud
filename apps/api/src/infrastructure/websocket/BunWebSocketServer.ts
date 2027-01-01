@@ -8,6 +8,7 @@ import type { FastifyInstance, InjectOptions } from "fastify";
 import type { AccessSessionRepository } from "@domain/ports/AccessSessionRepository";
 import type { CloudInviteRepository } from "@domain/ports/CloudInviteRepository";
 import type { ConnectionRepository } from "@domain/ports/ConnectionRepository";
+import type { SystemTelemetryProvider } from "@domain/ports/SystemTelemetryProvider";
 import type { FastifyWebSocketNotifier } from "@infrastructure/websocket/FastifyWebSocketNotifier";
 import { ApplicationError } from "@application/errors/ApplicationError";
 import { BroadcastActivityUseCase } from "@application/use-cases/BroadcastActivityUseCase";
@@ -17,8 +18,14 @@ import {
   type AuthenticatedRequestIdentity,
 } from "@application/use-cases/AuthenticateRequestCredential";
 
-/** Rutas que la API publica para conexiones WebSocket. */
+/** Rutas que la API publica para conexiones WebSocket de presencia. */
 const WEBSOCKET_PATHS = new Set(["/", "/ws", "/dev", "/dev/ws"]);
+/** Rutas dedicadas al streaming en tiempo real de telemetría y logs (solo API Key de host). */
+const OBSERVABILITY_WS_PATHS = new Set(["/observability/stream", "/dev/observability/stream"]);
+/** Intervalo de push de métricas de sistema y API para suscriptores de observabilidad. */
+const OBSERVABILITY_METRICS_INTERVAL_MS = 2000;
+/** Intervalo de push de salud de servicios dependientes para suscriptores de observabilidad. */
+const OBSERVABILITY_SERVICES_INTERVAL_MS = 10000;
 /** Duración de los registros de conexión en el repositorio. */
 const CONNECTION_TTL_SECONDS = 24 * 60 * 60;
 /** Agrupa los cambios frecuentes de actividad para reducir escrituras de presencia. */
@@ -28,6 +35,8 @@ const PONG_MESSAGE = '{"type":"PONG"}';
 
 /** Contexto persistente asociado a un socket WebSocket de Bun. */
 export interface BunWsSocketData {
+  /** Canal lógico del socket: presencia normal o streaming de observabilidad. */
+  channel: "presence" | "observability";
   /** Identificador único de esta conexión. */
   connectionId: string;
   /** Usuario autenticado durante el handshake. */
@@ -66,6 +75,10 @@ export interface StartBunServerOptions {
   cloudInviteRepository?: CloudInviteRepository;
   /** Repositorio requerido para verificar tokens de sesión. */
   accessSessionRepository?: AccessSessionRepository;
+  /** Proveedor opcional de telemetría del sistema y logs en tiempo real. */
+  systemTelemetryProvider?: SystemTelemetryProvider;
+  /** Función opcional para resumir métricas HTTP en la ventana solicitada. */
+  summarizeHttpMetrics?: (window: string) => object;
 }
 
 /** Estado de juego que se persiste para que las consultas de presencia lo reflejen. */
@@ -131,11 +144,11 @@ function broadcastActivity(
     });
 }
 
-/** Valida la credencial compartida con el hook HTTP y requiere un usuario para el socket. */
+/** Valida la credencial compartida con el hook HTTP y devuelve identidad + modo de autenticación. */
 async function authenticateWebSocketUpgrade(
   request: Request,
   accessSessionRepository?: AccessSessionRepository
-): Promise<{ userId: string; deviceId?: string } | null> {
+): Promise<{ userId: string; deviceId?: string; authMode: AuthenticatedRequestIdentity["authMode"] } | null> {
   const headers = request.headers;
   let identity: AuthenticatedRequestIdentity | null;
   try {
@@ -153,10 +166,11 @@ async function authenticateWebSocketUpgrade(
     throw error;
   }
 
-  if (!identity?.userId) return null;
+  if (!identity) return null;
   return {
-    userId: identity.userId,
+    userId: identity.userId ?? "host",
     deviceId: headers.get("x-device-id")?.trim() || undefined,
+    authMode: identity.authMode,
   };
 }
 
@@ -205,8 +219,17 @@ async function handleHttpRoute(
  * @param options Puerto, adaptadores de persistencia, autenticación y notificación.
  */
 export async function startBunServer(options: StartBunServerOptions): Promise<void> {
-  const { port, host, app, connectionRepository, webSocketNotifier, cloudInviteRepository, accessSessionRepository } =
-    options;
+  const {
+    port,
+    host,
+    app,
+    connectionRepository,
+    webSocketNotifier,
+    cloudInviteRepository,
+    accessSessionRepository,
+    systemTelemetryProvider,
+    summarizeHttpMetrics,
+  } = options;
   const bunApi = (globalThis as unknown as { Bun?: typeof import("bun") }).Bun;
   if (!bunApi) throw new Error("[BunWebSocketServer] Bun runtime no detectado en el entorno global.");
 
@@ -214,6 +237,7 @@ export async function startBunServer(options: StartBunServerOptions): Promise<vo
 
   const connectionOperations = new Map<string, Promise<void>>();
   const pendingActivities = new Map<string, PendingActivity>();
+  const observabilityCleanups = new Map<string, () => void>();
   const activityBroadcaster =
     connectionRepository && webSocketNotifier && cloudInviteRepository
       ? new BroadcastActivityUseCase(cloudInviteRepository, connectionRepository, webSocketNotifier)
@@ -235,17 +259,42 @@ export async function startBunServer(options: StartBunServerOptions): Promise<vo
       const isWebSocketUpgrade = request.headers.get("upgrade")?.toLowerCase() === "websocket";
 
       if (isWebSocketUpgrade) {
-        if (!WEBSOCKET_PATHS.has(url.pathname)) {
+        const isObservabilityStream = OBSERVABILITY_WS_PATHS.has(url.pathname);
+        if (!isObservabilityStream && !WEBSOCKET_PATHS.has(url.pathname)) {
           return new Response("Not Found", { status: 404 });
         }
 
         const identity = await authenticateWebSocketUpgrade(request, accessSessionRepository);
         if (!identity) return new Response("No autorizado.", { status: 401 });
 
+        if (isObservabilityStream) {
+          if (identity.authMode !== "api-key") {
+            return new Response("Solo el anfitrión de la nube puede acceder a observabilidad.", { status: 403 });
+          }
+          if (!systemTelemetryProvider) {
+            return new Response("Telemetría de sistema no habilitada.", { status: 503 });
+          }
+          const upgraded = server.upgrade(request, {
+            data: {
+              channel: "observability",
+              connectionId: crypto.randomUUID(),
+              userId: identity.userId,
+              deviceId: identity.deviceId,
+            },
+          });
+          return upgraded ? undefined : new Response("No se pudo actualizar la conexión.", { status: 400 });
+        }
+
+        if (!request.headers.get("x-user-id")?.trim() && identity.authMode === "api-key") {
+          return new Response("No autorizado.", { status: 401 });
+        }
+
         const upgraded = server.upgrade(request, {
           data: {
+            channel: "presence",
             connectionId: crypto.randomUUID(),
-            ...identity,
+            userId: identity.userId,
+            deviceId: identity.deviceId,
           },
         });
         return upgraded ? undefined : new Response("No se pudo actualizar la conexión.", { status: 400 });
@@ -257,7 +306,72 @@ export async function startBunServer(options: StartBunServerOptions): Promise<vo
     websocket: {
       perMessageDeflate: true,
       open(socket) {
-        const { connectionId, userId, deviceId } = socket.data;
+        const { channel, connectionId, userId, deviceId } = socket.data;
+        if (channel === "observability" && systemTelemetryProvider) {
+          const safeSend = (payload: object): void => {
+            try {
+              socket.send(JSON.stringify(payload));
+            } catch {
+              // Socket ya cerrado; la limpieza correrá en close().
+            }
+          };
+
+          const pushMetricsAndApi = (): void => {
+            safeSend({
+              type: "SYSTEM_METRICS",
+              data: systemTelemetryProvider.getSystemMetrics(),
+            });
+            if (summarizeHttpMetrics) {
+              safeSend({
+                type: "API_SUMMARY",
+                data: {
+                  ...summarizeHttpMetrics("15m"),
+                  websocket: {
+                    activeConnections: webSocketNotifier?.getActiveConnectionCount() ?? 0,
+                    scope: "api_process",
+                  },
+                },
+              });
+            }
+          };
+
+          const pushServices = (): void => {
+            void systemTelemetryProvider
+              .getServicesHealth(false)
+              .then((snapshot) => {
+                safeSend({
+                  type: "SERVICE_HEALTH",
+                  data: snapshot,
+                });
+              })
+              .catch(() => undefined);
+          };
+
+          // Backfill inicial inmediato al conectar.
+          pushMetricsAndApi();
+          pushServices();
+          safeSend({
+            type: "LOG_BACKFILL",
+            entries: systemTelemetryProvider.getRecentLogs(150),
+          });
+
+          const unsubscribeLogs = systemTelemetryProvider.subscribeLogs((entry) => {
+            safeSend({
+              type: "LOG_ENTRY",
+              entry,
+            });
+          });
+          const metricsTimer = setInterval(pushMetricsAndApi, OBSERVABILITY_METRICS_INTERVAL_MS);
+          const servicesTimer = setInterval(pushServices, OBSERVABILITY_SERVICES_INTERVAL_MS);
+
+          observabilityCleanups.set(connectionId, () => {
+            clearInterval(metricsTimer);
+            clearInterval(servicesTimer);
+            unsubscribeLogs();
+          });
+          return;
+        }
+
         webSocketNotifier?.registerSocket(connectionId, socket, userId);
 
         if (connectionRepository) {
@@ -280,6 +394,17 @@ export async function startBunServer(options: StartBunServerOptions): Promise<vo
 
         if (payload.action === "ping") {
           socket.send(PONG_MESSAGE);
+          return;
+        }
+        if (socket.data.channel === "observability") {
+          if (payload.action === "refresh_services" && systemTelemetryProvider) {
+            void systemTelemetryProvider
+              .getServicesHealth(true)
+              .then((snapshot) => {
+                socket.send(JSON.stringify({ type: "SERVICE_HEALTH", data: snapshot }));
+              })
+              .catch(() => undefined);
+          }
           return;
         }
         if (payload.action !== "broadcast" || !connectionRepository) return;
@@ -310,7 +435,16 @@ export async function startBunServer(options: StartBunServerOptions): Promise<vo
         pendingActivities.set(connectionId, { value: activity, timer });
       },
       close(socket) {
-        const { connectionId } = socket.data;
+        const { channel, connectionId } = socket.data;
+        if (channel === "observability") {
+          const cleanup = observabilityCleanups.get(connectionId);
+          if (cleanup) {
+            observabilityCleanups.delete(connectionId);
+            cleanup();
+          }
+          return;
+        }
+
         webSocketNotifier?.unregisterSocket(connectionId);
         const pending = pendingActivities.get(connectionId);
         if (pending) {
