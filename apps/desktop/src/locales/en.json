@@ -2344,6 +2344,7 @@
       "navigating": "Connecting to hoster…",
       "turnstile": "Solving Cloudflare Turnstile…",
       "turnstile_solved": "Verification passed",
+      "manual_verification": "Complete verification in the opened window…",
       "waiting_download": "Waiting for download link…",
       "resolved": "Direct download link acquired…"
     },

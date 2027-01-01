@@ -2344,6 +2344,7 @@
       "navigating": "Conectando con el hoster…",
       "turnstile": "Resolviendo Cloudflare Turnstile…",
       "turnstile_solved": "Verificación completada",
+      "manual_verification": "Completa la verificación en la ventana abierta…",
       "waiting_download": "Buscando enlace de descarga…",
       "resolved": "Enlace directo obtenido…"
     },

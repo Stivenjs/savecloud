@@ -7,6 +7,7 @@ mod filekeeper;
 mod fuckingfast;
 mod gofile;
 mod html_utils;
+mod interactive_fallback;
 mod mediafire;
 mod onefichier;
 mod pixeldrain;
@@ -16,6 +17,9 @@ mod vikingfile;
 pub mod error;
 
 use std::borrow::Cow;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use reqwest::Client;
 use tauri::AppHandle;
@@ -23,6 +27,56 @@ use tauri::AppHandle;
 use crate::network::{get_hoster_download_client, DownloadProfile, ProfilePreset};
 
 pub use error::HosterError;
+
+/// Tiempo durante el cual un hoster donde Scrapling falló salta directo a la ventana interactiva.
+const SCRAPLING_FAILURE_COOLDOWN: Duration = Duration::from_secs(30 * 60);
+
+static SCRAPLING_COOLDOWN: OnceLock<Mutex<HashMap<String, Instant>>> = OnceLock::new();
+
+fn cooldown_key_for_uri(uri: &str) -> Option<String> {
+    let parsed = reqwest::Url::parse(uri).ok()?;
+    let host = parsed.host_str()?;
+    let root = interactive_fallback::extract_registrable_domain(host);
+    (!root.is_empty()).then_some(root)
+}
+
+fn is_scrapling_in_cooldown(uri: &str) -> bool {
+    let Some(key) = cooldown_key_for_uri(uri) else {
+        return false;
+    };
+    let map = SCRAPLING_COOLDOWN.get_or_init(|| Mutex::new(HashMap::new()));
+    let Ok(mut guard) = map.lock() else {
+        return false;
+    };
+    match guard.get(&key) {
+        Some(&failed_at) if failed_at.elapsed() < SCRAPLING_FAILURE_COOLDOWN => true,
+        Some(_) => {
+            guard.remove(&key);
+            false
+        }
+        None => false,
+    }
+}
+
+fn record_scrapling_failure(uri: &str) {
+    let Some(key) = cooldown_key_for_uri(uri) else {
+        return;
+    };
+    let map = SCRAPLING_COOLDOWN.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(mut guard) = map.lock() {
+        guard.insert(key, Instant::now());
+    }
+}
+
+fn clear_scrapling_cooldown(uri: &str) {
+    let Some(key) = cooldown_key_for_uri(uri) else {
+        return;
+    };
+    let map = SCRAPLING_COOLDOWN.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(mut guard) = map.lock() {
+        guard.remove(&key);
+    }
+}
 
 /// Resultado de resolver una URI: URL efectiva y perfil para el GET de descarga.
 pub struct ResolvedDownload<'a> {
@@ -88,31 +142,91 @@ pub async fn resolve_download_url_with_client_and_progress<'a>(
     {
         Ok(res) => Ok(res),
         Err(e) => {
+            let user_cancelled = cancel_flag
+                .as_ref()
+                .is_some_and(|f| f.load(std::sync::atomic::Ordering::Relaxed));
+            if user_cancelled {
+                return Err(e);
+            }
+
             if let Some(app) = app {
-                log::info!(
-                    "Hoster resolution failed: {:?}. Attempting Scrapling fallback for: {}",
-                    e,
-                    uri
-                );
-                match crate::sources::commands::fetch::run_scrapling_fetch_with_progress(
-                    app,
-                    uri,
-                    cancel_flag,
-                    on_event,
-                ) {
-                    Ok(stdout) => {
-                        let trimmed = stdout.trim();
-                        if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
-                            log::info!("Scrapling successfully resolved download URL: {}", trimmed);
-                            return Ok(ResolvedDownload {
-                                url: Cow::Owned(trimmed.to_string()),
-                                download_profile: ProfilePreset::Passthrough.build(),
-                                file_name_hint: None,
-                            });
+                let mut scrapling_cancelled = false;
+                if is_scrapling_in_cooldown(uri) {
+                    log::info!(
+                        "Scrapling en cooldown para {} (falló recientemente). Saltando directo a ventana interactiva.",
+                        uri
+                    );
+                } else {
+                    log::info!(
+                        "Hoster resolution failed: {:?}. Attempting Scrapling fallback for: {}",
+                        e,
+                        uri
+                    );
+                    match crate::sources::commands::fetch::run_scrapling_fetch_with_progress(
+                        app,
+                        uri,
+                        cancel_flag.clone(),
+                        on_event.clone(),
+                    ) {
+                        Ok(stdout) => {
+                            let trimmed = stdout.trim();
+                            if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
+                                clear_scrapling_cooldown(uri);
+                                log::info!(
+                                    "Scrapling successfully resolved download URL: {}",
+                                    trimmed
+                                );
+                                return Ok(ResolvedDownload {
+                                    url: Cow::Owned(trimmed.to_string()),
+                                    download_profile: ProfilePreset::Passthrough.build(),
+                                    file_name_hint: None,
+                                });
+                            }
+                            record_scrapling_failure(uri);
+                        }
+                        Err(scrapling_err) => {
+                            log::error!("Scrapling resolution failed: {}", scrapling_err);
+                            scrapling_cancelled = scrapling_err.contains("stopped_by_user");
+                            if !scrapling_cancelled {
+                                record_scrapling_failure(uri);
+                            }
                         }
                     }
-                    Err(scrapling_err) => {
-                        log::error!("Scrapling resolution failed: {}", scrapling_err);
+                }
+
+                let cancelled_after_scrapling = scrapling_cancelled
+                    || cancel_flag
+                        .as_ref()
+                        .is_some_and(|f| f.load(std::sync::atomic::Ordering::Relaxed));
+
+                if !cancelled_after_scrapling {
+                    log::info!(
+                        "Automatic resolution failed for {}. Opening interactive Webview fallback...",
+                        uri
+                    );
+                    match interactive_fallback::resolve_via_interactive_webview(
+                        app,
+                        uri,
+                        cancel_flag,
+                        on_event,
+                    )
+                    .await
+                    {
+                        Ok(capture) => {
+                            log::info!(
+                                "Interactive Webview resolved download URL: {}",
+                                capture.url
+                            );
+                            return Ok(ResolvedDownload {
+                                url: Cow::Owned(capture.url),
+                                download_profile: ProfilePreset::Passthrough.build(),
+                                file_name_hint: capture.file_name_hint,
+                            });
+                        }
+                        Err(manual_err) => {
+                            log::warn!("Interactive Webview fallback failed: {:?}", manual_err);
+                            return Err(manual_err);
+                        }
                     }
                 }
             }
