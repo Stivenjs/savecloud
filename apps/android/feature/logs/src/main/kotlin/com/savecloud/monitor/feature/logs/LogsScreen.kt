@@ -53,9 +53,9 @@ import com.savecloud.monitor.core.designsystem.LogLevelBadge
 import com.savecloud.monitor.core.designsystem.SaveCloudTheme
 import com.savecloud.monitor.core.model.ServerLogEntry
 import com.savecloud.monitor.core.model.ServerLogLevel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 private enum class LogFilter(val label: String) {
     ALL("Todos"),
@@ -98,7 +98,11 @@ fun LogsScreen(
     val listState = rememberLazyListState()
     LaunchedEffect(filteredLogs.size, paused) {
         if (!paused && filteredLogs.isNotEmpty()) {
-            listState.animateScrollToItem(filteredLogs.lastIndex)
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val nearBottom = lastVisible >= (filteredLogs.size - 4).coerceAtLeast(0)
+            if (nearBottom || listState.firstVisibleItemIndex == 0) {
+                listState.scrollToItem(filteredLogs.lastIndex)
+            }
         }
     }
 
@@ -234,7 +238,11 @@ fun LogsScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(items = filteredLogs, key = { it.id }) { entry ->
+                items(
+                    items = filteredLogs,
+                    key = { it.id },
+                    contentType = { "log_item" },
+                ) { entry ->
                     val expanded = expandedId == entry.id
                     LogItemRow(
                         entry = entry,
@@ -324,7 +332,8 @@ private fun LogItemRow(
     }
 }
 
-private fun formatTime(tsMs: Long): String {
-    val sdf = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
-    return sdf.format(Date(tsMs))
-}
+private val LOG_TIME_FORMATTER: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(ZoneId.systemDefault())
+
+private fun formatTime(tsMs: Long): String =
+    LOG_TIME_FORMATTER.format(Instant.ofEpochMilli(tsMs))

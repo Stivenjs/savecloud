@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -328,9 +329,11 @@ private fun TelemetryHistoryCard(state: DashboardState) {
                 )
             }
         } else {
+            val cpuPoints = remember(state.history) { state.history.map { it.cpuPercent } }
+            val ramPoints = remember(state.history) { state.history.map { it.ramPercent } }
             LiveSparklineChart(
-                cpuPoints = state.history.map { it.cpuPercent },
-                ramPoints = state.history.map { it.ramPercent },
+                cpuPoints = cpuPoints,
+                ramPoints = ramPoints,
             )
         }
     }
