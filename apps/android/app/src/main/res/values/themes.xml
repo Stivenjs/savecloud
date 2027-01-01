@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SaveCloudMonitor" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#111111</item>
+    </style>
+</resources>

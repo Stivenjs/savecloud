@@ -10,6 +10,8 @@ import { createPresignS3Client, createS3Client, getBucketName } from "@infrastru
 import { createS3EventQueueClient, enqueueS3Events, ensureS3EventQueue } from "@infrastructure/queue/s3EventQueue";
 import { FastifyWebSocketNotifier } from "@infrastructure/websocket/FastifyWebSocketNotifier";
 import { startBunServer } from "@infrastructure/websocket/BunWebSocketServer";
+import { DefaultSystemTelemetryProvider } from "@infrastructure/observability/serviceHealthChecker";
+import { summarizeHttpMetrics } from "@infrastructure/observability/httpMetricsStore";
 import { ensurePostgresNotificationSchema } from "@infrastructure/persistence/PostgresNotificationStore";
 import { ensurePostgresSaveFileIndexSchema } from "@infrastructure/persistence/PostgresSaveFileIndexRepository";
 import { ensurePostgresCloudInviteSchema } from "@infrastructure/persistence/PostgresCloudInviteRepository";
@@ -197,7 +199,8 @@ async function initializeStorage(
 async function startServer(
   app: Awaited<ReturnType<typeof buildApp>>,
   stores: ReturnType<typeof createApiStores>,
-  webSocketNotifier: FastifyWebSocketNotifier
+  webSocketNotifier: FastifyWebSocketNotifier,
+  systemTelemetryProvider: DefaultSystemTelemetryProvider
 ): Promise<void> {
   const port = Number(process.env.PORT) || DEFAULT_SERVER_PORT;
   const host = DEFAULT_SERVER_HOST;
@@ -213,6 +216,8 @@ async function startServer(
       webSocketNotifier,
       cloudInviteRepository: stores.cloudInviteRepository,
       accessSessionRepository: stores.accessSessionRepository,
+      systemTelemetryProvider,
+      summarizeHttpMetrics,
     });
     return;
   }
@@ -271,15 +276,23 @@ async function main(): Promise<void> {
     throw error;
   }
 
+  const systemTelemetryProvider = new DefaultSystemTelemetryProvider({
+    pingDatabase: database ? () => database`SELECT 1` : undefined,
+    s3Endpoint: optionalEnv("S3_ENDPOINT"),
+    sqsEndpoint: optionalEnv("SQS_ENDPOINT"),
+  });
+  systemTelemetryProvider.installConsoleCapture();
+
   const webSocketNotifier = new FastifyWebSocketNotifier(stores.connectionRepository);
   const app = await buildApp({
     ...stores,
     getActiveWebSocketConnectionCount: () => webSocketNotifier.getActiveConnectionCount(),
     webSocketNotifier,
+    systemTelemetryProvider,
     processS3Events: createS3EventProcessor(queue),
   });
 
-  await startServer(app, stores, webSocketNotifier);
+  await startServer(app, stores, webSocketNotifier, systemTelemetryProvider);
 }
 
 main().catch((error: unknown) => {

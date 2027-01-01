@@ -11,6 +11,7 @@ import type { CloudInviteRepository } from "@domain/ports/CloudInviteRepository"
 import type { NotificationRepository } from "@domain/ports/NotificationRepository";
 import type { SteamSeedRepository } from "@domain/ports/SteamSeedRepository";
 import type { WebSocketNotifier } from "@domain/ports/WebSocketNotifier";
+import type { SystemTelemetryProvider } from "@domain/ports/SystemTelemetryProvider";
 import { recordHttpMetric, summarizeHttpMetrics } from "@infrastructure/observability/httpMetricsStore";
 import { shouldIgnoreHttpObservation } from "@infrastructure/observability/httpRoutePolicy";
 import type { GameInventoryRepository } from "@domain/ports/GameInventoryRepository";
@@ -47,6 +48,7 @@ export interface AppDependencies {
   connectionRepository?: ConnectionRepository;
   webSocketNotifier?: WebSocketNotifier;
   getActiveWebSocketConnectionCount?: () => number;
+  systemTelemetryProvider?: SystemTelemetryProvider;
   processS3Events?: (
     events: import("@application/use-cases/ProcessS3EventUseCase").ProcessS3EventInput[]
   ) => Promise<void>;
@@ -130,7 +132,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     },
   });
 
-  registerHttpMetricsHooks(app, loggingConfig.requestLoggingEnabled);
+  registerHttpMetricsHooks(app, loggingConfig.requestLoggingEnabled, deps.systemTelemetryProvider);
   registerApiKeyAuthHook(app, process.env.API_KEY, deps.accessSessionRepository);
   await registerAuthRoutes(app, {
     accessSessionRepository: deps.accessSessionRepository,
@@ -178,14 +180,34 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     }
   );
 
-  await registerObservabilityRoutes(app, summarizeHttpMetrics, deps.getActiveWebSocketConnectionCount);
+  await registerObservabilityRoutes(
+    app,
+    summarizeHttpMetrics,
+    deps.getActiveWebSocketConnectionCount,
+    deps.systemTelemetryProvider
+  );
 
   return app;
 }
 
-function registerHttpMetricsHooks(app: FastifyInstance, requestLoggingEnabled: boolean): void {
+function registerHttpMetricsHooks(
+  app: FastifyInstance,
+  requestLoggingEnabled: boolean,
+  systemTelemetryProvider?: SystemTelemetryProvider
+): void {
   app.addHook("onRequest", async (request: FastifyRequest) => {
     request._scMetricsStartNs = process.hrtime.bigint();
+  });
+
+  app.addHook("onError", async (request: FastifyRequest, _reply: FastifyReply, error: Error) => {
+    systemTelemetryProvider?.appendLog({
+      level: "error",
+      source: "http",
+      message: `${request.method} ${(request.url ?? "").split("?")[0] ?? ""} -> ${error.message}`,
+      metadata: {
+        name: error.name,
+      },
+    });
   });
 
   app.addHook("onResponse", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -213,6 +235,22 @@ function registerHttpMetricsHooks(app: FastifyInstance, requestLoggingEnabled: b
     }
 
     if (ignoreObservation) return;
+
+    if (systemTelemetryProvider && !path.startsWith("/observability")) {
+      const status = reply.statusCode;
+      const level = status >= 500 ? "error" : status >= 400 ? "warn" : "info";
+      systemTelemetryProvider.appendLog({
+        level,
+        source: "http",
+        message: `${request.method} ${routeTemplate ?? path} ${status} (${durationMs.toFixed(1)} ms)`,
+        metadata: {
+          method: request.method,
+          route: routeTemplate ?? path,
+          statusCode: status,
+          durationMs: Number(durationMs.toFixed(2)),
+        },
+      });
+    }
 
     recordHttpMetric({
       method: request.method,
