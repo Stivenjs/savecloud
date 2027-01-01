@@ -120,11 +120,11 @@ export function GameClipsModal({ isOpen, onClose, game }: GameClipsModalProps) {
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg" scroll="inside">
-        <Modal.Dialog className="sm:max-w-3xl bg-content1 border border-default-200/80 shadow-2xl backdrop-blur-xl text-foreground">
+        <Modal.Dialog className="sm:max-w-3xl bg-content1 sc-overlay-elevated backdrop-blur-xl text-foreground">
           <Modal.CloseTrigger className="top-3.5 right-3.5 z-50 text-default-400 hover:text-foreground hover:bg-default-100 active:scale-95" />
-          <Modal.Header className="flex items-center justify-between gap-4 mr-2 border-b border-default-200/60 pb-3 pr-12">
+          <Modal.Header className="flex flex-row items-center justify-between gap-4 border-b border-divider pb-3 pr-10">
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <div className="size-9 rounded-xl bg-content2 flex items-center justify-center text-foreground shrink-0">
                 <Film size={18} />
               </div>
               <div className="min-w-0 flex-1">
@@ -143,7 +143,7 @@ export function GameClipsModal({ isOpen, onClose, game }: GameClipsModalProps) {
               isPending={isUploading}
               isDisabled={isUploading}
               onPress={handleUpload}
-              className="font-semibold shadow-md shadow-primary/20 shrink-0 mr-4">
+              className="font-semibold shrink-0">
               {isUploading ? <Spinner size="sm" color="current" /> : <Plus size={16} />}
               {t("library.uploadClip")}
             </Button>
@@ -157,7 +157,7 @@ export function GameClipsModal({ isOpen, onClose, game }: GameClipsModalProps) {
               </div>
             ) : clips.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-                <div className="size-16 rounded-2xl bg-default-100 border border-default-200 flex items-center justify-center text-default-400 mb-3 shadow-inner">
+                <div className="size-16 rounded-2xl bg-content2 flex items-center justify-center text-default-400 mb-3">
                   <Video size={28} />
                 </div>
                 <h3 className="text-sm font-semibold text-foreground mb-1">{t("library.clipsModal.emptyTitle")}</h3>

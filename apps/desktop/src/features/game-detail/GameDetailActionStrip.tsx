@@ -1,26 +1,39 @@
-import { Calendar, CloudCheck } from "lucide-react";
+import type { ReactNode } from "react";
+import { CalendarBlank, Clock, CloudCheck, HardDrive } from "@phosphor-icons/react";
 import { formatBytes, formatPlaytime, formatRelativeDate } from "@utils/format";
 import { useGameSessionDuration } from "@store/GameSessionStore";
 import type { GameStats } from "@services/tauri";
 import { GameDetailActions, type GameDetailActionsProps } from "./GameDetailActions";
 import { useTranslation } from "react-i18next";
 
-function StatTile({ label, value }: { label: string; value: string }) {
+function StatTile({ icon, label, value }: { icon?: ReactNode; label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0.5 min-w-0">
-      <span className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-default-400 truncate">{label}</span>
-      <span className="text-[0.8125rem] font-semibold tabular-nums text-foreground leading-tight truncate">
-        {value}
-      </span>
+    <div className="flex items-center gap-2 min-w-0">
+      {icon ? <span className="shrink-0 text-default-400">{icon}</span> : null}
+      <div className="flex flex-col gap-0.5 min-w-0">
+        <span className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-default-400 truncate">
+          {label}
+        </span>
+        <span className="text-[0.8125rem] font-semibold tabular-nums text-foreground leading-tight truncate">
+          {value}
+        </span>
+      </div>
     </div>
   );
 }
 
 export interface GameDetailActionStripProps extends GameDetailActionsProps {
   stats: GameStats | null;
+  /** Canal RGB extraído del arte del juego (ej. "180, 92, 64") para teñir sutilmente la barra. */
+  ambientRgb?: string | null;
 }
 
-export function GameDetailActionStrip({ stats, isGameRunning, ...actionsProps }: GameDetailActionStripProps) {
+export function GameDetailActionStrip({
+  stats,
+  ambientRgb,
+  isGameRunning,
+  ...actionsProps
+}: GameDetailActionStripProps) {
   const { t } = useTranslation();
   const { formattedDuration } = useGameSessionDuration({
     gameId: stats?.gameId,
@@ -41,42 +54,61 @@ export function GameDetailActionStrip({ stats, isGameRunning, ...actionsProps }:
   }
 
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div
+      className="sticky top-2 z-30 flex flex-col gap-4 rounded-2xl bg-content1/85 px-4 py-3 backdrop-blur-xl sc-elevated transition-colors lg:flex-row lg:items-center lg:justify-between"
+      style={
+        ambientRgb
+          ? {
+              backgroundImage: `linear-gradient(120deg, rgba(${ambientRgb}, 0.12) 0%, transparent 55%)`,
+            }
+          : undefined
+      }>
       <GameDetailActions isGameRunning={isGameRunning} {...actionsProps} />
       {hasMeta && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
           {isGameRunning && (
             <div className="flex items-center gap-2">
               <span className="relative flex size-2 shrink-0">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-success" />
               </span>
               <div className="flex flex-col gap-0.5 min-w-0">
-                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
+                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-success">
                   {t("library.detail.inSession", { defaultValue: "En sesión" })}
                 </span>
-                <span className="text-[0.8125rem] font-semibold tabular-nums text-emerald-500 leading-tight">
+                <span className="text-[0.8125rem] font-semibold tabular-nums text-success leading-tight">
                   {formattedDuration}
                 </span>
               </div>
             </div>
           )}
 
-          <StatTile label={t("library.localSize")} value={formatBytes(stats!.localSizeBytes)} />
-          <StatTile label={t("library.playtime")} value={formatPlaytime(stats!.playtimeSeconds)} />
+          <StatTile
+            icon={<Clock size={15} weight="light" />}
+            label={t("library.playtime")}
+            value={formatPlaytime(stats!.playtimeSeconds)}
+          />
+
+          <StatTile
+            icon={<HardDrive size={15} weight="light" />}
+            label={t("library.localSize")}
+            value={formatBytes(stats!.localSizeBytes)}
+          />
 
           {stats!.localLastModified && (
-            <div className="flex items-start gap-1.5">
-              <Calendar size={13} className="mt-0.75 shrink-0 text-default-300" strokeWidth={1.5} />
-              <StatTile label={t("library.modified")} value={formatRelativeDate(stats!.localLastModified)} />
-            </div>
+            <StatTile
+              icon={<CalendarBlank size={15} weight="light" />}
+              label={t("library.modified")}
+              value={formatRelativeDate(stats!.localLastModified)}
+            />
           )}
 
           {stats!.cloudLastModified && (
-            <div className="flex items-start gap-1.5">
-              <CloudCheck size={13} className="mt-0.75 shrink-0 text-default-300" strokeWidth={1.5} />
-              <StatTile label={t("library.cloud")} value={formatRelativeDate(stats!.cloudLastModified)} />
-            </div>
+            <StatTile
+              icon={<CloudCheck size={15} weight="light" className="text-success" />}
+              label={t("library.cloud")}
+              value={formatRelativeDate(stats!.cloudLastModified)}
+            />
           )}
         </div>
       )}

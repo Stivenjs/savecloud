@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { Button } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { Play, RefreshCw } from "lucide-react";
+import { ArrowsClockwise, CloudArrowUp, Play } from "@phosphor-icons/react";
+import { useAmbientColor } from "@hooks/useAmbientColor";
 import type { ConfiguredGame } from "@app-types/config";
 import { useNavigate } from "react-router-dom";
 import { GamesFilters } from "@features/games/GamesFilters";
@@ -177,6 +178,13 @@ export function GamesPage() {
     [filteredGames, spotlightGameId]
   );
   const ambientArtworkUrls = useMemo(() => getAmbientArtworkUrls(spotlightGame), [spotlightGame]);
+  const spotlightAmbientColor = useAmbientColor(bigPictureConsole ? [] : ambientArtworkUrls);
+
+  const unsyncedGames = useMemo(() => {
+    if (!hasSyncConfig || unsyncedGameIds.length === 0) return [];
+    const unsyncedSet = new Set(unsyncedGameIds.map((id) => id.trim().toLowerCase()));
+    return filteredGames.filter((game) => unsyncedSet.has(game.id.trim().toLowerCase()));
+  }, [hasSyncConfig, unsyncedGameIds, filteredGames]);
 
   useEffect(() => {
     setLibraryAmbientArtworkUrls(bigPictureConsole ? [] : ambientArtworkUrls);
@@ -304,7 +312,7 @@ export function GamesPage() {
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
         <p className="text-danger">{error}</p>
         <Button variant="primary" onPress={() => refetch?.()}>
-          <RefreshCw size={18} />
+          <ArrowsClockwise size={18} weight="light" />
           {t("common.retry")}
         </Button>
       </div>
@@ -569,15 +577,58 @@ export function GamesPage() {
         <motion.div
           layout={bigPictureConsole ? "position" : false}
           transition={{ layout: layoutShiftTransition }}
-          className={`flex flex-col ${bigPictureConsole ? "gap-5" : "gap-6"} ${!bigPictureConsole ? "mt-6 sm:mt-8" : ""}`}>
+          className={`relative flex flex-col ${bigPictureConsole ? "gap-5" : "gap-8"} ${!bigPictureConsole ? "mt-6 sm:mt-8" : ""}`}>
+          {!bigPictureConsole && spotlightAmbientColor ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[52vh] transition-opacity duration-700"
+              style={{
+                background: `radial-gradient(ellipse 80% 60% at 45% 0%, rgba(${spotlightAmbientColor.rgb}, 0.18) 0%, rgba(${spotlightAmbientColor.rgb}, 0.06) 45%, transparent 78%)`,
+              }}
+            />
+          ) : null}
+
+          {/* Hero Spotlight primero (estructura tipo Steam / Xbox / Epic Home) */}
+          {spotlightGame ? (
+            <section
+              aria-label={t("library.featuredAria")}
+              className="relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(15rem,0.75fr)] lg:items-end">
+              <div className="min-w-0">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-default-400">
+                  {t("library.featuredEyebrow")}
+                </p>
+                <GameCard
+                  game={spotlightGame}
+                  featured
+                  priority
+                  isGameRunning={!!runningSessionStartTimes[spotlightGame.id.trim().toLowerCase()]}
+                />
+              </div>
+              <div className="hidden rounded-2xl bg-content1/70 p-5 backdrop-blur-md sc-elevated lg:flex lg:flex-col lg:gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-default-400">
+                    {t("library.featuredPlaytime")}
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                    {spotlightGame.playtimeSeconds
+                      ? formatPlaytime(spotlightGame.playtimeSeconds)
+                      : t("library.featuredReady")}
+                  </p>
+                </div>
+                <p className="max-w-xs text-xs leading-relaxed text-default-500">{t("library.featuredHint")}</p>
+              </div>
+            </section>
+          ) : null}
+
+          {/* Estante horizontal 1: Continuar jugando */}
           {recentlyPlayedGames.length > 0 ? (
-            <section className="space-y-3" aria-label={t("library.continuePlayingTitle")}>
+            <section className="relative z-10 space-y-3" aria-label={t("library.continuePlayingTitle")}>
               <div className="flex items-center gap-2">
-                <Play size={17} className="fill-primary text-primary" aria-hidden="true" />
+                <Play size={17} weight="fill" className="text-primary" aria-hidden="true" />
                 <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                   {t("library.continuePlayingTitle")}
                 </h2>
-                <span className="text-xs tabular-nums text-default-500">
+                <span className="text-xs font-mono tabular-nums text-default-400">
                   {t("library.continuePlayingCount", { count: recentlyPlayedGames.length })}
                 </span>
               </div>
@@ -595,33 +646,51 @@ export function GamesPage() {
               </div>
             </section>
           ) : null}
-          {spotlightGame ? (
+
+          {/* Estante horizontal 2 (propio de SaveCloud): Guardados pendientes de sincronizar */}
+          {!bigPictureConsole && unsyncedGames.length > 0 ? (
             <section
-              aria-label={t("library.featuredAria")}
-              className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(15rem,0.75fr)] lg:items-end">
-              <div className="min-w-0">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                  {t("library.featuredEyebrow")}
-                </p>
-                <GameCard
-                  game={spotlightGame}
-                  featured
-                  priority
-                  isGameRunning={!!runningSessionStartTimes[spotlightGame.id.trim().toLowerCase()]}
-                />
+              className="relative z-10 space-y-3"
+              aria-label={t("library.unsyncedShelfTitle", "Pendientes de sincronizar")}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <CloudArrowUp size={18} weight="light" className="text-warning" aria-hidden="true" />
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                    {t("library.unsyncedShelfTitle", "Pendientes de sincronizar")}
+                  </h2>
+                  <span className="rounded-full bg-warning/15 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-warning">
+                    {unsyncedGames.length}
+                  </span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="bg-content2 text-xs font-semibold text-foreground hover:bg-content3"
+                  isDisabled={Boolean(syncing)}
+                  onPress={openSyncAllConfirm}>
+                  <CloudArrowUp size={15} weight="light" />
+                  {t("library.syncAll", "Sincronizar todos")}
+                </Button>
               </div>
-              <div className="hidden border-l border-default-200/60 py-2 pl-6 lg:block dark:border-white/10">
-                <p className="text-sm font-medium text-default-500">{t("library.featuredPlaytime")}</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-                  {spotlightGame.playtimeSeconds
-                    ? formatPlaytime(spotlightGame.playtimeSeconds)
-                    : t("library.featuredReady")}
-                </p>
-                <p className="mt-2 max-w-xs text-sm leading-relaxed text-default-500">{t("library.featuredHint")}</p>
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2">
+                {unsyncedGames.map((game) => (
+                  <div key={game.id} className="w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80">
+                    <GameCard
+                      game={game}
+                      orientation="horizontal"
+                      disableHeroTransition
+                      isUnsynced
+                      onSync={handleSyncOne}
+                      isSyncing={syncing === game.id || syncing === "all"}
+                      isGameRunning={Boolean(runningSessionStartTimes[game.id.trim().toLowerCase()])}
+                    />
+                  </div>
+                ))}
               </div>
             </section>
           ) : null}
-          <section className="space-y-3">
+
+          <section className="relative z-10 space-y-3">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
               <div>
                 <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">

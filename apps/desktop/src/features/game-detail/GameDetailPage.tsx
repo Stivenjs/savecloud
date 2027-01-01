@@ -13,6 +13,7 @@ import {
 import { pickCandidate, sourceCandidateKey } from "@utils/sourceMatch";
 import { useRegisterGlobalBack } from "@hooks/useRegisterGlobalBack";
 import { useLowPerformanceMode } from "@hooks/useLowPerformanceMode";
+import { useAmbientColor } from "@hooks/useAmbientColor";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -514,6 +515,13 @@ export function GameDetailPage() {
     [peerOffersHook.gameKey, displayName, game?.id, game?.imageUrl, steamAppId, t]
   );
 
+  const ambientColor = useAmbientColor([
+    game?.imageUrl,
+    libraryHeroFallbackUrl,
+    steamDetails?.headerImage,
+    mediaUrls[0],
+  ]);
+
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
@@ -538,251 +546,276 @@ export function GameDetailPage() {
   }
 
   return (
-    <div className="space-y-5 pb-4">
-      <GameDetailHero
-        mediaUrls={mediaUrls}
-        headerImage={steamDetails?.headerImage}
-        libraryHeroFallbackUrl={libraryHeroFallbackUrl}
-        customImageUrl={game.imageUrl}
-        videoUrl={videoUrl}
-        gameName={displayName}
-        editionLabel={game.editionLabel}
-        gameId={gameId}
-        isLoading={isLoading}
-        isCatalog={isSteamCatalogOnly}
-        disableSharedTransition={enteredWhileScrolled}
-        onBack={handleBackWithTransition}
-      />
+    <div className="relative space-y-5 pb-4">
+      {ambientColor ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[56vh] transition-opacity duration-700"
+          style={{
+            background: `radial-gradient(ellipse 85% 65% at 50% 0%, rgba(${ambientColor.rgb}, 0.22) 0%, rgba(${ambientColor.rgb}, 0.08) 45%, transparent 80%)`,
+          }}
+        />
+      ) : null}
 
-      {!hasSyncConfig ? <GameDetailSyncSetupBanner /> : null}
+      <div className="relative z-10 space-y-5">
+        <GameDetailHero
+          mediaUrls={mediaUrls}
+          headerImage={steamDetails?.headerImage}
+          libraryHeroFallbackUrl={libraryHeroFallbackUrl}
+          customImageUrl={game.imageUrl}
+          videoUrl={videoUrl}
+          gameName={displayName}
+          editionLabel={game.editionLabel}
+          gameId={gameId}
+          isLoading={isLoading}
+          isCatalog={isSteamCatalogOnly}
+          disableSharedTransition={enteredWhileScrolled}
+          onBack={handleBackWithTransition}
+        />
 
-      <GameDetailActionStrip
-        game={game}
-        stats={stats}
-        isGameRunning={isGameRunning}
-        isStartingPlay={isStartingPlay}
-        isUploadTooLarge={isUploadTooLarge}
-        isSyncing={isSyncing}
-        isDownloading={isDownloading}
-        isFullBackupUploading={fullBackupUploadingGameId === game.id}
-        isUploadingClip={isUploadingClip}
-        onPlay={isSteamCatalogOnly ? undefined : handlePlay}
-        onInstall={sourceCandidates && sourceCandidates.length > 0 ? handleInstallFromSources : undefined}
-        onOpenGraph={isSteamCatalogOnly ? undefined : handleOpenGraph}
-        onOpenFolder={isSteamCatalogOnly ? undefined : handleOpenFolder}
-        onEdit={isSteamCatalogOnly ? undefined : setGameToEdit}
-        onTorrent={isSteamCatalogOnly ? undefined : setGameForTorrent}
-        onSync={!isSteamCatalogOnly && hasSyncConfig ? handleSync : undefined}
-        onRecoverFromCloud={isSteamCatalogOnly ? undefined : (g) => setGameToRestoreBackup(g)}
-        onShare={!isSteamCatalogOnly && hasSyncConfig ? handleShare : undefined}
-        onUploadClip={!isSteamCatalogOnly ? handleUploadClip : undefined}
-        onOpenClips={!isSteamCatalogOnly ? setGameForClips : undefined}
-        onRemove={isSteamCatalogOnly ? undefined : handleRemove}
-        onRefreshDetails={steamAppId ? handleRefreshDetails : undefined}
-        onFullBackupUpload={!isSteamCatalogOnly && hasSyncConfig ? setGameToFullBackupConfirm : undefined}
-      />
+        {!hasSyncConfig ? <GameDetailSyncSetupBanner /> : null}
 
-      <GameDetailSourceHub
-        sourceCandidates={sourceCandidates}
-        isMatchingPending={isMatchingPending}
-        selectedSourceKey={selectedSourceKey}
-        onSelectSourceKey={setSelectedSourceKey}
-        onInstall={handleInstallFromSources}
-      />
+        <GameDetailActionStrip
+          game={game}
+          stats={stats}
+          ambientRgb={ambientColor?.rgb}
+          isGameRunning={isGameRunning}
+          isStartingPlay={isStartingPlay}
+          isUploadTooLarge={isUploadTooLarge}
+          isSyncing={isSyncing}
+          isDownloading={isDownloading}
+          isFullBackupUploading={fullBackupUploadingGameId === game.id}
+          isUploadingClip={isUploadingClip}
+          onPlay={isSteamCatalogOnly ? undefined : handlePlay}
+          onInstall={sourceCandidates && sourceCandidates.length > 0 ? handleInstallFromSources : undefined}
+          onOpenGraph={isSteamCatalogOnly ? undefined : handleOpenGraph}
+          onOpenFolder={isSteamCatalogOnly ? undefined : handleOpenFolder}
+          onEdit={isSteamCatalogOnly ? undefined : setGameToEdit}
+          onTorrent={isSteamCatalogOnly ? undefined : setGameForTorrent}
+          onSync={!isSteamCatalogOnly && hasSyncConfig ? handleSync : undefined}
+          onRecoverFromCloud={isSteamCatalogOnly ? undefined : (g) => setGameToRestoreBackup(g)}
+          onShare={!isSteamCatalogOnly && hasSyncConfig ? handleShare : undefined}
+          onUploadClip={!isSteamCatalogOnly ? handleUploadClip : undefined}
+          onOpenClips={!isSteamCatalogOnly ? setGameForClips : undefined}
+          onRemove={isSteamCatalogOnly ? undefined : handleRemove}
+          onRefreshDetails={steamAppId ? handleRefreshDetails : undefined}
+          onFullBackupUpload={!isSteamCatalogOnly && hasSyncConfig ? setGameToFullBackupConfirm : undefined}
+        />
 
-      {gameToEdit && (
-        <Suspense fallback={null}>
-          <GameDrawerLazy
-            isOpen={!!gameToEdit}
-            onClose={() => setGameToEdit(null)}
-            onSuccess={() => {
-              scheduleConfigBackupToCloud();
-              void queryClient.invalidateQueries({ queryKey: CONFIG_QUERY_KEY });
-              void queryClient.invalidateQueries({ queryKey: LIBRARY_QUERY_KEY });
-              setGameToEdit(null);
-            }}
-            mode="edit"
-            game={gameToEdit}
-          />
-        </Suspense>
-      )}
-      {gameForTorrent && (
-        <Suspense fallback={null}>
-          <GameTorrentDrawerLazy
-            isOpen={!!gameForTorrent}
-            onClose={() => setGameForTorrent(null)}
-            game={gameForTorrent}
-            cloudEnabled={hasSyncConfig}
-          />
-        </Suspense>
-      )}
-      {gameToFullBackupConfirm && (
-        <Suspense fallback={null}>
-          <FullBackupConfirmModalLazy
-            isOpen={!!gameToFullBackupConfirm}
-            onClose={() => setGameToFullBackupConfirm(null)}
-            game={gameToFullBackupConfirm}
-            onConfirm={async () => {
-              if (gameToFullBackupConfirm) {
-                await handleFullBackupUpload(gameToFullBackupConfirm);
+        <GameDetailSourceHub
+          sourceCandidates={sourceCandidates}
+          isMatchingPending={isMatchingPending}
+          selectedSourceKey={selectedSourceKey}
+          onSelectSourceKey={setSelectedSourceKey}
+          onInstall={handleInstallFromSources}
+        />
+
+        {gameToEdit && (
+          <Suspense fallback={null}>
+            <GameDrawerLazy
+              isOpen={!!gameToEdit}
+              onClose={() => setGameToEdit(null)}
+              onSuccess={() => {
+                scheduleConfigBackupToCloud();
+                void queryClient.invalidateQueries({ queryKey: CONFIG_QUERY_KEY });
+                void queryClient.invalidateQueries({ queryKey: LIBRARY_QUERY_KEY });
+                setGameToEdit(null);
+              }}
+              mode="edit"
+              game={gameToEdit}
+            />
+          </Suspense>
+        )}
+        {gameForTorrent && (
+          <Suspense fallback={null}>
+            <GameTorrentDrawerLazy
+              isOpen={!!gameForTorrent}
+              onClose={() => setGameForTorrent(null)}
+              game={gameForTorrent}
+              cloudEnabled={hasSyncConfig}
+            />
+          </Suspense>
+        )}
+        {gameToFullBackupConfirm && (
+          <Suspense fallback={null}>
+            <FullBackupConfirmModalLazy
+              isOpen={!!gameToFullBackupConfirm}
+              onClose={() => setGameToFullBackupConfirm(null)}
+              game={gameToFullBackupConfirm}
+              onConfirm={async () => {
+                if (gameToFullBackupConfirm) {
+                  await handleFullBackupUpload(gameToFullBackupConfirm);
+                }
+              }}
+            />
+          </Suspense>
+        )}
+        {gameToRestoreBackup && (
+          <Suspense fallback={null}>
+            <RestoreBackupModalLazy
+              isOpen={!!gameToRestoreBackup}
+              onClose={() => setGameToRestoreBackup(null)}
+              game={gameToRestoreBackup}
+              hasCloudIntegration={hasSyncConfig}
+              onDownloadFromCloud={
+                gameToRestoreBackup && hasSyncConfig
+                  ? () => {
+                      void requestDownloadFromCloud(gameToRestoreBackup);
+                    }
+                  : undefined
               }
-            }}
-          />
-        </Suspense>
-      )}
-      {gameToRestoreBackup && (
-        <Suspense fallback={null}>
-          <RestoreBackupModalLazy
-            isOpen={!!gameToRestoreBackup}
-            onClose={() => setGameToRestoreBackup(null)}
-            game={gameToRestoreBackup}
-            hasCloudIntegration={hasSyncConfig}
-            onDownloadFromCloud={
-              gameToRestoreBackup && hasSyncConfig
-                ? () => {
-                    void requestDownloadFromCloud(gameToRestoreBackup);
-                  }
-                : undefined
-            }
-            isDownloadingFromCloud={Boolean(
-              isDownloading && gameToRestoreBackup && game?.id === gameToRestoreBackup.id
-            )}
-            onSuccess={() => {
-              void queryClient.invalidateQueries({ queryKey: ["game-stats"] });
-              void queryClient.invalidateQueries({ queryKey: CONFIG_QUERY_KEY });
-              void queryClient.invalidateQueries({ queryKey: LIBRARY_QUERY_KEY });
-            }}
-          />
-        </Suspense>
-      )}
-      {downloadPreviewGameId && (
-        <Suspense fallback={null}>
-          <SyncPreviewModalLazy
-            isOpen={!!downloadPreviewGameId}
-            onClose={() => setDownloadPreviewGameId(null)}
-            type="download"
-            gameId={downloadPreviewGameId ?? ""}
-            onConfirm={async () => {
-              if (!downloadPreviewGameId || !game || game.id !== downloadPreviewGameId) return;
-              await handleDownload(game);
-              setDownloadPreviewGameId(null);
-            }}
-            isLoading={isDownloading && !!downloadPreviewGameId && game?.id === downloadPreviewGameId}
-          />
-        </Suspense>
-      )}
-      {downloadConflictState && downloadConflictState.conflicts.length > 0 && (
-        <Suspense fallback={null}>
-          <DownloadConflictModalLazy
-            isOpen={!!downloadConflictState && downloadConflictState.conflicts.length > 0}
-            onClose={() => setDownloadConflictState(null)}
-            gameId={downloadConflictState?.gameId ?? ""}
-            conflicts={downloadConflictState?.conflicts ?? []}
-            onConfirm={async () => {
-              if (!downloadConflictState || !game || game.id !== downloadConflictState.gameId) return;
-              setDownloadConflictState(null);
-              await handleDownload(game);
-            }}
-            isLoading={isDownloading && !!downloadConflictState && game?.id === downloadConflictState.gameId}
-          />
-        </Suspense>
-      )}
-      {gameForClips && (
-        <Suspense fallback={null}>
-          <GameClipsModalLazy
-            isOpen={Boolean(gameForClips)}
-            onClose={() => setGameForClips(null)}
-            game={gameForClips}
-          />
-        </Suspense>
-      )}
+              isDownloadingFromCloud={Boolean(
+                isDownloading && gameToRestoreBackup && game?.id === gameToRestoreBackup.id
+              )}
+              onSuccess={() => {
+                void queryClient.invalidateQueries({ queryKey: ["game-stats"] });
+                void queryClient.invalidateQueries({ queryKey: CONFIG_QUERY_KEY });
+                void queryClient.invalidateQueries({ queryKey: LIBRARY_QUERY_KEY });
+              }}
+            />
+          </Suspense>
+        )}
+        {downloadPreviewGameId && (
+          <Suspense fallback={null}>
+            <SyncPreviewModalLazy
+              isOpen={!!downloadPreviewGameId}
+              onClose={() => setDownloadPreviewGameId(null)}
+              type="download"
+              gameId={downloadPreviewGameId ?? ""}
+              onConfirm={async () => {
+                if (!downloadPreviewGameId || !game || game.id !== downloadPreviewGameId) return;
+                await handleDownload(game);
+                setDownloadPreviewGameId(null);
+              }}
+              isLoading={isDownloading && !!downloadPreviewGameId && game?.id === downloadPreviewGameId}
+            />
+          </Suspense>
+        )}
+        {downloadConflictState && downloadConflictState.conflicts.length > 0 && (
+          <Suspense fallback={null}>
+            <DownloadConflictModalLazy
+              isOpen={!!downloadConflictState && downloadConflictState.conflicts.length > 0}
+              onClose={() => setDownloadConflictState(null)}
+              gameId={downloadConflictState?.gameId ?? ""}
+              conflicts={downloadConflictState?.conflicts ?? []}
+              onConfirm={async () => {
+                if (!downloadConflictState || !game || game.id !== downloadConflictState.gameId) return;
+                setDownloadConflictState(null);
+                await handleDownload(game);
+              }}
+              isLoading={isDownloading && !!downloadConflictState && game?.id === downloadConflictState.gameId}
+            />
+          </Suspense>
+        )}
+        {gameForClips && (
+          <Suspense fallback={null}>
+            <GameClipsModalLazy
+              isOpen={Boolean(gameForClips)}
+              onClose={() => setGameForClips(null)}
+              game={gameForClips}
+            />
+          </Suspense>
+        )}
 
-      {steamDetails ? (
-        <div ref={tabsShellRef} className="scroll-mt-6">
-          <Tabs
-            selectedKey={activeTab}
-            onSelectionChange={handleTabsSelectionChange}
-            variant="secondary"
-            className="w-full">
-            <Tabs.ListContainer>
-              <Tabs.List
-                aria-label={t("library.detail.ariaLabelTabs")}
-                className="sticky top-0 z-20 w-full flex-nowrap gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-default-200/80 bg-background/85 px-0 backdrop-blur-md [scrollbar-width:thin] supports-[backdrop-filter]:bg-background/75 dark:border-default-100/25 dark:bg-background/70">
-                <Tabs.Tab
-                  id="summary"
-                  className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
-                  <span className="flex items-center gap-2">
-                    <LayoutList size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
-                    <span>{t("library.detail.tabSummary")}</span>
-                  </span>
-                  <Tabs.Indicator />
-                </Tabs.Tab>
-                <Tabs.Tab
-                  id="details"
-                  className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
-                  <span className="flex items-center gap-2">
-                    <ScrollText size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
-                    <span>{t("library.detail.tabDetails")}</span>
-                  </span>
-                  <Tabs.Indicator />
-                </Tabs.Tab>
-                {showRequirementsTab ? (
+        {steamDetails ? (
+          <div ref={tabsShellRef} className="scroll-mt-6">
+            <Tabs
+              selectedKey={activeTab}
+              onSelectionChange={handleTabsSelectionChange}
+              variant="secondary"
+              className="w-full">
+              <Tabs.ListContainer>
+                <Tabs.List
+                  aria-label={t("library.detail.ariaLabelTabs")}
+                  className="sticky top-0 z-20 w-full flex-nowrap gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-default-200/80 bg-background/85 px-0 backdrop-blur-md [scrollbar-width:thin] supports-[backdrop-filter]:bg-background/75 dark:border-default-100/25 dark:bg-background/70">
                   <Tabs.Tab
-                    id="requirements"
+                    id="summary"
                     className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
                     <span className="flex items-center gap-2">
-                      <Cpu size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
-                      <span>{t("library.detail.tabRequirements")}</span>
+                      <LayoutList size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
+                      <span>{t("library.detail.tabSummary")}</span>
                     </span>
                     <Tabs.Indicator />
                   </Tabs.Tab>
-                ) : null}
-              </Tabs.List>
-            </Tabs.ListContainer>
-            <Tabs.Panel id="summary" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
-              <GameDetailSummaryPanel details={steamDetails} />
-            </Tabs.Panel>
-            <Tabs.Panel id="details" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
-              <GameDetailSteamDetailsPanel details={steamDetails} />
-            </Tabs.Panel>
-            {showRequirementsTab ? (
-              <Tabs.Panel id="requirements" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
-                <GameDetailRequirementsPanel details={steamDetails} />
+                  <Tabs.Tab
+                    id="details"
+                    className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
+                    <span className="flex items-center gap-2">
+                      <ScrollText size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
+                      <span>{t("library.detail.tabDetails")}</span>
+                    </span>
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                  {showRequirementsTab ? (
+                    <Tabs.Tab
+                      id="requirements"
+                      className="group min-w-[9rem] shrink-0 gap-2 px-3 py-3 text-default-500 data-[selected=true]:font-semibold data-[selected=true]:text-foreground sm:min-w-0 sm:flex-1 sm:justify-center">
+                      <span className="flex items-center gap-2">
+                        <Cpu size={18} className="text-default-400 group-data-[selected=true]:text-primary" />
+                        <span>{t("library.detail.tabRequirements")}</span>
+                      </span>
+                      <Tabs.Indicator />
+                    </Tabs.Tab>
+                  ) : null}
+                </Tabs.List>
+              </Tabs.ListContainer>
+              <Tabs.Panel id="summary" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
+                <GameDetailSummaryPanel details={steamDetails} />
               </Tabs.Panel>
-            ) : null}
-          </Tabs>
-        </div>
-      ) : (
-        <section className="rounded-2xl bg-content1 px-5 py-6 sc-elevated sm:px-7 sm:py-8">
-          <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
-            {t("library.detail.tabSummary")}
-          </h2>
-          <GameDetailLocalSummary game={game} />
-        </section>
-      )}
-      {installingFromSource && game ? (
-        <InstallModal
-          isOpen={isInstallModalOpen}
-          onOpenChange={(open) => {
-            setInstallModalOpen(open);
-            if (!open) {
-              setInstallingFromSource(null);
-            }
-          }}
-          gameName={displayName}
-          gameSizeStr={installingFromSource.size}
-          protocols={installingFromSource.protocols}
-          uris={pickCandidate(sourceCandidates, selectedSourceKey)?.uris}
-          game={game}
-          mediaBySteamAppId={installModalMediaBySteamAppId}
-          peerOffers={peerOffersHook.offers}
-          selectedPeerDeviceId={peerOffersHook.selectedDeviceId}
-          onSelectPeerDevice={peerOffersHook.setSelectedDeviceId}
-          onConfirm={handleConfirmInstall}
-          onConfirmPeer={handleConfirmPeerInstall}
-          consoleMode={bigPictureConsole}
-        />
-      ) : null}
+              <Tabs.Panel id="details" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
+                <GameDetailSteamDetailsPanel details={steamDetails} />
+              </Tabs.Panel>
+              {showRequirementsTab ? (
+                <Tabs.Panel id="requirements" className="min-h-[16rem] px-0 pb-2 pt-8 sm:min-h-[18rem] sm:pt-10">
+                  <GameDetailRequirementsPanel details={steamDetails} />
+                </Tabs.Panel>
+              ) : null}
+            </Tabs>
+          </div>
+        ) : (
+          <section className="rounded-2xl bg-content1 px-5 py-6 sc-elevated sm:px-7 sm:py-8">
+            <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
+              {t("library.detail.tabSummary")}
+            </h2>
+            <GameDetailLocalSummary game={game} />
+          </section>
+        )}
+        {installingFromSource && game ? (
+          <InstallModal
+            isOpen={isInstallModalOpen}
+            onOpenChange={(open) => {
+              setInstallModalOpen(open);
+              if (!open) {
+                setInstallingFromSource(null);
+              }
+            }}
+            gameName={displayName}
+            gameSizeStr={installingFromSource.size}
+            protocols={installingFromSource.protocols}
+            uris={pickCandidate(sourceCandidates, selectedSourceKey)?.uris}
+            candidates={sourceCandidates}
+            selectedCandidateKey={selectedSourceKey}
+            onSelectCandidateKey={(key) => {
+              setSelectedSourceKey(key);
+              const next = pickCandidate(sourceCandidates, key);
+              if (next) {
+                setInstallingFromSource({
+                  size: next.file_size,
+                  protocols: next.protocols,
+                });
+              }
+            }}
+            game={game}
+            mediaBySteamAppId={installModalMediaBySteamAppId}
+            peerOffers={peerOffersHook.offers}
+            selectedPeerDeviceId={peerOffersHook.selectedDeviceId}
+            onSelectPeerDevice={peerOffersHook.setSelectedDeviceId}
+            onConfirm={handleConfirmInstall}
+            onConfirmPeer={handleConfirmPeerInstall}
+            consoleMode={bigPictureConsole}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

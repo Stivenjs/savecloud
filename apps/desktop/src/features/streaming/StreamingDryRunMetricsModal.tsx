@@ -104,7 +104,7 @@ export function StreamingDryRunMetricsModal() {
       <Modal.Container placement="center" size="lg" scroll="inside">
         <Modal.Dialog className="sm:max-w-2xl">
           <Modal.CloseTrigger />
-          <Modal.Header className="flex items-center justify-between gap-3 border-b border-default-200/60 pb-3">
+          <Modal.Header className="flex flex-row items-center justify-between gap-3 border-b border-default-200/60 pb-3">
             <div className="flex items-center gap-2.5">
               <Gauge size={20} className="text-primary shrink-0" />
               <div>

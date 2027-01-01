@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Modal, Button, ScrollShadow, cn } from "@heroui/react";
+import { Modal, Button, ListBox, ScrollShadow, Select, cn } from "@heroui/react";
 import { HardDrive, AlertCircle, FolderOpen, Globe, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,10 +8,11 @@ import {
   resolveDefaultDownloadKind,
   hosterProtocolLabel,
   getUriDisplayName,
+  sourceCandidateKey,
   type EffectiveDownloadKind,
 } from "@utils/sourceMatch";
 import type { ConfiguredGame } from "@app-types/config";
-import type { DiskInfo, SourceUri, SteamAppdetailsMediaResult } from "@services/tauri";
+import type { DiskInfo, SourceBestMatch, SourceUri, SteamAppdetailsMediaResult } from "@services/tauri";
 import { useDisks } from "@hooks/useDisks";
 import { formatBytes } from "@utils/format";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -31,6 +32,10 @@ export interface InstallModalProps {
   protocols?: readonly string[] | null;
   /** URIs del ítem elegido; si hay varios hosters HTTP, se muestra selector en el modal. */
   uris?: readonly SourceUri[] | null;
+  /** Lista completa de fuentes/repacks disponibles para elegir dentro del modal. */
+  candidates?: readonly SourceBestMatch[] | null;
+  selectedCandidateKey?: string | null;
+  onSelectCandidateKey?: (key: string) => void;
   peerOffers?: PeerInstallOffer[];
   selectedPeerDeviceId?: string | null;
   onSelectPeerDevice?: (deviceId: string) => void;
@@ -50,6 +55,9 @@ export function InstallModal({
   mediaBySteamAppId,
   protocols,
   uris,
+  candidates,
+  selectedCandidateKey,
+  onSelectCandidateKey,
   peerOffers = [],
   selectedPeerDeviceId,
   onSelectPeerDevice,
@@ -234,6 +242,57 @@ export function InstallModal({
             </div>
 
             <div className="space-y-4">
+              {candidates && candidates.length > 1 && onSelectCandidateKey ? (
+                <div className="space-y-2">
+                  <h4
+                    className={cn(
+                      "font-bold uppercase tracking-widest text-default-400 px-1",
+                      consoleMode ? "text-sm" : "text-xs"
+                    )}>
+                    {t("steamCatalog.grid.source", "Fuente")} ({candidates.length})
+                  </h4>
+                  <Select
+                    variant="secondary"
+                    className="w-full"
+                    aria-label={t("steamCatalog.grid.chooseSource", { name: gameName })}
+                    selectionMode="single"
+                    value={selectedCandidateKey ?? sourceCandidateKey(candidates[0])}
+                    onChange={(key) => {
+                      if (key != null) onSelectCandidateKey(String(key));
+                    }}>
+                    <Select.Trigger
+                      className={cn(
+                        "w-full min-w-0 overflow-hidden bg-content2",
+                        consoleMode ? "h-12 min-h-12 rounded-xl text-base" : "h-10 min-h-10 rounded-xl text-xs"
+                      )}>
+                      <Select.Value
+                        className={cn(
+                          "min-w-0 flex-1 truncate text-left",
+                          consoleMode ? "text-base font-semibold" : "text-xs font-medium"
+                        )}
+                      />
+                      <Select.Indicator className="shrink-0" />
+                    </Select.Trigger>
+                    <Select.Popover className="w-[var(--trigger-width)] max-w-[var(--trigger-width)]">
+                      <ListBox className="max-h-64 w-full overflow-x-hidden">
+                        {candidates.map((c) => {
+                          const key = sourceCandidateKey(c);
+                          const label = c.file_size
+                            ? `${c.source_name} — ${c.item_title} (${c.file_size})`
+                            : `${c.source_name} — ${c.item_title}`;
+                          return (
+                            <ListBox.Item key={key} id={key} textValue={label} className="w-full min-w-0">
+                              <span className="block min-w-0 flex-1 truncate text-xs">{label}</span>
+                              <ListBox.ItemIndicator className="shrink-0" />
+                            </ListBox.Item>
+                          );
+                        })}
+                      </ListBox>
+                    </Select.Popover>
+                  </Select>
+                </div>
+              ) : null}
+
               {isAllUrisFilteredOut ? (
                 <div className="flex items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-warning">
                   <AlertCircle size={18} className="shrink-0 text-warning" />

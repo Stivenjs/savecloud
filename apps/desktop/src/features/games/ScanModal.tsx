@@ -332,7 +332,7 @@ export function ScanModal({ isOpen, onClose, onSelectCandidate, configuredGames 
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg" scroll="inside">
         <Modal.Dialog className="sm:max-w-2xl">
-          <Modal.Header className="flex items-center justify-between border-b border-default-200/80 pb-3">
+          <Modal.Header className="flex flex-row items-center justify-between border-b border-default-200/80 pb-3">
             <Modal.Heading className="flex items-center gap-2 text-sm font-medium">
               <FolderOpen size={15} className="text-secondary" />
               {t("library.scan.autoScanTitle")}
