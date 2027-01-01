@@ -632,9 +632,12 @@ export function GamesPage() {
                   {t("library.continuePlayingCount", { count: recentlyPlayedGames.length })}
                 </span>
               </div>
-              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2">
-                {recentlyPlayedGames.map((game) => (
-                  <div key={game.id} className="w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80">
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-0.5">
+                {recentlyPlayedGames.map((game, index) => (
+                  <div
+                    key={game.id}
+                    className="sc-stagger-item w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80"
+                    style={{ "--stagger-index": index } as React.CSSProperties}>
                     <GameCard
                       game={game}
                       orientation="horizontal"
@@ -672,9 +675,12 @@ export function GamesPage() {
                   {t("library.syncAll", "Sincronizar todos")}
                 </Button>
               </div>
-              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2">
-                {unsyncedGames.map((game) => (
-                  <div key={game.id} className="w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80">
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-0.5">
+                {unsyncedGames.map((game, index) => (
+                  <div
+                    key={game.id}
+                    className="sc-stagger-item w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80"
+                    style={{ "--stagger-index": index } as React.CSSProperties}>
                     <GameCard
                       game={game}
                       orientation="horizontal"

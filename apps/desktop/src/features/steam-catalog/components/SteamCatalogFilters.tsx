@@ -114,9 +114,9 @@ const FacetFilterPanel = memo(function FacetFilterPanel({
                 <li key={f.label} className="min-w-0">
                   <Checkbox
                     className={cn(
-                      "max-w-full w-full rounded-md hover:bg-default-100/50 transition-colors",
+                      "max-w-full w-full rounded-md hover:bg-default-100/50 transition-all duration-150 data-[focus-visible=true]:ring-2 data-[focus-visible=true]:ring-foreground data-[focus-visible=true]:ring-offset-1 data-[focus-visible=true]:ring-offset-background",
                       consoleMode
-                        ? "p-3 rounded-xl min-h-12 bg-default-100/10 hover:bg-default-100/30"
+                        ? "p-3 rounded-xl min-h-12 bg-default-100/10 hover:bg-default-100/30 data-[focus-visible=true]:scale-[1.01]"
                         : "px-1.5 py-1 rounded-md"
                     )}
                     isSelected={isSelected}

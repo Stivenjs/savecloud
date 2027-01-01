@@ -504,12 +504,22 @@ export function InstallModal({
                   return (
                     <div
                       key={disk.mountPoint}
+                      role="radio"
+                      aria-checked={isSelected}
+                      tabIndex={0}
                       onClick={() => {
                         setSelectedDisk(disk.mountPoint);
                         setCustomPath(null);
                       }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedDisk(disk.mountPoint);
+                          setCustomPath(null);
+                        }
+                      }}
                       className={cn(
-                        "group cursor-pointer rounded-xl border transition-all duration-200",
+                        "group cursor-pointer rounded-xl border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         consoleMode ? "p-5" : "p-4",
                         isSelected
                           ? "bg-primary border-primary text-primary-foreground shadow-sm"

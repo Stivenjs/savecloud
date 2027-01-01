@@ -567,3 +567,37 @@ svg.lucide {
 .sc-overlay-elevated {
   box-shadow: var(--overlay-shadow);
 }
+
+/* Staggered GPU entrance for shelves and hero blocks (respects reduced motion and low-perf mode) */
+@keyframes sc-shelf-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.sc-stagger-item {
+  animation: sc-shelf-enter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 8) * 38ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-stagger-item {
+    animation: none;
+  }
+}
+
+/* High-contrast focus parity for Big Picture / Gamepad navigation across HeroUI v3 controls */
+html.savecloud-big-picture
+  :is(button, a, [role="button"], [role="option"], [role="checkbox"], [role="radio"], [role="tab"]):focus-visible,
+html.savecloud-big-picture [data-focus-visible="true"] {
+  outline: 2.5px solid var(--foreground);
+  outline-offset: 3px;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    outline-offset 150ms ease;
+}

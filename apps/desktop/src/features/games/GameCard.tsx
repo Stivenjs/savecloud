@@ -296,8 +296,8 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
 
   if (externalLoading) {
     return (
-      <div className="shadow-md overflow-hidden bg-[#0e0f14] rounded-xl">
-        <Skeleton className={`${aspectClass} w-full bg-zinc-800 rounded-xl`} />
+      <div className="overflow-hidden bg-content1 rounded-xl sc-elevated">
+        <Skeleton className={`${aspectClass} w-full rounded-xl`} />
       </div>
     );
   }
@@ -309,7 +309,7 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
         className={getGamepadFocusClass(
           isFocused,
           inputMode,
-          `cursor-pointer relative isolate bg-[#0e0f14] shadow-md overflow-hidden rounded-xl ${aspectClass} w-full group/card`
+          `cursor-pointer relative isolate bg-content1 sc-elevated overflow-hidden rounded-xl ${aspectClass} w-full group/card`
         )}
         onClick={handleCardClick}
         onContextMenu={(e) => {
@@ -422,7 +422,12 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
       storeName={steamStoreName || undefined}
       stats={stats}
       isContextMenuOpen={actionsMenuOpen}
-      isLowPerf={isLowPerf}>
+      isLowPerf={isLowPerf}
+      onSync={onSync}
+      isSyncing={isSyncing}
+      isGameRunning={isGameRunning}
+      isUnsynced={effectiveSyncStatus === "pending_upload"}
+      isUploadTooLarge={isUploadTooLarge}>
       {cardContent}
     </GameCardHoverCard>
   );
