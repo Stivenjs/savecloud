@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ScrollShadow } from "@heroui/react";
-import { Download } from "lucide-react";
+import { DownloadSimple } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { DownloadsHeader } from "./DownloadsHeader";
 import { DownloadsAggregateProgress } from "./DownloadsAggregateProgress";
@@ -42,17 +42,18 @@ export function DesktopDownloadsWidget({ data, forceVisible = false }: DesktopDo
   const listMaxHeightPx = collapsed ? 0 : Math.min(visibleRows * estimatedRowHeightPx, 420);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-50 w-95 max-w-[90vw]">
-      <div className="pointer-events-auto rounded-2xl border border-default-200/60 bg-content1/95 p-4 shadow-xl backdrop-blur-md transition-all duration-200 ease-out">
+    <div className="pointer-events-none fixed bottom-4 right-4 z-50 w-96 max-w-[90vw]">
+      <div className="pointer-events-auto rounded-2xl bg-content1/95 p-4 sc-overlay-elevated backdrop-blur-xl transition-all duration-200 ease-out">
         {/* Header */}
         <DownloadsHeader
           totalActive={displayedActiveCount}
           collapsed={collapsed}
+          aggregatePercent={aggregate.percent}
           onToggleCollapse={() => setCollapsed((v) => !v)}
         />
 
-        {/* Barra de progreso global */}
-        <DownloadsAggregateProgress aggregate={aggregate} />
+        {/* Barra de progreso global solo si hay múltiples descargas o está colapsado */}
+        {(displayedActiveCount > 1 || collapsed) && <DownloadsAggregateProgress aggregate={aggregate} />}
 
         {/* Lista de filas de descarga */}
         <div
@@ -60,9 +61,9 @@ export function DesktopDownloadsWidget({ data, forceVisible = false }: DesktopDo
           style={{ maxHeight: `${listMaxHeightPx}px`, opacity: collapsed ? 0 : 1 }}>
           <ScrollShadow hideScrollBar className="max-h-105 space-y-2.5 pr-1" size={20} orientation="vertical">
             {rows.length === 0 && (keepPanelVisibleForBatch || forceVisible) ? (
-              <div className="flex items-center gap-3 rounded-xl border border-default-200/40 bg-default-50/80 p-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Download size={18} className="animate-pulse text-primary" />
+              <div className="flex items-center gap-3 rounded-xl bg-content2/75 p-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-content3/80 text-foreground">
+                  <DownloadSimple size={18} weight="light" className="animate-pulse" />
                 </div>
                 <div>
                   <p className="text-sm font-medium">

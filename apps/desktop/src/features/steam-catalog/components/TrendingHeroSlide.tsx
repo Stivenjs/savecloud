@@ -233,14 +233,14 @@ export function TrendingHeroSlide({ featured, relatedItems, mediaBySteamAppId, o
         </div>
       </article>
 
-      <aside className="relative flex flex-col border-t border-default-200/80 bg-linear-to-b from-default-100/90 via-content1 to-default-900/95 p-5 text-white dark:from-default-100/10 dark:via-content1 dark:to-default-50/5 lg:border-l lg:border-t-0 lg:border-default-100/15">
+      <aside className="relative flex flex-col border-t border-default-200/40 bg-content1 p-5 text-foreground lg:border-l lg:border-t-0">
         <div className="flex flex-col flex-1 justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-3xl font-semibold leading-none tracking-tight">{featured.name}</p>
-            <p className="text-3xl font-semibold leading-none tracking-tight text-primary">
+            <p className="text-3xl font-semibold leading-none tracking-tight text-default-400">
               {t("steamCatalog.trending.recommended")}
             </p>
-            <p className="text-sm text-white/90 mt-2">{recommendationCopy}</p>
+            <p className="text-sm text-default-500 mt-2">{recommendationCopy}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -248,10 +248,8 @@ export function TrendingHeroSlide({ featured, relatedItems, mediaBySteamAppId, o
               <button
                 key={`${featured.steamAppId}-${url}`}
                 type="button"
-                className={`group/mini relative h-24 overflow-hidden rounded-md border text-left transition-colors duration-200 ${
-                  activeImageIndex === index
-                    ? "border-primary/90 ring-1 ring-primary/70"
-                    : "border-white/15 hover:border-white/45"
+                className={`group/mini relative h-24 overflow-hidden rounded-lg text-left transition-all duration-200 cursor-pointer ${
+                  activeImageIndex === index ? "ring-2 ring-foreground opacity-100" : "opacity-75 hover:opacity-100"
                 }`}
                 onClick={() => {
                   setHasManualImageSelection(true);

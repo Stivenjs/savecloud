@@ -95,10 +95,10 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-default-100 bg-default-50/40 overflow-hidden">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-default-100">
+    <div className="rounded-2xl bg-content1 sc-elevated overflow-hidden">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-default-200/40">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-default-100 text-default-600">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-content2 text-foreground">
             {icon}
           </span>
           <p className="text-sm font-semibold text-foreground">{title}</p>
@@ -113,7 +113,7 @@ function SectionCard({
 function EmptyState({ message, icon }: { message: string; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center py-6 gap-2 text-center">
-      <div className="h-10 w-10 rounded-full bg-default-100 flex items-center justify-center">
+      <div className="h-10 w-10 rounded-full bg-content2 flex items-center justify-center">
         {icon ?? <Mail className="h-5 w-5 text-default-400" />}
       </div>
       <p className="text-sm text-default-500">{message}</p>
@@ -334,7 +334,7 @@ export function FriendsInvitesTab({
                         <p className="text-xs font-medium text-default-500 uppercase tracking-wide">
                           {t("friends.invitesTab.inviteTokenLabel")}
                         </p>
-                        <div className="rounded-xl bg-default-100 border border-default-200 p-3">
+                        <div className="rounded-xl bg-content2 p-3">
                           <p className="font-mono text-xs break-all text-foreground leading-relaxed">
                             {lastCreatedInviteToken}
                           </p>
@@ -402,7 +402,7 @@ export function FriendsInvitesTab({
                   {pendingInvites.map((invite) => (
                     <div
                       key={invite.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-default-200 bg-default-50 p-3">
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-content2/70 p-3">
                       <div className="flex items-center gap-3">
                         <ProfileAvatar
                           rawAvatar={
@@ -485,7 +485,7 @@ export function FriendsInvitesTab({
                       {ownMemberMemberships.map((m) => (
                         <div
                           key={`${m.hostUserId}-${m.memberUserId}`}
-                          className="flex flex-col gap-2 rounded-lg border border-default-200 bg-default-50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                          className="flex flex-col gap-2 rounded-xl bg-content2/70 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex min-w-0 items-center gap-2">
                             <ProfileAvatar
                               rawAvatar={
@@ -561,8 +561,8 @@ export function FriendsInvitesTab({
                       return (
                         <div
                           key={`${m.hostUserId}-${m.memberUserId}`}
-                          className={`flex flex-col gap-2 rounded-lg border px-3 py-2 sm:flex-row sm:items-center sm:justify-between ${
-                            isPendingDeletion ? "border-warning/40 bg-warning/5" : "border-default-200 bg-default-50"
+                          className={`flex flex-col gap-2 rounded-xl px-3 py-2 sm:flex-row sm:items-center sm:justify-between ${
+                            isPendingDeletion ? "bg-warning/10" : "bg-content2/70"
                           }`}>
                           <div className="flex min-w-0 items-center gap-2">
                             <ProfileAvatar

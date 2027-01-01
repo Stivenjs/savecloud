@@ -26,10 +26,10 @@ export function BigPictureFriendSearchSection({
   const { t } = useTranslation();
 
   return (
-    <div className="rounded-2xl border border-default-200/60 bg-default-50/40 px-6 py-6 dark:border-default-100/15 dark:bg-default-50/6 sm:px-8 sm:py-7">
+    <div className="rounded-2xl bg-content1 px-6 py-6 sc-elevated sm:px-8 sm:py-7">
       <div className="flex items-center gap-3 mb-4">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-default-100 dark:bg-default-50/15">
-          <Users size={22} className="text-default-600" />
+        <div className="flex size-10 items-center justify-center rounded-xl bg-content2">
+          <Users size={22} className="text-foreground" />
         </div>
         <h2 className="text-lg font-bold text-foreground md:text-xl">{t("friends.bigPictureSearch.title")}</h2>
       </div>

@@ -102,9 +102,9 @@ export function StreamingDryRunMetricsModal() {
       }}
       variant="blur">
       <Modal.Container placement="center" size="lg" scroll="inside">
-        <Modal.Dialog className="sm:max-w-2xl">
+        <Modal.Dialog className="sm:max-w-2xl sc-overlay-elevated">
           <Modal.CloseTrigger />
-          <Modal.Header className="flex items-center justify-between gap-3 border-b border-default-200/60 pb-3">
+          <Modal.Header className="flex flex-row items-center justify-between gap-3 border-b border-default-200/40 pb-3">
             <div className="flex items-center gap-2.5">
               <Gauge size={20} className="text-primary shrink-0" />
               <div>
@@ -124,7 +124,7 @@ export function StreamingDryRunMetricsModal() {
 
           <Modal.Body className="py-4 space-y-4">
             {/* COMPARACIÓN ORIGINAL VS COMPRIMIDO */}
-            <div className="rounded-xl border border-default-200 bg-default-100/50 p-4 space-y-3">
+            <div className="rounded-xl bg-content2 p-4 space-y-3">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 {/* Tamaño Original */}
                 <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
@@ -162,7 +162,7 @@ export function StreamingDryRunMetricsModal() {
               </div>
 
               {/* Barra de progreso de compresión */}
-              <div className="pt-2 border-t border-default-200/60">
+              <div className="pt-2 border-t border-default-200/40">
                 <div className="flex items-center justify-between text-xs text-default-500 mb-1.5">
                   <span>{t("streaming.metrics.compressionRatioBar", "Ocupación tras compresión")}</span>
                   <span className="font-medium text-foreground">
@@ -187,7 +187,7 @@ export function StreamingDryRunMetricsModal() {
             {/* CUADRÍCULA DE RENDIMIENTO */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {/* Duración */}
-              <div className="rounded-xl border border-default-200 bg-default-50 p-3 flex flex-col justify-between">
+              <div className="rounded-xl bg-content2/70 p-3 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-default-500">
                   <span className="text-xs font-medium">{t("streaming.metrics.duration", "Tiempo")}</span>
                   <Clock size={14} className="text-default-400" />
@@ -201,7 +201,7 @@ export function StreamingDryRunMetricsModal() {
               </div>
 
               {/* Velocidad de lectura */}
-              <div className="rounded-xl border border-default-200 bg-default-50 p-3 flex flex-col justify-between">
+              <div className="rounded-xl bg-content2/70 p-3 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-default-500">
                   <span className="text-xs font-medium">{t("streaming.metrics.speed", "Lectura")}</span>
                   <Zap size={14} className="text-primary" />
@@ -217,7 +217,7 @@ export function StreamingDryRunMetricsModal() {
               </div>
 
               {/* Salida comprimida */}
-              <div className="rounded-xl border border-default-200 bg-default-50 p-3 flex flex-col justify-between">
+              <div className="rounded-xl bg-content2/70 p-3 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-default-500">
                   <span className="text-xs font-medium">{t("streaming.metrics.streamRate", "Salida")}</span>
                   <Archive size={14} className="text-default-400" />
@@ -234,7 +234,7 @@ export function StreamingDryRunMetricsModal() {
               </div>
 
               {/* Hilos CPU */}
-              <div className="rounded-xl border border-default-200 bg-default-50 p-3 flex flex-col justify-between">
+              <div className="rounded-xl bg-content2/70 p-3 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-default-500">
                   <span className="text-xs font-medium">{t("streaming.metrics.threads", "Hilos CPU")}</span>
                   <Cpu size={14} className="text-default-400" />
@@ -249,14 +249,14 @@ export function StreamingDryRunMetricsModal() {
             </div>
 
             {/* DETALLES DE ESTRUCTURA */}
-            <div className="rounded-xl border border-default-200 bg-default-50 p-3 space-y-2.5">
+            <div className="rounded-xl bg-content2/70 p-3 space-y-2.5">
               <h3 className="text-xs font-semibold text-default-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Layers size={13} className="text-default-400" />
                 {t("streaming.metrics.detailsHeader", "Estructura del empaquetado")}
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-default-100/60 border border-default-200/40">
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-content1">
                   <FileCode size={16} className="text-primary shrink-0" />
                   <div className="min-w-0">
                     <p className="text-default-400 text-[11px]">
@@ -268,7 +268,7 @@ export function StreamingDryRunMetricsModal() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-default-100/60 border border-default-200/40">
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-content1">
                   <FolderTree size={16} className="text-default-500 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-default-400 text-[11px]">{t("streaming.metrics.folders", "Directorios")}</p>
@@ -278,7 +278,7 @@ export function StreamingDryRunMetricsModal() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-default-100/60 border border-default-200/40">
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-content1">
                   <Archive size={16} className="text-default-500 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-default-400 text-[11px]">
@@ -293,7 +293,7 @@ export function StreamingDryRunMetricsModal() {
             </div>
           </Modal.Body>
 
-          <Modal.Footer className="flex items-center justify-between gap-2 border-t border-default-200/60 pt-3">
+          <Modal.Footer className="flex items-center justify-between gap-2 border-t border-default-200/40 pt-3">
             <Button size="sm" variant="tertiary" onPress={handleCopyReport} className="text-xs">
               {copied ? <Check size={16} className="text-success" /> : <Copy size={16} />}
               {copied ? t("common.copied", "Copiado") : t("streaming.metrics.copyReport", "Copiar reporte")}

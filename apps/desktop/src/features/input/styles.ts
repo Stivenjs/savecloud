@@ -9,8 +9,8 @@ import { InputMode } from "@features/input/types";
 export function getGamepadFocusClass(isFocused: boolean, mode: InputMode, baseClasses: string = "") {
   const focusClasses =
     isFocused && mode === "gamepad"
-      ? "ring-4 ring-primary ring-offset-[3px] ring-offset-black scale-[1.02] z-20 shadow-xl shadow-primary/20 transform-gpu will-change-transform [backface-visibility:hidden]"
+      ? "ring-[3px] ring-foreground ring-offset-[3px] ring-offset-background scale-[1.025] z-20 sc-overlay-elevated transform-gpu will-change-transform [backface-visibility:hidden]"
       : "transform-gpu [backface-visibility:hidden]";
 
-  return `${baseClasses} transition-all duration-200 ease-out ${focusClasses}`.trim();
+  return `${baseClasses} transition-[transform,box-shadow,outline-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${focusClasses}`.trim();
 }

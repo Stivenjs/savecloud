@@ -65,7 +65,7 @@ export function CloudMemberRow({
   }, [membership.scheduledDeletionAt]);
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-default-200/60 bg-default-50/30 px-2.5 py-2 backdrop-blur-sm hover:border-default-300/80 hover:bg-default-50/50 transition-colors">
+    <div className="flex items-center justify-between gap-2 rounded-xl bg-content2/60 px-2.5 py-2 hover:bg-content2 transition-colors">
       <div className="flex min-w-0 items-center gap-2 flex-1">
         <ProfileAvatar rawAvatar={userAvatar} userId={userId} size="md" />
         <div className="min-w-0 flex-1">
@@ -87,8 +87,8 @@ export function CloudMemberRow({
                       })
                     : undefined
                 }
-                className="inline-flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 text-[9.5px] font-medium text-amber-500 border border-amber-500/20">
-                <AlertTriangle size={9} className="text-amber-500" />
+                className="inline-flex items-center gap-1 rounded bg-warning/10 px-1.5 py-0.5 text-[9.5px] font-medium text-warning">
+                <AlertTriangle size={9} className="text-warning" />
                 <span>
                   {daysUntilDeletion === 0
                     ? t("friends.cloudMembers.purgeImminent")

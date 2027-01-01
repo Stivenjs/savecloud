@@ -188,7 +188,7 @@ export function OverlaySoundSettingsCard() {
         </div>
 
         {/* Posición de las notificaciones en pantalla */}
-        <div className="pt-3 border-t border-divider space-y-3">
+        <div className="pt-3 border-t border-default-200/40 space-y-3">
           <div className="flex items-center gap-2">
             <LayoutGrid size={16} className="text-default-500" />
             <span className="text-sm font-semibold text-foreground">
@@ -209,10 +209,10 @@ export function OverlaySoundSettingsCard() {
                 type="button"
                 onClick={() => updatePosition(opt.value)}
                 disabled={isLoading}
-                className={`flex items-center gap-3 p-2.5 rounded-medium border text-left transition-all cursor-pointer ${
+                className={`flex items-center gap-3 p-2.5 rounded-xl text-left transition-all cursor-pointer ${
                   position === opt.value
-                    ? "border-primary bg-primary/10 text-primary font-medium shadow-xs"
-                    : "border-divider bg-content2/40 hover:bg-content2/70 text-foreground"
+                    ? "bg-primary/15 text-primary font-medium ring-1 ring-inset ring-primary/40"
+                    : "bg-content2/60 hover:bg-content2 text-foreground"
                 }`}>
                 {/* Mini pantalla esquemática con indicador de esquina */}
                 <div className="w-9 h-6 rounded-xs border border-default-300 bg-content1 relative shrink-0">

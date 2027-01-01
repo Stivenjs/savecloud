@@ -83,11 +83,11 @@ export function FriendGameTemplateModal({ isOpen, game, onClose, onCreated }: Fr
       }}
       variant="blur">
       <Modal.Container placement="center" size="lg">
-        <Modal.Dialog className="overflow-hidden p-0">
+        <Modal.Dialog className="overflow-hidden p-0 sc-overlay-elevated">
           <Modal.CloseTrigger />
           {/* Header Hero con carátula del juego */}
           {game ? (
-            <div className="relative border-b border-default-200/60 bg-default-100/40 p-4 dark:bg-default-50/5">
+            <div className="relative border-b border-default-200/40 bg-content2/60 p-4">
               <div className="flex items-center gap-3.5">
                 <PlayingGameThumbnail
                   gameId={game.id}

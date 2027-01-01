@@ -32,6 +32,15 @@ export function useGamesSorter(
       });
     }
 
+    if (sortBy === "lastPlayed") {
+      return [...games].sort((a, b) => {
+        const tsA = a.lastPlayedAt ? Date.parse(a.lastPlayedAt) || 0 : 0;
+        const tsB = b.lastPlayedAt ? Date.parse(b.lastPlayedAt) || 0 : 0;
+        const cmp = tsA - tsB;
+        return sortDir === "asc" ? cmp : -cmp;
+      });
+    }
+
     if (sortBy === "lastModified") {
       const timestamps = new Map<string, number>();
       for (const g of games) {

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
-import { Button } from "@heroui/react";
+import { Button, Input, Popover } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { Play, RefreshCw } from "lucide-react";
+import { ArrowsClockwise, CloudArrowUp, FolderSimple, Play, Plus, Star, X } from "@phosphor-icons/react";
+import { useAmbientColor } from "@hooks/useAmbientColor";
+import { isGameFavorite, useLibraryOrganizationStore } from "@store/LibraryOrganizationStore";
 import type { ConfiguredGame } from "@app-types/config";
 import { useNavigate } from "react-router-dom";
 import { GamesFilters } from "@features/games/GamesFilters";
@@ -177,6 +179,37 @@ export function GamesPage() {
     [filteredGames, spotlightGameId]
   );
   const ambientArtworkUrls = useMemo(() => getAmbientArtworkUrls(spotlightGame), [spotlightGame]);
+  const spotlightAmbientColor = useAmbientColor(bigPictureConsole ? [] : ambientArtworkUrls);
+
+  const unsyncedGames = useMemo(() => {
+    if (!hasSyncConfig || unsyncedGameIds.length === 0) return [];
+    const unsyncedSet = new Set(unsyncedGameIds.map((id) => id.trim().toLowerCase()));
+    return filteredGames.filter((game) => unsyncedSet.has(game.id.trim().toLowerCase()));
+  }, [hasSyncConfig, unsyncedGameIds, filteredGames]);
+
+  const favoriteIds = useLibraryOrganizationStore((s) => s.favoriteIds);
+  const collections = useLibraryOrganizationStore((s) => s.collections);
+  const createCollection = useLibraryOrganizationStore((s) => s.createCollection);
+  const deleteCollection = useLibraryOrganizationStore((s) => s.deleteCollection);
+  const [activeCollectionFilter, setActiveCollectionFilter] = useState<string>("all");
+  const [newCollectionInput, setNewCollectionInput] = useState("");
+  const [isNewCollectionOpen, setIsNewCollectionOpen] = useState(false);
+
+  const favoriteGames = useMemo(
+    () => filteredGames.filter((game) => isGameFavorite(favoriteIds, game.id)),
+    [filteredGames, favoriteIds]
+  );
+
+  const displayedLibraryGames = useMemo(() => {
+    if (activeCollectionFilter === "all") return libraryGames;
+    if (activeCollectionFilter === "favorites") {
+      return filteredGames.filter((game) => isGameFavorite(favoriteIds, game.id));
+    }
+    const col = collections.find((c) => c.id === activeCollectionFilter);
+    if (!col) return libraryGames;
+    const idSet = new Set(col.gameIds);
+    return filteredGames.filter((game) => idSet.has(game.id.trim().toLowerCase()));
+  }, [activeCollectionFilter, libraryGames, filteredGames, favoriteIds, collections]);
 
   useEffect(() => {
     setLibraryAmbientArtworkUrls(bigPictureConsole ? [] : ambientArtworkUrls);
@@ -304,7 +337,7 @@ export function GamesPage() {
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
         <p className="text-danger">{error}</p>
         <Button variant="primary" onPress={() => refetch?.()}>
-          <RefreshCw size={18} />
+          <ArrowsClockwise size={18} weight="light" />
           {t("common.retry")}
         </Button>
       </div>
@@ -569,21 +602,67 @@ export function GamesPage() {
         <motion.div
           layout={bigPictureConsole ? "position" : false}
           transition={{ layout: layoutShiftTransition }}
-          className={`flex flex-col ${bigPictureConsole ? "gap-5" : "gap-6"} ${!bigPictureConsole ? "mt-6 sm:mt-8" : ""}`}>
+          className={`relative flex flex-col ${bigPictureConsole ? "gap-5" : "gap-8"} ${!bigPictureConsole ? "mt-6 sm:mt-8" : ""}`}>
+          {!bigPictureConsole && spotlightAmbientColor ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[52vh] transition-opacity duration-700"
+              style={{
+                background: `radial-gradient(ellipse 80% 60% at 45% 0%, rgba(${spotlightAmbientColor.rgb}, 0.18) 0%, rgba(${spotlightAmbientColor.rgb}, 0.06) 45%, transparent 78%)`,
+              }}
+            />
+          ) : null}
+
+          {/* Hero Spotlight primero (estructura tipo Steam / Xbox / Epic Home) */}
+          {spotlightGame ? (
+            <section
+              aria-label={t("library.featuredAria")}
+              className="relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(15rem,0.75fr)] lg:items-end">
+              <div className="min-w-0">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-default-400">
+                  {t("library.featuredEyebrow")}
+                </p>
+                <GameCard
+                  game={spotlightGame}
+                  featured
+                  priority
+                  isGameRunning={!!runningSessionStartTimes[spotlightGame.id.trim().toLowerCase()]}
+                />
+              </div>
+              <div className="hidden rounded-2xl bg-content1/70 p-5 backdrop-blur-md sc-elevated lg:flex lg:flex-col lg:gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-default-400">
+                    {t("library.featuredPlaytime")}
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                    {spotlightGame.playtimeSeconds
+                      ? formatPlaytime(spotlightGame.playtimeSeconds)
+                      : t("library.featuredReady")}
+                  </p>
+                </div>
+                <p className="max-w-xs text-xs leading-relaxed text-default-500">{t("library.featuredHint")}</p>
+              </div>
+            </section>
+          ) : null}
+
+          {/* Estante horizontal 1: Continuar jugando */}
           {recentlyPlayedGames.length > 0 ? (
-            <section className="space-y-3" aria-label={t("library.continuePlayingTitle")}>
+            <section className="relative z-10 space-y-3" aria-label={t("library.continuePlayingTitle")}>
               <div className="flex items-center gap-2">
-                <Play size={17} className="fill-primary text-primary" aria-hidden="true" />
+                <Play size={17} weight="fill" className="text-primary" aria-hidden="true" />
                 <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                   {t("library.continuePlayingTitle")}
                 </h2>
-                <span className="text-xs tabular-nums text-default-500">
+                <span className="text-xs font-mono tabular-nums text-default-400">
                   {t("library.continuePlayingCount", { count: recentlyPlayedGames.length })}
                 </span>
               </div>
-              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2">
-                {recentlyPlayedGames.map((game) => (
-                  <div key={game.id} className="w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80">
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-0.5">
+                {recentlyPlayedGames.map((game, index) => (
+                  <div
+                    key={game.id}
+                    className="sc-stagger-item w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80"
+                    style={{ "--stagger-index": index } as React.CSSProperties}>
                     <GameCard
                       game={game}
                       orientation="horizontal"
@@ -595,33 +674,82 @@ export function GamesPage() {
               </div>
             </section>
           ) : null}
-          {spotlightGame ? (
+
+          {/* Estante horizontal 2 (propio de SaveCloud): Guardados pendientes de sincronizar */}
+          {!bigPictureConsole && unsyncedGames.length > 0 ? (
             <section
-              aria-label={t("library.featuredAria")}
-              className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(15rem,0.75fr)] lg:items-end">
-              <div className="min-w-0">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                  {t("library.featuredEyebrow")}
-                </p>
-                <GameCard
-                  game={spotlightGame}
-                  featured
-                  priority
-                  isGameRunning={!!runningSessionStartTimes[spotlightGame.id.trim().toLowerCase()]}
-                />
+              className="relative z-10 space-y-3"
+              aria-label={t("library.unsyncedShelfTitle", "Pendientes de sincronizar")}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <CloudArrowUp size={18} weight="light" className="text-warning" aria-hidden="true" />
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                    {t("library.unsyncedShelfTitle", "Pendientes de sincronizar")}
+                  </h2>
+                  <span className="rounded-full bg-warning/15 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-warning">
+                    {unsyncedGames.length}
+                  </span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="bg-content2 text-xs font-semibold text-foreground hover:bg-content3"
+                  isDisabled={Boolean(syncing)}
+                  onPress={openSyncAllConfirm}>
+                  <CloudArrowUp size={15} weight="light" />
+                  {t("library.syncAll", "Sincronizar todos")}
+                </Button>
               </div>
-              <div className="hidden border-l border-default-200/60 py-2 pl-6 lg:block dark:border-white/10">
-                <p className="text-sm font-medium text-default-500">{t("library.featuredPlaytime")}</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-                  {spotlightGame.playtimeSeconds
-                    ? formatPlaytime(spotlightGame.playtimeSeconds)
-                    : t("library.featuredReady")}
-                </p>
-                <p className="mt-2 max-w-xs text-sm leading-relaxed text-default-500">{t("library.featuredHint")}</p>
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-0.5">
+                {unsyncedGames.map((game, index) => (
+                  <div
+                    key={game.id}
+                    className="sc-stagger-item w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80"
+                    style={{ "--stagger-index": index } as React.CSSProperties}>
+                    <GameCard
+                      game={game}
+                      orientation="horizontal"
+                      disableHeroTransition
+                      isUnsynced
+                      onSync={handleSyncOne}
+                      isSyncing={syncing === game.id || syncing === "all"}
+                      isGameRunning={Boolean(runningSessionStartTimes[game.id.trim().toLowerCase()])}
+                    />
+                  </div>
+                ))}
               </div>
             </section>
           ) : null}
-          <section className="space-y-3">
+
+          {/* Estante horizontal 3: Favoritos */}
+          {!bigPictureConsole && !debouncedSearchTerm.trim() && favoriteGames.length > 0 ? (
+            <section className="relative z-10 space-y-3" aria-label={t("library.favoritesShelfTitle", "Favoritos")}>
+              <div className="flex items-center gap-2">
+                <Star size={17} weight="fill" className="text-amber-400" aria-hidden="true" />
+                <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                  {t("library.favoritesShelfTitle", "Favoritos")}
+                </h2>
+                <span className="text-xs font-mono tabular-nums text-default-400">{favoriteGames.length}</span>
+              </div>
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-0.5">
+                {favoriteGames.map((game, index) => (
+                  <div
+                    key={game.id}
+                    className="sc-stagger-item w-[min(78vw,19rem)] shrink-0 snap-start sm:w-80"
+                    style={{ "--stagger-index": index } as React.CSSProperties}>
+                    <GameCard
+                      game={game}
+                      orientation="horizontal"
+                      disableHeroTransition
+                      isGameRunning={Boolean(runningSessionStartTimes[game.id.trim().toLowerCase()])}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section className="relative z-10 space-y-3">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
               <div>
                 <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
@@ -637,8 +765,130 @@ export function GamesPage() {
                 consoleMode={bigPictureConsole}
               />
             </div>
+
+            {/* Barra de colecciones y favoritos */}
+            {!bigPictureConsole ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveCollectionFilter("all")}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeCollectionFilter === "all"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-content1 text-default-500 hover:bg-content2 hover:text-foreground"
+                  }`}>
+                  <span>{t("library.filter.all", "Todos")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveCollectionFilter("favorites")}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                    activeCollectionFilter === "favorites"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-content1 text-default-500 hover:bg-content2 hover:text-foreground"
+                  }`}>
+                  <Star
+                    size={13}
+                    weight={activeCollectionFilter === "favorites" || favoriteGames.length > 0 ? "fill" : "light"}
+                    className={activeCollectionFilter === "favorites" ? "text-primary-foreground" : "text-amber-400"}
+                  />
+                  <span>{t("library.favoritesShelfTitle", "Favoritos")}</span>
+                  {favoriteGames.length > 0 ? (
+                    <span className="font-mono text-[10px] opacity-75 tabular-nums">{favoriteGames.length}</span>
+                  ) : null}
+                </button>
+
+                {collections.map((col) => {
+                  const isActive = activeCollectionFilter === col.id;
+                  const count = filteredGames.filter((g) => col.gameIds.includes(g.id.trim().toLowerCase())).length;
+                  return (
+                    <div key={col.id} className="inline-flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => setActiveCollectionFilter(col.id)}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-content1 text-default-500 hover:bg-content2 hover:text-foreground"
+                        }`}>
+                        <FolderSimple size={13} weight="light" />
+                        <span>{col.name}</span>
+                        {count > 0 ? (
+                          <span className="font-mono text-[10px] opacity-75 tabular-nums">{count}</span>
+                        ) : null}
+                        {isActive ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Eliminar colección ${col.name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteCollection(col.id);
+                              setActiveCollectionFilter("all");
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                deleteCollection(col.id);
+                                setActiveCollectionFilter("all");
+                              }
+                            }}
+                            className="ml-0.5 rounded p-0.5 opacity-70 hover:opacity-100">
+                            <X size={11} weight="bold" />
+                          </span>
+                        ) : null}
+                      </button>
+                    </div>
+                  );
+                })}
+
+                <Popover isOpen={isNewCollectionOpen} onOpenChange={setIsNewCollectionOpen}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 gap-1 rounded-lg px-2.5 text-xs font-medium text-default-400 hover:bg-content2 hover:text-foreground">
+                    <Plus size={13} weight="light" />
+                    <span>Nueva colección</span>
+                  </Button>
+                  <Popover.Content placement="bottom start" className="w-60 p-0">
+                    <Popover.Dialog className="p-3 outline-none">
+                      <form
+                        className="flex items-center gap-1.5"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const created = createCollection(newCollectionInput);
+                          if (created) {
+                            setNewCollectionInput("");
+                            setActiveCollectionFilter(created.id);
+                            setIsNewCollectionOpen(false);
+                          }
+                        }}>
+                        <Input
+                          value={newCollectionInput}
+                          onChange={(e) => setNewCollectionInput(e.target.value)}
+                          placeholder="Nombre de colección..."
+                          aria-label="Nombre de colección"
+                          autoFocus
+                          className="h-8 flex-1 text-xs"
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="primary"
+                          isDisabled={!newCollectionInput.trim()}
+                          className="h-8 shrink-0 px-3 text-xs font-semibold">
+                          Crear
+                        </Button>
+                      </form>
+                    </Popover.Dialog>
+                  </Popover.Content>
+                </Popover>
+              </div>
+            ) : null}
+
             <GamesList
-              games={libraryGames}
+              games={displayedLibraryGames}
               consoleMode={bigPictureConsole}
               emptyFilterMessage={emptyFilterMessage}
               unsyncedGameIds={unsyncedGameIds}

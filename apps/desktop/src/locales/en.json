@@ -1172,6 +1172,7 @@
       "emulators": "Emulators",
       "gamepad": "Gamepad",
       "plugins": "Plugins",
+      "storage": "Storage",
       "updates": "Updates",
       "advanced": "Advanced"
     },
@@ -2344,6 +2345,7 @@
       "navigating": "Connecting to hoster…",
       "turnstile": "Solving Cloudflare Turnstile…",
       "turnstile_solved": "Verification passed",
+      "manual_verification": "Complete verification in the opened window…",
       "waiting_download": "Waiting for download link…",
       "resolved": "Direct download link acquired…"
     },
@@ -2750,6 +2752,8 @@
     "navHistorySubtitle": "Log of syncs and backups",
     "navSettingsTitle": "Settings & Preferences",
     "navSettingsSubtitle": "Paths, profiles, and observability",
+    "navStorageTitle": "Storage Manager",
+    "navStorageSubtitle": "Disk space, move games, and clean backups",
     "navObservabilityTitle": "Diagnostics & WS Health",
     "navObservabilitySubtitle": "Inspect remote observability and metrics",
     "navigateShortcut": "Navigate",
@@ -2768,6 +2772,96 @@
       "sourceDefault": "Source",
       "sourcesCountLabel": "sources",
       "gamesLabel": "games"
+    }
+  },
+  "storage": {
+    "title": "Storage Manager",
+    "subtitle": "Inspect drive usage, move installed games between disks, and reclaim space from backups or cache.",
+    "actions": {
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "cleanCache": "Clean cache",
+      "cleanBackups": "Clean backups",
+      "move": "Move",
+      "moveToDisk": "Move game to another disk"
+    },
+    "drive": {
+      "allDrives": "All drives",
+      "selectorAria": "Storage drives",
+      "removable": "Removable",
+      "gamesCount_one": "{{count}} game",
+      "gamesCount_other": "{{count}} games",
+      "freeOfTotal": "{{free}} free of {{total}}",
+      "used": "used",
+      "barAriaLabel": "Storage usage for {{drive}}: {{percent}}% used"
+    },
+    "legend": {
+      "games": "Games",
+      "backups": "Backups",
+      "other": "Other",
+      "free": "Free"
+    },
+    "gamesList": {
+      "title": "Games on this drive",
+      "emptyTitle": "No games detected on this drive",
+      "emptySubtitle": "Games with a configured installation directory will appear here."
+    },
+    "sort": {
+      "size": "Size",
+      "name": "Name",
+      "backups": "Backups"
+    },
+    "game": {
+      "installSize": "Install",
+      "noInstallDir": "No installation folder configured",
+      "moveUnavailable": "This game cannot be moved",
+      "noOtherDrives": "At least one other drive is required to move this game",
+      "backupsCount_one": "{{count}} backup",
+      "backupsCount_other": "{{count}} backups",
+      "backupsTooltip_one": "{{count}} local backup copy",
+      "backupsTooltip_other": "{{count}} local backup copies"
+    },
+    "moveModal": {
+      "title": "Move game to another disk",
+      "requiredSpace": "Required space",
+      "selectDestination": "Select destination drive",
+      "noOtherDrives": "No other drives available to move this game.",
+      "insufficientSpace": "Insufficient space",
+      "subdirLabel": "Destination subfolder (optional)",
+      "subdirPlaceholder": "e.g. Games or SaveCloudGames",
+      "confirmMove": "Move now",
+      "cancelMove": "Cancel transfer",
+      "filesProgress": "{{copied}} / {{total}} files",
+      "phases": {
+        "verifying": "Verifying files and available space…",
+        "copying": "Copying files to destination drive…",
+        "updatingConfig": "Updating game configuration…",
+        "cleaningSource": "Cleaning up source files…",
+        "completed": "Transfer completed",
+        "cancelled": "Transfer cancelled",
+        "failed": "Transfer failed"
+      }
+    },
+    "error": {
+      "title": "Could not load storage overview"
+    },
+    "toast": {
+      "moveSuccessTitle": "Game moved successfully",
+      "moveSuccessDesc": "{{game}} ({{size}}) was moved to {{path}}",
+      "moveSuccessInstantDesc": "{{game}} was moved instantly to {{path}}",
+      "moveErrorTitle": "Failed to move game",
+      "moveErrorFallback": "Could not complete the game transfer.",
+      "moveCancelledTitle": "Transfer cancelled",
+      "moveCancelledDesc": "Cancelled moving {{game}}.",
+      "cancelErrorTitle": "Could not cancel transfer",
+      "cacheCleanedTitle": "Cache cleaned",
+      "cacheCleanedDesc": "Freed {{size}} of disk space.",
+      "cacheAlreadyCleanTitle": "Cache is already clean",
+      "cacheCleanErrorTitle": "Failed to clean cache",
+      "backupsCleanedTitle": "Old backups removed",
+      "backupsCleanedDesc": "Removed {{count}} backups for {{game}} ({{size}} freed).",
+      "noBackupsRemovedTitle": "No old backups to remove",
+      "backupsCleanErrorTitle": "Failed to clean backups"
     }
   }
 }

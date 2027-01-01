@@ -4,6 +4,46 @@ import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlparse
+
+
+NON_DOWNLOAD_ASSET_EXTENSIONS: tuple[str, ...] = (
+    ".webmanifest",
+    ".ico",
+    ".svg",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".eot",
+    ".otf",
+    ".css",
+    ".js",
+    ".mjs",
+    ".map",
+    ".xml",
+    ".wasm",
+)
+
+NON_DOWNLOAD_PATH_MARKERS: tuple[str, ...] = (
+    "/favicon",
+    "/images/favicon",
+    "/theme/",
+)
+
+
+def _is_static_web_asset_url(url: str) -> bool:
+    """Returns True for static web assets (favicons, manifests, fonts, etc.) often mis-served as octet-stream."""
+    path = urlparse(url).path.lower()
+    if any(path.endswith(ext) for ext in NON_DOWNLOAD_ASSET_EXTENSIONS):
+        return True
+    if any(marker in path for marker in NON_DOWNLOAD_PATH_MARKERS):
+        return True
+    return False
 
 
 @dataclass
@@ -67,9 +107,12 @@ class BaseExtractor(ABC):
                 if exc in url:
                     return None
             headers = getattr(response, "headers", {}) or {}
-            cd = headers.get("content-disposition", "")
-            ct = headers.get("content-type", "")
-            if "attachment" in cd or "octet-stream" in ct or "dlproxy" in url:
+            cd = str(headers.get("content-disposition", "")).lower()
+            ct = str(headers.get("content-type", "")).lower()
+            has_attachment = "attachment" in cd
+            if not has_attachment and _is_static_web_asset_url(url):
+                return None
+            if has_attachment or "octet-stream" in ct or "dlproxy" in url.lower():
                 sys.stderr.write(f"[{self.name.capitalize()}] Direct link captured from response: {url}\n")
                 context.captured_download_url = url
                 return url

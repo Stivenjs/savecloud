@@ -13,6 +13,7 @@ export type SettingsTabKey =
   | "emulators"
   | "gamepad"
   | "plugins"
+  | "storage"
   | "updates"
   | "advanced";
 
@@ -69,6 +70,8 @@ export function SettingsSidebar({ tabs, selectedTab, onSelectTab }: SettingsSide
         return t("settings.tabs.gamepad");
       case "plugins":
         return t("settings.tabs.plugins");
+      case "storage":
+        return t("settings.tabs.storage");
       case "updates":
         return t("settings.tabs.updates");
       case "advanced":
@@ -79,9 +82,9 @@ export function SettingsSidebar({ tabs, selectedTab, onSelectTab }: SettingsSide
   };
 
   return (
-    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-default-200/70 bg-linear-to-b from-default-100/50 to-default-50/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] dark:border-default-100/20 dark:from-default-50/25 dark:to-default-100/10">
+    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl bg-content1 sc-elevated">
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-3">
-        <header className="border-b border-default-200/60 px-1 pb-3 dark:border-default-100/15">
+        <header className="border-b border-default-200/40 px-1 pb-3">
           <p className="text-[11px] font-bold uppercase leading-tight tracking-[0.14em] text-primary">
             {t("settings.title")}
           </p>
@@ -112,13 +115,13 @@ export function SettingsSidebar({ tabs, selectedTab, onSelectTab }: SettingsSide
                             "flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md border-l-2 py-2 pr-2 pl-1.5 text-left text-[13px] transition-[background-color,color,border-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                             selected
                               ? "border-primary bg-primary/12 font-medium text-primary"
-                              : "border-transparent text-default-600 hover:bg-default-100/90 hover:text-foreground dark:hover:bg-default-100/25",
+                              : "border-transparent text-default-600 hover:bg-content2/70 hover:text-foreground",
                           ].join(" ")}
                           aria-current={selected ? "page" : undefined}>
                           <span
                             className={[
-                              "flex size-7 shrink-0 items-center justify-center rounded-md border border-transparent bg-default-100/55 dark:bg-default-100/15",
-                              selected ? "border-primary/25 bg-primary/10 text-primary" : "text-default-500",
+                              "flex size-7 shrink-0 items-center justify-center rounded-md",
+                              selected ? "bg-primary/15 text-primary" : "bg-content2/70 text-default-500",
                             ].join(" ")}>
                             {tab.icon}
                           </span>

@@ -69,6 +69,29 @@ pub async fn start_source_download(
     }
     .ok_or_else(|| "No hay URIs válidas para descargar".to_string())?;
 
+    // Evitar duplicar descargas si ya existe un job activo para la misma URI o el mismo item/destino.
+    if let Some(existing) = state.list_jobs().into_iter().find(|j| {
+        matches!(
+            j.status,
+            SourceJobStatus::Queued
+                | SourceJobStatus::Running
+                | SourceJobStatus::Paused
+                | SourceJobStatus::Extracting
+        ) && (j.selected_uri == selected.uri
+            || (j.source_id == source_id
+                && j.item_id == item_id
+                && j.destination_dir == destination_dir))
+    }) {
+        log::info!(
+            "[Sources] Reutilizando job activo existente {} para {} ({})",
+            existing.job_id,
+            existing.title,
+            existing.selected_uri
+        );
+        events::emit_progress(&app, &existing);
+        return Ok(existing.job_id);
+    }
+
     let job_id = new_job_id();
     let now = now_iso();
     let job = SourceDownloadJob {

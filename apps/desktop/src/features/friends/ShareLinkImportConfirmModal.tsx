@@ -40,7 +40,7 @@ export function ShareLinkImportConfirmModal({
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(o) => !o && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg">
-        <Modal.Dialog>
+        <Modal.Dialog className="sc-overlay-elevated">
           <Modal.CloseTrigger />
           <Modal.Header className="flex flex-row items-center gap-2">
             <CloudDownload size={22} className="text-primary" />
@@ -52,7 +52,7 @@ export function ShareLinkImportConfirmModal({
                 ? t("friends.shareLinkImport.descWithFiles", { name: displayName })
                 : t("friends.shareLinkImport.descNoFiles", { name: displayName })}
             </p>
-            <div className="rounded-lg border border-default-200 bg-default-50 p-3">
+            <div className="rounded-xl bg-content2/70 p-3">
               <p className="mb-2 text-xs font-medium text-default-500">
                 {files.length > 0
                   ? t("friends.shareLinkImport.filesStats", { count: files.length, size: formatSize(totalBytes) })

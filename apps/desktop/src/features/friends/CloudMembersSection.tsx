@@ -111,13 +111,13 @@ export function CloudMembersSection({
                   );
                 })
               ) : (
-                <p className="rounded-lg border border-default-200/50 bg-default-50/50 px-2.5 py-2 text-xs text-default-500">
+                <p className="rounded-lg bg-content2/50 px-2.5 py-2 text-xs text-default-500">
                   {t("friends.cloudMembersSection.noMembersFound")}
                 </p>
               )}
             </>
           ) : (
-            <p className="rounded-lg border border-default-200/50 bg-default-50/50 px-2.5 py-2 text-xs text-default-500">
+            <p className="rounded-lg bg-content2/50 px-2.5 py-2 text-xs text-default-500">
               {isHost
                 ? t("friends.cloudMembersSection.noActiveMembers")
                 : t("friends.cloudMembersSection.notInOtherClouds")}

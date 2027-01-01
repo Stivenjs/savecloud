@@ -22,7 +22,7 @@ export function StreamQualityControls({
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-lg border border-default-200/70 bg-default-50/30 p-2">
+    <div className="grid grid-cols-2 gap-2 rounded-xl bg-content2/70 p-2">
       <Select
         isDisabled={disabled}
         value={resolution}

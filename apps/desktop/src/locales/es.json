@@ -1172,6 +1172,7 @@
       "emulators": "Emuladores",
       "gamepad": "Mando",
       "plugins": "Plugins",
+      "storage": "Almacenamiento",
       "updates": "Versiones",
       "advanced": "Avanzado"
     },
@@ -2344,6 +2345,7 @@
       "navigating": "Conectando con el hoster…",
       "turnstile": "Resolviendo Cloudflare Turnstile…",
       "turnstile_solved": "Verificación completada",
+      "manual_verification": "Completa la verificación en la ventana abierta…",
       "waiting_download": "Buscando enlace de descarga…",
       "resolved": "Enlace directo obtenido…"
     },
@@ -2750,6 +2752,8 @@
     "navHistorySubtitle": "Registro de sincronizaciones y backups",
     "navSettingsTitle": "Configuración y Ajustes",
     "navSettingsSubtitle": "Rutas, perfiles y observabilidad",
+    "navStorageTitle": "Gestor de Almacenamiento",
+    "navStorageSubtitle": "Espacio en discos, mover juegos y limpiar backups",
     "navObservabilityTitle": "Diagnósticos y Salud WS",
     "navObservabilitySubtitle": "Inspeccionar métricas y observabilidad remota",
     "navigateShortcut": "Navegar",
@@ -2768,6 +2772,96 @@
       "sourceDefault": "Fuente",
       "sourcesCountLabel": "fuentes",
       "gamesLabel": "juegos"
+    }
+  },
+  "storage": {
+    "title": "Gestor de Almacenamiento",
+    "subtitle": "Inspecciona el uso de tus discos, mueve juegos entre unidades y libera espacio de backups o caché.",
+    "actions": {
+      "refresh": "Actualizar",
+      "retry": "Reintentar",
+      "cleanCache": "Limpiar caché",
+      "cleanBackups": "Limpiar backups",
+      "move": "Mover",
+      "moveToDisk": "Mover juego a otro disco"
+    },
+    "drive": {
+      "allDrives": "Todos los discos",
+      "selectorAria": "Unidades de almacenamiento",
+      "removable": "Extraíble",
+      "gamesCount_one": "{{count}} juego",
+      "gamesCount_other": "{{count}} juegos",
+      "freeOfTotal": "{{free}} libres de {{total}}",
+      "used": "usado",
+      "barAriaLabel": "Uso de almacenamiento de {{drive}}: {{percent}}% ocupado"
+    },
+    "legend": {
+      "games": "Juegos",
+      "backups": "Backups",
+      "other": "Otros",
+      "free": "Libre"
+    },
+    "gamesList": {
+      "title": "Juegos en esta unidad",
+      "emptyTitle": "No hay juegos detectados en esta unidad",
+      "emptySubtitle": "Los juegos con ruta de instalación configurada aparecerán aquí."
+    },
+    "sort": {
+      "size": "Tamaño",
+      "name": "Nombre",
+      "backups": "Backups"
+    },
+    "game": {
+      "installSize": "Instalación",
+      "noInstallDir": "Sin carpeta de instalación configurada",
+      "moveUnavailable": "No se puede mover este juego",
+      "noOtherDrives": "Necesitas al menos otro disco disponible para mover este juego",
+      "backupsCount_one": "{{count}} backup",
+      "backupsCount_other": "{{count}} backups",
+      "backupsTooltip_one": "{{count}} copia local de seguridad",
+      "backupsTooltip_other": "{{count}} copias locales de seguridad"
+    },
+    "moveModal": {
+      "title": "Mover juego a otro disco",
+      "requiredSpace": "Espacio requerido",
+      "selectDestination": "Selecciona la unidad de destino",
+      "noOtherDrives": "No hay otras unidades disponibles para mover este juego.",
+      "insufficientSpace": "Espacio insuficiente",
+      "subdirLabel": "Subcarpeta de destino (opcional)",
+      "subdirPlaceholder": "Ej. Games o SaveCloudGames",
+      "confirmMove": "Mover ahora",
+      "cancelMove": "Cancelar transferencia",
+      "filesProgress": "{{copied}} / {{total}} archivos",
+      "phases": {
+        "verifying": "Verificando archivos y espacio disponible…",
+        "copying": "Copiando archivos al disco de destino…",
+        "updatingConfig": "Actualizando configuración del juego…",
+        "cleaningSource": "Limpiando archivos de origen…",
+        "completed": "Transferencia completada",
+        "cancelled": "Transferencia cancelada",
+        "failed": "Error durante la transferencia"
+      }
+    },
+    "error": {
+      "title": "No se pudo cargar el estado del almacenamiento"
+    },
+    "toast": {
+      "moveSuccessTitle": "Juego movido correctamente",
+      "moveSuccessDesc": "{{game}} ({{size}}) se movió a {{path}}",
+      "moveSuccessInstantDesc": "{{game}} se movió instantáneamente a {{path}}",
+      "moveErrorTitle": "Error al mover el juego",
+      "moveErrorFallback": "No se pudo completar la transferencia del juego.",
+      "moveCancelledTitle": "Transferencia cancelada",
+      "moveCancelledDesc": "Se canceló el movimiento de {{game}}.",
+      "cancelErrorTitle": "No se pudo cancelar la transferencia",
+      "cacheCleanedTitle": "Caché limpiada",
+      "cacheCleanedDesc": "Se liberaron {{size}} de espacio en disco.",
+      "cacheAlreadyCleanTitle": "La caché ya está limpia",
+      "cacheCleanErrorTitle": "Error al limpiar la caché",
+      "backupsCleanedTitle": "Backups antiguos eliminados",
+      "backupsCleanedDesc": "Se eliminaron {{count}} copias de {{game}} ({{size}} liberados).",
+      "noBackupsRemovedTitle": "No había backups antiguos para eliminar",
+      "backupsCleanErrorTitle": "Error al limpiar backups"
     }
   }
 }

@@ -273,5 +273,10 @@ pub fn register_all_commands(builder: Builder<Wry>) -> Builder<Wry> {
         crate::commands::emulators::detect_emulators,
         crate::commands::emulators::set_emulator_path,
         crate::commands::emulators::download_emulator,
+        crate::storage_manager::commands::get_storage_overview,
+        crate::storage_manager::commands::move_game_to_disk,
+        crate::storage_manager::commands::cancel_game_move,
+        crate::storage_manager::commands::cleanup_game_backups,
+        crate::storage_manager::commands::cleanup_app_cache,
     ])
 }

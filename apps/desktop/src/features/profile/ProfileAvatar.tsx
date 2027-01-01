@@ -24,7 +24,7 @@ export function ProfileAvatar({ rawAvatar, userId, size = "md", className = "" }
   if (isNiceAvatar) {
     return (
       <div
-        className={`${sizeClasses[size]} rounded-full overflow-hidden shrink-0 border border-default-200 bg-default-100 flex items-center justify-center ${className}`}>
+        className={`${sizeClasses[size]} rounded-full overflow-hidden shrink-0 bg-content2 flex items-center justify-center ${className}`}>
         <ProfileAvatarVisual rawAvatar={rawAvatar} alt={userId} className="h-full w-full object-cover" />
       </div>
     );

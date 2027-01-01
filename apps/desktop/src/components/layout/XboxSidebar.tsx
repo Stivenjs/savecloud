@@ -2,7 +2,16 @@ import { memo, useEffect, useMemo, useState } from "react";
 import { Avatar, Button, Tooltip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@components/theme/ThemeProvider";
-import { Gamepad2, History, Library, MonitorPlay, Moon, Settings, Sun, Users } from "lucide-react";
+import {
+  Books,
+  ClockCounterClockwise,
+  GameController,
+  GearSix,
+  MonitorPlay,
+  Moon,
+  Sun,
+  Users,
+} from "@phosphor-icons/react";
 import { ProfileAvatarVisual } from "@features/profile/ProfileAvatarVisual";
 import { resolveProfileAsset } from "@utils/profileMedia";
 import { NotificationCenter } from "@components/layout/NotificationCenter";
@@ -30,16 +39,36 @@ interface XboxNavItem {
 }
 
 const XBOX_NAV_ITEMS: XboxNavItem[] = [
-  { id: "/", translationKey: "nav.library", fallbackLabel: "Biblioteca", icon: <Gamepad2 size={22} /> },
-  { id: "/catalog", translationKey: "nav.catalog", fallbackLabel: "Catálogo", icon: <Library size={22} /> },
+  {
+    id: "/",
+    translationKey: "nav.library",
+    fallbackLabel: "Biblioteca",
+    icon: <GameController size={22} weight="light" />,
+  },
+  {
+    id: "/catalog",
+    translationKey: "nav.catalog",
+    fallbackLabel: "Catálogo",
+    icon: <Books size={22} weight="light" />,
+  },
   {
     id: "/remote-play",
     translationKey: "nav.remotePlay",
     fallbackLabel: "Remote Play",
-    icon: <MonitorPlay size={22} />,
+    icon: <MonitorPlay size={22} weight="light" />,
   },
-  { id: "/friends", translationKey: "nav.social", fallbackLabel: "Social", icon: <Users size={22} /> },
-  { id: "/history", translationKey: "nav.activity", fallbackLabel: "Actividad", icon: <History size={22} /> },
+  {
+    id: "/friends",
+    translationKey: "nav.social",
+    fallbackLabel: "Social",
+    icon: <Users size={22} weight="light" />,
+  },
+  {
+    id: "/history",
+    translationKey: "nav.activity",
+    fallbackLabel: "Actividad",
+    icon: <ClockCounterClockwise size={22} weight="light" />,
+  },
 ];
 
 export const XboxSidebar = memo(function XboxSidebar({
@@ -88,7 +117,7 @@ export const XboxSidebar = memo(function XboxSidebar({
   return (
     <aside
       style={{ viewTransitionName: "none" }}
-      className="fixed left-0 top-0 bottom-0 w-17 z-40 flex flex-col justify-between items-center py-3.5 px-2 bg-background/80 dark:bg-background/85 backdrop-blur-2xl border-r border-default-200/40 dark:border-default-100/10 select-none shadow-xs transform-gpu"
+      className="fixed left-0 top-0 bottom-0 w-17 z-40 flex flex-col justify-between items-center py-3.5 px-2 bg-content1/80 dark:bg-content1/85 backdrop-blur-2xl select-none sc-elevated transform-gpu"
       aria-label="Barra de navegación principal">
       {/* Sección superior: Avatar y Perfil de Usuario */}
       <div className="flex flex-col items-center gap-4 w-full">
@@ -101,7 +130,7 @@ export const XboxSidebar = memo(function XboxSidebar({
               onFocus={() => onIntentOpenProfile?.()}
               className="group relative size-11 rounded-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={t("profile.openProfile", "Abrir Perfil")}>
-              <div className="relative size-10 rounded-xl overflow-hidden border border-default-200/80 bg-default-100/60 dark:border-default-100/30 dark:bg-default-50/20 shadow-inner group-hover:border-primary/60 transition-colors">
+              <div className="relative size-10 rounded-xl overflow-hidden bg-content2 shadow-inner transition-opacity group-hover:opacity-90">
                 {profileAvatar ? (
                   <ProfileAvatarVisual rawAvatar={profileAvatar} alt="avatar" className="size-full object-cover" />
                 ) : (
@@ -242,7 +271,7 @@ export const XboxSidebar = memo(function XboxSidebar({
               className="h-9 w-9 min-w-0 rounded-full text-default-400 hover:text-foreground hover:bg-default-100/50 transition-colors cursor-pointer"
               aria-label={t("nav.settings", "Ajustes")}
               onPress={() => void openOrFocusSettingsWindow()}>
-              <Settings size={19} />
+              <GearSix size={20} weight="light" />
             </Button>
           </Tooltip.Trigger>
           <Tooltip.Content placement="right">{t("nav.settings", "Ajustes")}</Tooltip.Content>
@@ -257,7 +286,7 @@ export const XboxSidebar = memo(function XboxSidebar({
               className="h-9 w-9 min-w-0 rounded-full text-default-400 hover:text-foreground hover:bg-default-100/50 transition-colors cursor-pointer"
               aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               onPress={() => setTheme(isDark ? "light" : "dark")}>
-              {isDark ? <Sun size={19} /> : <Moon size={19} />}
+              {isDark ? <Sun size={20} weight="light" /> : <Moon size={20} weight="light" />}
             </Button>
           </Tooltip.Trigger>
           <Tooltip.Content placement="right">

@@ -47,10 +47,8 @@ function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
 
   return (
     <Card
-      className={`transition-all duration-200 hover:border-default-400/60 ${
-        hasErrors
-          ? "border border-default-300/80 bg-content1 shadow-xs dark:border-white/10 dark:bg-content1"
-          : "border border-default-200/60 bg-content1/80 shadow-xs backdrop-blur-xs"
+      className={`border-0 transition-colors duration-200 ${
+        hasErrors ? "bg-content1 hover:bg-content2/75" : "bg-content1/85 hover:bg-content2/60"
       }`}>
       <Card.Content className="flex flex-col gap-0 p-0">
         <div
@@ -113,7 +111,7 @@ function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
               expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
             }`}>
             <div className="overflow-hidden">
-              <div className="border-t border-default-200/60 bg-default-50/60 px-3 pb-3 pt-2.5 dark:border-white/5 dark:bg-black/30">
+              <div className="border-t border-divider bg-background/45 px-3 pb-3 pt-2.5">
                 <div className="mb-2 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-default-500">
                   <span className="h-1.5 w-1.5 rounded-full bg-danger shrink-0" />
                   <span>{t("history.entry.errorDetails", { count: entry.errors.length })}</span>
@@ -122,7 +120,7 @@ function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
                   {entry.errors.map((msg, i) => (
                     <li
                       key={i}
-                      className="rounded-lg border border-default-200/80 bg-default-100/70 px-3 py-2 font-mono text-[11px] leading-relaxed text-default-800 break-all select-text shadow-xs dark:border-white/10 dark:bg-zinc-950/80 dark:text-zinc-200">
+                      className="rounded-lg bg-content2 px-3 py-2 font-mono text-[11px] leading-relaxed text-default-800 break-all select-text dark:text-zinc-200">
                       {msg}
                     </li>
                   ))}
@@ -142,7 +140,7 @@ function HistorySummary({ total, byKind, lastTimestamp }: HistorySummaryProps) {
   const { t } = useTranslation();
   const lastLabel = lastTimestamp ? formatOperationLogTimestamp(lastTimestamp) : null;
   return (
-    <Card className="border border-default-200/80 bg-default-50/50 dark:border-default-100/20 dark:bg-default-50/10">
+    <Card className="border-0 bg-content1/80">
       <Card.Content className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <p className="text-default-600">
           {t("history.summary.total", { count: total })}

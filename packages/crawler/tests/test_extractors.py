@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 from crawler.extractors.akirabox import AkiraBoxExtractor
 from crawler.extractors.base import ExtractionContext
+from crawler.extractors.datanodes import DataNodesExtractor
 from crawler.extractors.filekeeper import FileKeeperExtractor
 from crawler.extractors.generic import GenericExtractor
 from crawler.extractors.rootz import RootzExtractor
@@ -377,6 +378,33 @@ class TestExtractors(unittest.TestCase):
         res = ext.extract_from_content(sample_html, context)
         self.assertEqual(res, "https://akirabox.to/download/payload123/game.zip?expiration=123&signature=456")
         self.assertEqual(context.captured_download_url, "https://akirabox.to/download/payload123/game.zip?expiration=123&signature=456")
+
+    def test_datanodes_ignores_static_webmanifest_and_captures_real_download(self):
+        ext = DataNodesExtractor()
+        context = ExtractionContext(target_url="https://datanodes.to/ozoek8861fxx")
+
+        # Static webmanifest served as application/octet-stream must be ignored
+        resp_manifest = MagicMock()
+        resp_manifest.url = "https://datanodes.to/images/favicon/site.webmanifest?v=2"
+        resp_manifest.headers = {"content-type": "application/octet-stream"}
+        ext.on_response(resp_manifest, context)
+        self.assertIsNone(context.captured_download_url)
+
+        # Real JSON download2 response must be captured
+        resp_json = MagicMock()
+        resp_json.url = "https://datanodes.to/download"
+        resp_json.headers = {"content-type": "application/json"}
+        resp_json.text.return_value = '{"url": "https://cdn1.datanodes.to/d/abc123/Game.rar"}'
+        ext.on_response(resp_json, context)
+        self.assertEqual(context.captured_download_url, "https://cdn1.datanodes.to/d/abc123/Game.rar")
+
+        # Real binary response with octet-stream must be captured
+        context.captured_download_url = None
+        resp_bin = MagicMock()
+        resp_bin.url = "https://cdn1.datanodes.to/d/abc123/Game.rar"
+        resp_bin.headers = {"content-type": "application/octet-stream"}
+        ext.on_response(resp_bin, context)
+        self.assertEqual(context.captured_download_url, "https://cdn1.datanodes.to/d/abc123/Game.rar")
 
     def test_generic_matches_anything(self):
         ext = GenericExtractor()

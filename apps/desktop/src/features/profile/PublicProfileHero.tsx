@@ -113,7 +113,7 @@ export function PublicProfileHero({
   );
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-primary-200/50 bg-content1 shadow-sm dark:border-primary-500/25">
+    <div className="overflow-hidden rounded-2xl bg-content1 sc-elevated">
       <div
         className={`relative w-full overflow-hidden ${
           bg ? "min-h-[min(48vh,22rem)] max-h-[min(58vh,28rem)]" : "min-h-[min(36vh,14rem)] max-h-[min(44vh,18rem)]"
@@ -121,7 +121,7 @@ export function PublicProfileHero({
         {bg ? (
           <ProfileHeroBackground rawUrl={bg} />
         ) : (
-          <div className="absolute inset-0 bg-[linear-gradient(125deg,#1b2838_0%,#0e1621_45%,#1b2838_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(125deg,#1c1c1c_0%,#0f0f0f_45%,#1a1a1a_100%)]" />
         )}
         <div className="absolute inset-0 bg-linear-to-t from-content1 via-content1/45 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 px-4 pb-3">
@@ -156,7 +156,7 @@ export function PublicProfileHero({
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1 pb-0.5">
             {statusContent ? <div>{statusContent}</div> : null}
-            <div className="flex items-center gap-1.5 rounded-full border border-default-200/80 bg-default-100/80 px-2.5 py-0.5 text-xs dark:bg-default-50/10">
+            <div className="flex items-center gap-1.5 rounded-full bg-content2/85 px-2.5 py-0.5 text-xs backdrop-blur-sm">
               <span className="text-default-500">Nivel</span>
               <span className="flex size-6 items-center justify-center rounded-full border border-primary/40 bg-primary/10 font-semibold text-primary">
                 {fallbackLevel}

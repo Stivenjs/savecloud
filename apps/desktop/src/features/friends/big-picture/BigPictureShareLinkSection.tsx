@@ -27,10 +27,10 @@ export function BigPictureShareLinkSection({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-primary-500/20 bg-primary-500/6 px-6 py-6 sm:px-8 sm:py-7">
+      <div className="rounded-2xl bg-content1 px-6 py-6 sc-elevated sm:px-8 sm:py-7">
         <div className="flex items-center gap-3 mb-4">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/15">
-            <Link2 size={22} className="text-primary" />
+          <div className="flex size-10 items-center justify-center rounded-xl bg-content2">
+            <Link2 size={22} className="text-foreground" />
           </div>
           <h2 className="text-lg font-bold text-foreground md:text-xl">{t("friends.shareLinkCard.title")}</h2>
         </div>

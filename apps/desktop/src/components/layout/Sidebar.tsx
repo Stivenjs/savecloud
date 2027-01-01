@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useTheme } from "@components/theme/ThemeProvider";
 import { Button } from "@heroui/react";
-import { Gamepad2, Moon, Sun } from "lucide-react";
+import { GameController, Moon, Sun } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 
 export interface NavItem {
@@ -48,10 +48,10 @@ export function Sidebar({ items, activeId, onSelect }: SidebarProps) {
   };
 
   return (
-    <aside className="flex w-56 flex-col border-r border-default-200 bg-default-100">
-      <div className="flex items-center justify-between border-b border-default-200 px-4 py-5">
+    <aside className="flex w-56 flex-col bg-content1 sc-elevated">
+      <div className="flex items-center justify-between px-4 py-5">
         <div className="flex items-center gap-3">
-          <Gamepad2 size={24} className="text-primary" aria-hidden />
+          <GameController size={24} weight="light" className="text-primary" aria-hidden />
           <span className="font-semibold text-foreground">SaveCloud</span>
         </div>
         {mounted && (
@@ -62,7 +62,7 @@ export function Sidebar({ items, activeId, onSelect }: SidebarProps) {
             className="rounded-md text-primary"
             aria-label={isDark ? t("common.theme.light") : t("common.theme.dark")}
             onPress={() => setTheme(isDark ? "light" : "dark")}>
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            {isDark ? <Sun size={19} weight="light" /> : <Moon size={19} weight="light" />}
           </Button>
         )}
       </div>

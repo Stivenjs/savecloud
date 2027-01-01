@@ -47,7 +47,7 @@ function GameThumbnail({
   });
 
   return (
-    <div className="relative w-14 h-8 rounded-lg overflow-hidden shrink-0 bg-default-100 border border-default-200/80">
+    <div className="relative w-14 h-8 rounded-lg overflow-hidden shrink-0 bg-content2">
       {isEffectivelyLoading && !imgLoaded && <div className="absolute inset-0 bg-default-200 animate-pulse" />}
       {displayImageUrl && !imgError ? (
         <img
@@ -95,10 +95,8 @@ function CommandPaletteResultRow({
     <div
       onClick={command.action}
       onMouseEnter={() => onSelectIndex(index)}
-      className={`h-13 flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer transition-[background-color,border-color] duration-100 ease-out ${
-        selected
-          ? "bg-default-200/60 border border-default-300/60 text-foreground"
-          : "hover:bg-default-100/60 text-default-700 border border-transparent"
+      className={`h-13 flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer transition-colors duration-100 ease-out ${
+        selected ? "bg-content2 text-foreground" : "hover:bg-content2/60 text-default-700"
       }`}>
       <div className="flex items-center gap-3 min-w-0">
         {gameCommand ? (
@@ -113,10 +111,8 @@ function CommandPaletteResultRow({
           />
         ) : (
           <div
-            className={`w-14 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
-              selected
-                ? "bg-primary/15 border-primary/30 text-primary"
-                : "bg-default-100 border-default-200/80 text-default-400"
+            className={`w-14 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+              selected ? "bg-primary/15 text-foreground" : "bg-content2/80 text-default-400"
             }`}>
             {Icon && <Icon size={16} strokeWidth={1.5} />}
           </div>

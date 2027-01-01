@@ -11,10 +11,10 @@ export function DownloadsAggregateProgress({ aggregate, consoleMode = false }: D
   const { t } = useTranslation();
 
   return (
-    <div className={`rounded-xl bg-default-100/50 ${consoleMode ? "mb-4 p-3.5" : "mb-3 rounded-lg p-2.5"}`}>
+    <div className={`rounded-xl bg-content2/70 ${consoleMode ? "mb-4 p-3.5" : "mb-3 p-2.5"}`}>
       <div className={`mb-2 flex items-center justify-between ${consoleMode ? "text-sm" : "text-xs"}`}>
         <span className="text-default-500 font-medium">{t("downloads.totalProgress")}</span>
-        <span className={`font-bold tabular-nums ${consoleMode ? "text-sm text-foreground" : "font-medium"}`}>
+        <span className={`font-semibold tabular-nums text-foreground ${consoleMode ? "text-sm" : "text-xs"}`}>
           {aggregate.percent}%
         </span>
       </div>
@@ -22,8 +22,9 @@ export function DownloadsAggregateProgress({ aggregate, consoleMode = false }: D
         size={consoleMode ? "md" : "sm"}
         value={aggregate.percent}
         aria-label={t("downloads.aggregateProgressAria")}>
-        <ProgressBar.Track className={consoleMode ? "h-2 bg-default-200 rounded-full" : "bg-default-200"}>
-          <ProgressBar.Fill className="bg-gradient-to-r from-primary to-primary-400" />
+        <ProgressBar.Track
+          className={consoleMode ? "h-1.5 bg-default-200/60 rounded-full" : "h-1.5 bg-default-200/60 rounded-full"}>
+          <ProgressBar.Fill className="bg-foreground rounded-full" />
         </ProgressBar.Track>
       </ProgressBar>
     </div>

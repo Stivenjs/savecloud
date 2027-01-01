@@ -45,7 +45,7 @@ export function CreateConfigModal({
       }}
       variant="blur">
       <Modal.Container placement="center" size="lg">
-        <Modal.Dialog className="sm:max-w-xl">
+        <Modal.Dialog className="sm:max-w-xl sc-overlay-elevated">
           <Modal.CloseTrigger />
           <Modal.Header className="flex flex-col gap-1 pb-1">
             <Modal.Heading className="text-lg font-semibold text-default-900">
@@ -54,9 +54,7 @@ export function CreateConfigModal({
             <span className="text-sm font-normal text-default-500">{t("settings.createConfigModal.subtitle")}</span>
           </Modal.Header>
           <Modal.Body className="max-h-[75vh] gap-5 overflow-y-auto pb-2">
-            <section
-              aria-labelledby="cloud-server-heading"
-              className="space-y-3 border-b border-default-200/70 pb-5 dark:border-default-100/15">
+            <section aria-labelledby="cloud-server-heading" className="space-y-3 border-b border-default-200/40 pb-5">
               <h3
                 id="cloud-server-heading"
                 className="text-xs font-semibold uppercase tracking-[0.08em] text-default-500">
@@ -126,7 +124,7 @@ export function CreateConfigModal({
                 </TextField>
               </div>
             </section>
-            <p className="rounded-lg border border-default-200/70 bg-default-50/50 px-3 py-2 text-xs leading-relaxed text-default-500 dark:border-default-100/15 dark:bg-default-100/5">
+            <p className="rounded-lg bg-content2/70 px-3 py-2 text-xs leading-relaxed text-default-500">
               {t("settings.createConfigModal.restoreHint")}
             </p>
             {error ? (

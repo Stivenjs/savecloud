@@ -289,7 +289,7 @@ export function GameConsoleActionsModal(props: GameConsoleActionsModalProps) {
     <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
       <Modal.Container placement="center" size="lg">
         <Modal.Dialog>
-          <Modal.Header className="flex items-center gap-3.5 border-b border-divider pb-3 px-6 pt-5">
+          <Modal.Header className="flex flex-row items-center gap-3.5 border-b border-divider pb-3 px-6 pt-5">
             <div className="p-3 rounded-xl bg-primary/10 text-primary shrink-0">
               <Gamepad2 size={24} />
             </div>

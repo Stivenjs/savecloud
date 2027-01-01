@@ -444,7 +444,7 @@ export function RestoreBackupModal({
         <Modal.Container placement="center" size="lg" scroll="inside">
           <Modal.Dialog className={`max-h-[90dvh] ${hasCloudIntegration ? "sm:max-w-4xl" : "sm:max-w-2xl"}`}>
             <Modal.CloseTrigger />
-            <Modal.Header className="flex items-center gap-3 border-b border-divider px-5 py-4 sm:px-6">
+            <Modal.Header className="flex flex-row items-center gap-3 border-b border-divider px-5 py-4 sm:px-6">
               {game && (
                 <div className="h-12 w-[4.5rem] shrink-0 overflow-hidden rounded-xl border border-divider bg-default-100">
                   {hasCapsuleImage ? (

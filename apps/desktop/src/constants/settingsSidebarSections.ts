@@ -12,5 +12,5 @@ export const SETTINGS_SIDEBAR_SECTIONS: ReadonlyArray<{
   { title: "Aplicación", tabKeys: ["app", "big-picture"] },
   { title: "Dispositivos e integraciones", tabKeys: ["sources", "integrations", "gamepad", "plugins"] },
   { title: "Emuladores", tabKeys: ["emulators"] },
-  { title: "Sistema", tabKeys: ["updates", "advanced"] },
+  { title: "Sistema", tabKeys: ["storage", "updates", "advanced"] },
 ];

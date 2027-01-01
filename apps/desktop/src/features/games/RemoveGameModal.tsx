@@ -61,7 +61,7 @@ export function RemoveGameModal({
       <Modal.Container placement="center" size="lg">
         <Modal.Dialog>
           <Modal.CloseTrigger />
-          <Modal.Header className="flex items-center gap-2.5 pb-2">
+          <Modal.Header className="flex flex-row items-center gap-2.5 pb-2">
             <div className="p-2 rounded-lg bg-warning/10 text-warning">
               <Trash2 size={20} />
             </div>

@@ -183,11 +183,9 @@ export function GamesStats({
                     </Button>
                   ) : (
                     <Popover>
-                      <Popover.Trigger>
-                        <Button isIconOnly size="sm" variant="ghost" className="text-default-400 hover:text-foreground">
-                          <Info size={18} />
-                        </Button>
-                      </Popover.Trigger>
+                      <Button isIconOnly size="sm" variant="ghost" className="text-default-400 hover:text-foreground">
+                        <Info size={18} />
+                      </Button>
                       <Popover.Content placement="bottom end" className="w-80 p-0">
                         <Popover.Dialog className="p-0">
                           <Popover.Arrow />

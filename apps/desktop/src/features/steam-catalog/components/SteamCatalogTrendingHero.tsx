@@ -129,7 +129,7 @@ export function SteamCatalogTrendingHero({
             pauseOnMouseEnter: true,
           }}
           speed={520}
-          className="sg-trending-swiper min-h-95 overflow-hidden rounded-2xl border border-default-200/70 shadow-sm dark:border-default-100/15">
+          className="sg-trending-swiper min-h-95 overflow-hidden rounded-2xl sc-elevated">
           {slides.map((featured, slideIndex) => (
             <SwiperSlide key={featured.steamAppId} className="h-auto!">
               <TrendingHeroSlide

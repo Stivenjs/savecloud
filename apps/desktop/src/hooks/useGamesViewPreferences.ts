@@ -3,7 +3,7 @@ import { create } from "zustand";
 
 export type GamesLayout = "grid-lg" | "grid-md" | "list";
 export type GamesCardOrientation = "vertical" | "horizontal";
-export type GamesSortField = "title" | "lastModified" | "playtime" | "size";
+export type GamesSortField = "title" | "lastPlayed" | "lastModified" | "playtime" | "size";
 export type GamesSortDir = "asc" | "desc";
 
 export interface GamesViewPreferences {
@@ -36,7 +36,7 @@ function readFromStorage(): GamesViewPreferences {
       )
         ? (parsed.cardOrientation as GamesCardOrientation)
         : DEFAULTS.cardOrientation,
-      sortBy: (["title", "lastModified", "playtime", "size"] as GamesSortField[]).includes(
+      sortBy: (["title", "lastPlayed", "lastModified", "playtime", "size"] as GamesSortField[]).includes(
         parsed.sortBy as GamesSortField
       )
         ? (parsed.sortBy as GamesSortField)
@@ -142,7 +142,7 @@ export function initGamesViewPreferences(): () => void {
           )
             ? (next.cardOrientation as GamesCardOrientation)
             : prev.cardOrientation,
-          sortBy: (["title", "lastModified", "playtime", "size"] as GamesSortField[]).includes(
+          sortBy: (["title", "lastPlayed", "lastModified", "playtime", "size"] as GamesSortField[]).includes(
             next.sortBy as GamesSortField
           )
             ? (next.sortBy as GamesSortField)

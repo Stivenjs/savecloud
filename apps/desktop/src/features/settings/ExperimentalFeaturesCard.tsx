@@ -101,7 +101,7 @@ export function ExperimentalFeaturesCard({
   const hasCustomZstdLevel = typeof fullBackupPackagedCompressionLevel === "number";
 
   return (
-    <Card className="bg-default-50">
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -114,7 +114,7 @@ export function ExperimentalFeaturesCard({
         </div>
 
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-default-200 bg-default-100/50 px-3 py-2">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-content2/70 px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-medium text-default-700">{t("settings.experimental.streamingBackup.title")}</p>
               <p className="mt-0.5 text-xs text-default-500">
@@ -133,7 +133,7 @@ export function ExperimentalFeaturesCard({
             </Switch>
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-default-200 bg-default-100/50 px-3 py-2">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-content2/70 px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-medium text-default-700">{t("settings.experimental.dryRun.title")}</p>
               <p className="mt-0.5 text-xs text-default-500">
@@ -149,7 +149,7 @@ export function ExperimentalFeaturesCard({
             </Switch>
           </div>
 
-          <div className="rounded-lg border border-default-200 bg-default-100/50 px-3 py-3">
+          <div className="rounded-xl bg-content2/70 px-3.5 py-3.5">
             <p className="text-sm font-medium text-default-700">{t("settings.experimental.compression.title")}</p>
             <p className="mt-1 text-xs text-default-500">
               <Trans
@@ -205,7 +205,7 @@ export function ExperimentalFeaturesCard({
             />
             <p className="mt-1 text-[11px] text-default-400">{t("settings.experimental.compression.debounceHint")}</p>
 
-            <div className="mt-3 border-t border-default-200/70 pt-3 dark:border-default-100/15">
+            <div className="mt-3 border-t border-default-200/40 pt-3">
               <p className="text-xs font-medium text-default-600">
                 {t("settings.experimental.compression.prosConsTitle")}
               </p>
@@ -233,7 +233,7 @@ export function ExperimentalFeaturesCard({
           </div>
 
           {/* BENCHMARK / TESTER SECTION */}
-          <div className="rounded-lg border border-primary/20 bg-primary/5 p-3.5 space-y-3">
+          <div className="rounded-xl bg-primary/10 p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Gauge size={16} className="text-primary" />

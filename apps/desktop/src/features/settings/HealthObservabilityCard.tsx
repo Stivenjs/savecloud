@@ -210,7 +210,7 @@ function SuggestionChip({
           type="button"
           disabled={busy}
           onClick={() => onApply(action)}
-          className={`group inline-flex items-center gap-2 rounded-full border border-default-200 bg-default-50 px-3 py-1.5 text-[12px] font-medium text-default-700 transition active:translate-y-px hover:border-default-300 hover:bg-default-100 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-default-100/60 ${
+          className={`group inline-flex items-center gap-2 rounded-full bg-content2 px-3 py-1.5 text-[12px] font-medium text-default-700 transition active:translate-y-px hover:bg-content2/80 disabled:cursor-not-allowed disabled:opacity-60 ${
             isPassive ? "" : "ring-1 ring-emerald-500/0 hover:ring-emerald-500/30"
           }`}>
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/70 transition group-hover:bg-emerald-500" />
@@ -323,11 +323,11 @@ export function HealthObservabilityCard() {
   const byMethod = data?.remote?.byMethod ?? {};
 
   return (
-    <Card>
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="gap-0 p-0">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-medium bg-default-100 text-default-500">
+            <div className="flex h-9 w-9 items-center justify-center rounded-medium bg-content2 text-default-500">
               <Stethoscope size={17} strokeWidth={1.5} />
             </div>
             <div>
@@ -336,7 +336,7 @@ export function HealthObservabilityCard() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 rounded-full border border-default-200 bg-default-50 px-2 py-1">
+            <div className="flex items-center gap-2 rounded-full bg-content2 px-2.5 py-1">
               <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-default-400">
                 {t("settings.health.window")}
               </span>
@@ -379,7 +379,7 @@ export function HealthObservabilityCard() {
           </div>
         </header>
 
-        <div className="border-t border-default-200" />
+        <div className="border-t border-default-200/40" />
 
         {isLoading ? (
           <div className="px-5 py-5">
@@ -424,9 +424,9 @@ export function HealthObservabilityCard() {
               </div>
             </section>
 
-            <div className="border-t border-default-200" />
+            <div className="border-t border-default-200/40" />
 
-            <section className="grid grid-cols-2 gap-px bg-default-200/60 sm:grid-cols-6">
+            <section className="grid grid-cols-2 gap-px bg-default-200/40 sm:grid-cols-6">
               <div className="bg-content1">
                 <MetricCell
                   label={t("settings.health.clientWebSocket")}
@@ -503,7 +503,7 @@ export function HealthObservabilityCard() {
               </div>
             </section>
 
-            <div className="border-t border-default-200" />
+            <div className="border-t border-default-200/40" />
 
             <section>
               <LatencyBar
@@ -515,7 +515,7 @@ export function HealthObservabilityCard() {
               />
             </section>
 
-            <section className="border-t border-default-200 px-4 py-2.5">
+            <section className="border-t border-default-200/40 px-4 py-2.5">
               <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-default-400">
                 {t("settings.health.clientDiagnostics")}
               </div>
@@ -535,7 +535,7 @@ export function HealthObservabilityCard() {
 
             {buckets.length > 0 ? (
               <>
-                <div className="border-t border-default-200" />
+                <div className="border-t border-default-200/40" />
                 <section className="px-5 py-3">
                   <div className="mb-1 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.14em] text-default-400">
                     <span>{t("settings.health.apiTraffic", { window: data.remote?.window ?? remoteWindow })}</span>
@@ -548,9 +548,9 @@ export function HealthObservabilityCard() {
               </>
             ) : null}
 
-            <div className="border-t border-default-200" />
+            <div className="border-t border-default-200/40" />
 
-            <section className="grid gap-0 sm:grid-cols-2 sm:divide-x sm:divide-default-200">
+            <section className="grid gap-0 sm:grid-cols-2 sm:divide-x sm:divide-default-200/40">
               <div className="px-5 py-3">
                 <div className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-default-400">
                   <Activity size={13} strokeWidth={1.5} />
@@ -609,7 +609,7 @@ export function HealthObservabilityCard() {
                     {Object.entries(byMethod).map(([method, m]) => (
                       <span
                         key={method}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-default-200 bg-default-50 px-2 py-0.5 font-mono text-[11px] text-default-700 dark:bg-default-100/40">
+                        className="inline-flex items-center gap-1.5 rounded-md bg-content2/70 px-2 py-0.5 font-mono text-[11px] text-default-700">
                         <span className="font-semibold text-default-500">{method}</span>
                         <span>{m.requests}</span>
                         {m.errors > 0 ? (
@@ -629,14 +629,14 @@ export function HealthObservabilityCard() {
                       const code = s.statusCode;
                       const tone =
                         code >= 500
-                          ? "border-rose-500/40 text-rose-600 dark:text-rose-300"
+                          ? "bg-rose-500/15 text-rose-600 dark:text-rose-300"
                           : code >= 400
-                            ? "border-amber-500/40 text-amber-600 dark:text-amber-300"
-                            : "border-default-200 text-default-600";
+                            ? "bg-amber-500/15 text-amber-600 dark:text-amber-300"
+                            : "bg-content2/70 text-default-600";
                       return (
                         <span
                           key={code}
-                          className={`inline-flex items-center gap-1 rounded-full border bg-default-50 px-2 py-0.5 font-mono text-[11px] dark:bg-default-100/40 ${tone}`}>
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] ${tone}`}>
                           {code}
                           <span className="text-default-400">{s.count}</span>
                         </span>
@@ -667,8 +667,8 @@ export function HealthObservabilityCard() {
 
             {slowPaths.length > 0 || errorPaths.length > 0 ? (
               <>
-                <div className="border-t border-default-200" />
-                <section className="grid gap-0 sm:grid-cols-2 sm:divide-x sm:divide-default-200">
+                <div className="border-t border-default-200/40" />
+                <section className="grid gap-0 sm:grid-cols-2 sm:divide-x sm:divide-default-200/40">
                   <div className="px-5 py-3">
                     <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-default-400">
                       {t("settings.health.slowestRoutes")}
@@ -732,7 +732,7 @@ export function HealthObservabilityCard() {
               </>
             ) : null}
 
-            <div className="border-t border-default-200" />
+            <div className="border-t border-default-200/40" />
 
             <section className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
               <div className="flex flex-wrap gap-2">

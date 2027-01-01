@@ -6,7 +6,7 @@ import { catalogListItemToConfiguredGame } from "@features/steam-catalog/model/c
 import { useOverlayState } from "@heroui/react";
 import type { PeerInstallOffer } from "@services/tauri/inventory.service";
 import { usePeerInstallOffers } from "@hooks/usePeerInstallOffers";
-import { pickCandidate } from "@utils/sourceMatch";
+import { pickCandidate, sourceCandidateKey } from "@utils/sourceMatch";
 import { toastError, toastSuccess } from "@utils/toast";
 import { useLibrary } from "@hooks/useLibrary";
 import { useDownloadMetadataStore } from "@store/DownloadMetadataStore";
@@ -174,6 +174,15 @@ export function SteamCatalogGrid({
           gameSizeStr={installingGame.size}
           protocols={installingGame.chosen.protocols}
           uris={installingGame.chosen.uris}
+          candidates={matchByGameName[installingGame.name]}
+          selectedCandidateKey={pickByGame[installingGame.name] ?? sourceCandidateKey(installingGame.chosen)}
+          onSelectCandidateKey={(key) => {
+            handlePickChange(installingGame.name, key);
+            const next = pickCandidate(matchByGameName[installingGame.name], key);
+            if (next) {
+              setInstallingGame((prev) => (prev ? { ...prev, chosen: next, size: next.file_size } : null));
+            }
+          }}
           game={installingGame.game}
           mediaBySteamAppId={mediaBySteamAppId}
           peerOffers={peerOffersHook.offers}

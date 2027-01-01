@@ -10,8 +10,10 @@ import {
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@heroui/react";
+import { Checkbox, Popover, Skeleton } from "@heroui/react";
 import { Play } from "lucide-react";
+import { FolderSimplePlus, Star } from "@phosphor-icons/react";
+import { isGameFavorite, useLibraryOrganizationStore } from "@store/LibraryOrganizationStore";
 import { GameCardHoverMotion } from "@features/games/GameCardHoverMotion";
 import { formatGameDisplayName, getSteamAppId, getSteamCdnCandidates } from "@utils/gameImage";
 import { GameCardHoverCard } from "@features/games/GameCardHoverCard";
@@ -272,6 +274,12 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
   }, [isFocused, onHoverStart, onHoverEnd]);
 
   const { onSync, isSyncing } = cardRest;
+  const isFavorited = useLibraryOrganizationStore((s) => isGameFavorite(s.favoriteIds, game.id));
+  const toggleFavorite = useLibraryOrganizationStore((s) => s.toggleFavorite);
+  const collections = useLibraryOrganizationStore((s) => s.collections);
+  const toggleGameInCollection = useLibraryOrganizationStore((s) => s.toggleGameInCollection);
+  const normalizedGameId = game.id.trim().toLowerCase();
+  const [collectionsPopoverOpen, setCollectionsPopoverOpen] = useState(false);
   useEffect(() => {
     if (!isFocused) return;
 
@@ -296,8 +304,8 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
 
   if (externalLoading) {
     return (
-      <div className="shadow-md overflow-hidden bg-[#0e0f14] rounded-xl">
-        <Skeleton className={`${aspectClass} w-full bg-zinc-800 rounded-xl`} />
+      <div className="overflow-hidden bg-content1 rounded-xl sc-elevated">
+        <Skeleton className={`${aspectClass} w-full rounded-xl`} />
       </div>
     );
   }
@@ -309,7 +317,7 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
         className={getGamepadFocusClass(
           isFocused,
           inputMode,
-          `cursor-pointer relative isolate bg-[#0e0f14] shadow-md overflow-hidden rounded-xl ${aspectClass} w-full group/card`
+          `cursor-pointer relative isolate bg-content1 sc-elevated overflow-hidden rounded-xl ${aspectClass} w-full group/card`
         )}
         onClick={handleCardClick}
         onContextMenu={(e) => {
@@ -351,6 +359,69 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
             );
           }
         }}>
+        {/* Botones rápidos de Favorito y Colecciones (solo biblioteca) */}
+        {!isCatalog && !featured && (
+          <div
+            className="absolute right-2 top-2 z-30 flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              aria-label={isFavorited ? "Quitar de favoritos" : "Marcar como favorito"}
+              aria-pressed={isFavorited}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFavorite(game.id);
+              }}
+              className={`flex size-7 items-center justify-center rounded-lg backdrop-blur-md transition-all duration-150 cursor-pointer active:scale-90 ${
+                isFavorited
+                  ? "bg-black/65 text-amber-400 opacity-100"
+                  : "bg-black/50 text-white/80 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 hover:bg-black/75 hover:text-amber-300"
+              }`}>
+              <Star size={14} weight={isFavorited ? "fill" : "light"} />
+            </button>
+
+            <Popover isOpen={collectionsPopoverOpen} onOpenChange={setCollectionsPopoverOpen}>
+              <Popover.Trigger>
+                <button
+                  type="button"
+                  aria-label="Añadir a colecciones"
+                  className={`flex size-7 items-center justify-center rounded-lg backdrop-blur-md transition-all duration-150 cursor-pointer active:scale-90 ${
+                    collectionsPopoverOpen
+                      ? "bg-black/80 text-white opacity-100"
+                      : "bg-black/50 text-white/80 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 hover:bg-black/75 hover:text-white"
+                  }`}>
+                  <FolderSimplePlus size={14} weight="light" />
+                </button>
+              </Popover.Trigger>
+              <Popover.Content placement="bottom end" className="w-52 p-0">
+                <Popover.Dialog className="flex flex-col gap-1.5 p-2.5 outline-none">
+                  <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-default-400">
+                    Colecciones
+                  </p>
+                  {collections.map((col) => {
+                    const inCol = col.gameIds.includes(normalizedGameId);
+                    return (
+                      <Checkbox
+                        key={col.id}
+                        isSelected={inCol}
+                        onChange={() => toggleGameInCollection(col.id, game.id)}
+                        className="w-full rounded-lg px-1.5 py-1 hover:bg-content2">
+                        <Checkbox.Content className="flex w-full items-center gap-2 text-xs font-medium">
+                          <Checkbox.Control className="shrink-0">
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                          <span className="truncate">{col.name}</span>
+                        </Checkbox.Content>
+                      </Checkbox>
+                    );
+                  })}
+                </Popover.Dialog>
+              </Popover.Content>
+            </Popover>
+          </div>
+        )}
+
         {!isCatalog && syncProgress && <GameCardSyncProgress progress={syncProgress} />}
 
         {/* Catalog cards share ids with library cards; only library cards should
@@ -421,8 +492,13 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
       genres={genres}
       storeName={steamStoreName || undefined}
       stats={stats}
-      isContextMenuOpen={actionsMenuOpen}
-      isLowPerf={isLowPerf}>
+      isContextMenuOpen={actionsMenuOpen || collectionsPopoverOpen}
+      isLowPerf={isLowPerf}
+      onSync={onSync}
+      isSyncing={isSyncing}
+      isGameRunning={isGameRunning}
+      isUnsynced={effectiveSyncStatus === "pending_upload"}
+      isUploadTooLarge={isUploadTooLarge}>
       {cardContent}
     </GameCardHoverCard>
   );

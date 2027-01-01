@@ -113,6 +113,15 @@ pub fn resume_pending_jobs(app: &AppHandle) {
             let _ = state.upsert_job(job);
             continue;
         }
+        // Si un job HTTP quedó en resolución de hoster/crawler (0 bytes descargados) al cerrarse
+        // o caerse la app, no relanzarlo automáticamente como fantasma al reiniciar.
+        if job.protocol == DownloadProtocol::Http
+            && (job.status == SourceJobStatus::Running || job.status == SourceJobStatus::Queued)
+            && job.loaded == 0
+        {
+            let _ = state.remove_job(&job.job_id);
+            continue;
+        }
         if job.status == SourceJobStatus::Running || job.status == SourceJobStatus::Queued {
             job.status = SourceJobStatus::Queued;
             job.updated_at = now_iso();

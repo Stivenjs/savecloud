@@ -142,7 +142,7 @@ export function GameInventorySettingsCard() {
   const canRegister = Boolean(selectedSteam && folderPath && sharing);
 
   return (
-    <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="gap-4 p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/10">
@@ -154,7 +154,7 @@ export function GameInventorySettingsCard() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-lg border border-default-200 bg-default-100/50 px-3 py-2.5 dark:border-default-100/15">
+        <div className="flex items-center justify-between gap-4 rounded-xl bg-content2/70 px-3.5 py-2.5">
           <div className="min-w-0">
             <p className="text-sm font-medium text-default-700">{t("settings.inventory.shareLabel")}</p>
             <p className="mt-0.5 text-xs text-default-500">{t("settings.inventory.shareDesc")}</p>
@@ -176,7 +176,7 @@ export function GameInventorySettingsCard() {
             <p className="text-[10px] font-semibold text-default-400 uppercase tracking-wider">
               {t("settings.inventory.gamesLabel")}
             </p>
-            <div className="divide-y divide-default-100 rounded-lg border border-default-200 bg-default-50/30 dark:divide-default-100/10 dark:border-default-100/10 overflow-hidden">
+            <div className="divide-y divide-default-200/30 rounded-xl bg-content2/50 overflow-hidden">
               <AnimatePresence initial={false}>
                 {localInventory.manifest.games.map((game: GameInventoryEntry) => (
                   <motion.div
@@ -185,7 +185,7 @@ export function GameInventorySettingsCard() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.98 }}
                     transition={{ duration: 0.18, ease: "easeOut" }}
-                    className="flex items-center justify-between gap-3 px-3 py-2 text-xs hover:bg-default-100/30 transition-colors">
+                    className="flex items-center justify-between gap-3 px-3 py-2 text-xs hover:bg-content2 transition-colors">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-foreground truncate">{formatGameDisplayName(game.displayName)}</p>
                       <p className="text-[10px] text-default-400 truncate">
@@ -251,7 +251,7 @@ export function GameInventorySettingsCard() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
                 className="mt-3">
-                <div className="space-y-3 rounded-lg border border-default-200 bg-content1/60 px-3 py-3 dark:border-default-100/15">
+                <div className="space-y-3 rounded-xl bg-content2/70 px-3.5 py-3.5">
                   <p className="text-xs text-default-500">{t("settings.inventory.addFormDesc")}</p>
 
                   <TextField
@@ -270,7 +270,7 @@ export function GameInventorySettingsCard() {
                   </TextField>
 
                   {debouncedSearch.length >= 3 ? (
-                    <div className="max-h-36 space-y-0.5 overflow-y-auto rounded-medium border border-default-200 bg-default-50 px-1 py-1 text-xs">
+                    <div className="max-h-36 space-y-0.5 overflow-y-auto rounded-lg bg-content1 p-1 text-xs sc-elevated">
                       {steamLoading ? (
                         <p className="px-2 py-1.5 text-default-500">{t("settings.inventory.searchingSteam")}</p>
                       ) : steamResults.length === 0 ? (
@@ -284,9 +284,9 @@ export function GameInventorySettingsCard() {
                               setSelectedSteam(r);
                               setSearchInput(r.name);
                             }}
-                            className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-default-100 ${
+                            className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-content2 transition-colors ${
                               selectedSteam?.steamAppId === r.steamAppId
-                                ? "bg-primary-50 text-primary-600"
+                                ? "bg-primary/15 text-primary font-medium"
                                 : "text-default-600"
                             }`}>
                             <span className="truncate">{r.name}</span>

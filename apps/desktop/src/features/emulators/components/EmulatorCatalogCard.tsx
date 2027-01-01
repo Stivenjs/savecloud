@@ -33,8 +33,8 @@ export function EmulatorCatalogCard({
   const busy = downloading || extracting;
 
   return (
-    <Card className="group overflow-hidden border border-default-200/70 bg-content1 shadow-sm transition-[border-color,transform] duration-200 hover:-translate-y-px hover:border-default-300 dark:border-default-100/15 dark:hover:border-default-100/30">
-      <div className="relative h-36 overflow-hidden bg-default-100 sm:h-40">
+    <Card className="group overflow-hidden border-0 bg-content1 sc-elevated transition-all duration-200 hover:-translate-y-px hover:bg-content2/45">
+      <div className="relative h-36 overflow-hidden bg-content2 sm:h-40">
         <img
           src={emulator.imageUrl}
           alt={t("settings.emulators.coverAlt", { name: emulator.name })}
@@ -47,7 +47,7 @@ export function EmulatorCatalogCard({
               size="sm"
               color="success"
               variant="soft"
-              className="bg-background/90 text-[10px] font-medium backdrop-blur-sm">
+              className="bg-background/85 text-[10px] font-medium backdrop-blur-md">
               <CheckCircle2 size={12} />
               {t("settings.emulators.detected")}
             </Chip>
@@ -56,15 +56,12 @@ export function EmulatorCatalogCard({
               size="sm"
               color="warning"
               variant="soft"
-              className="border border-warning-400/20 bg-background/90 text-[10px] font-medium backdrop-blur-sm">
+              className="bg-background/85 text-[10px] font-medium backdrop-blur-md">
               <Spinner size="sm" color="warning" />
               {downloading ? t("settings.emulators.downloading") : t("settings.emulators.extracting")}
             </Chip>
           ) : (
-            <Chip
-              size="sm"
-              variant="soft"
-              className="border border-default-200/60 bg-background/90 text-[10px] font-medium backdrop-blur-sm">
+            <Chip size="sm" variant="soft" className="bg-background/85 text-[10px] font-medium backdrop-blur-md">
               {t("settings.emulators.notInstalled")}
             </Chip>
           )}
@@ -77,7 +74,7 @@ export function EmulatorCatalogCard({
             <h2 className="text-base font-semibold tracking-tight text-foreground">{emulator.name}</h2>
             <p className="mt-0.5 text-xs text-default-500">{emulator.console}</p>
           </div>
-          <span className="rounded-md border border-default-200/70 px-2 py-1 font-mono text-[10px] text-default-500 dark:border-default-100/15">
+          <span className="rounded-md bg-content2 px-2 py-1 font-mono text-[10px] text-default-500">
             {emulator.license}
           </span>
         </div>

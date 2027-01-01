@@ -1,19 +1,20 @@
 import { useState, lazy, Suspense, useEffect, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { Tabs } from "@heroui/react";
+import { Card, Skeleton, Tabs } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   AppWindow,
+  ArrowsClockwise,
   Bell,
-  Blocks,
   Cloud,
-  Download,
-  FlaskConical,
-  Gamepad2,
+  DownloadSimple,
+  Flask,
+  GameController,
+  HardDrive,
   Monitor,
-  RefreshCw,
+  PuzzlePiece,
   User,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { AutostartCard } from "@features/settings/AutostartCard";
 import { BigPictureModeCard } from "@features/settings/BigPictureModeCard";
 import { ConfigSection } from "@features/settings/ConfigSection";
@@ -108,23 +109,61 @@ const TorrentSettingsCardLazy = lazy(() =>
 const GameExitSyncCardLazy = lazy(() =>
   import("@features/settings/GameExitSyncCard").then((m) => ({ default: m.GameExitSyncCard }))
 );
+const StorageManagerSectionLazy = lazy(() =>
+  import("@features/storage/StorageManagerSection").then((m) => ({ default: m.StorageManagerSection }))
+);
+
+function StorageTabSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-1.5">
+          <Skeleton className="h-5 w-48 rounded-md" />
+          <Skeleton className="h-3.5 w-72 rounded-md" />
+        </div>
+        <Skeleton className="h-8 w-24 rounded-lg" />
+      </div>
+      <div className="flex gap-2">
+        <Skeleton className="h-9 w-28 rounded-xl" />
+        <Skeleton className="h-9 w-28 rounded-xl" />
+      </div>
+      <Card className="bg-content1 sc-elevated">
+        <Card.Content className="gap-4 p-5">
+          <Skeleton className="h-10 w-64 rounded-xl" />
+          <Skeleton className="h-3.5 w-full rounded-full" />
+          <div className="flex gap-4">
+            <Skeleton className="h-3 w-24 rounded" />
+            <Skeleton className="h-3 w-24 rounded" />
+            <Skeleton className="h-3 w-24 rounded" />
+          </div>
+        </Card.Content>
+      </Card>
+      <div className="space-y-2">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-16 w-full rounded-xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const SETTINGS_TABS: Array<{
   key: SettingsTabKey;
   label: string;
   icon: ReactNode;
 }> = [
-  { key: "account", label: "Cuenta", icon: <User size={17} className="opacity-90" /> },
-  { key: "cloud", label: "Nube", icon: <Cloud size={17} className="opacity-90" /> },
-  { key: "app", label: "Inicio y app", icon: <AppWindow size={17} className="opacity-90" /> },
-  { key: "big-picture", label: "Big Picture", icon: <Monitor size={17} className="opacity-90" /> },
-  { key: "sources", label: "Fuentes", icon: <Download size={17} className="opacity-90" /> },
-  { key: "integrations", label: "Integraciones", icon: <Bell size={17} className="opacity-90" /> },
-  { key: "emulators", label: "Emuladores", icon: <Gamepad2 size={17} className="opacity-90" /> },
-  { key: "gamepad", label: "Mando", icon: <Gamepad2 size={17} className="opacity-90" /> },
-  { key: "plugins", label: "Plugins", icon: <Blocks size={17} className="opacity-90" /> },
-  { key: "updates", label: "Versiones", icon: <RefreshCw size={17} className="opacity-90" /> },
-  { key: "advanced", label: "Avanzado", icon: <FlaskConical size={17} className="opacity-90" /> },
+  { key: "account", label: "Cuenta", icon: <User size={18} weight="light" className="opacity-90" /> },
+  { key: "cloud", label: "Nube", icon: <Cloud size={18} weight="light" className="opacity-90" /> },
+  { key: "app", label: "Inicio y app", icon: <AppWindow size={18} weight="light" className="opacity-90" /> },
+  { key: "big-picture", label: "Big Picture", icon: <Monitor size={18} weight="light" className="opacity-90" /> },
+  { key: "sources", label: "Fuentes", icon: <DownloadSimple size={18} weight="light" className="opacity-90" /> },
+  { key: "integrations", label: "Integraciones", icon: <Bell size={18} weight="light" className="opacity-90" /> },
+  { key: "emulators", label: "Emuladores", icon: <GameController size={18} weight="light" className="opacity-90" /> },
+  { key: "gamepad", label: "Mando", icon: <GameController size={18} weight="light" className="opacity-90" /> },
+  { key: "plugins", label: "Plugins", icon: <PuzzlePiece size={18} weight="light" className="opacity-90" /> },
+  { key: "storage", label: "Almacenamiento", icon: <HardDrive size={18} weight="light" className="opacity-90" /> },
+  { key: "updates", label: "Versiones", icon: <ArrowsClockwise size={18} weight="light" className="opacity-90" /> },
+  { key: "advanced", label: "Avanzado", icon: <Flask size={18} weight="light" className="opacity-90" /> },
 ];
 
 interface SettingsPageProps {
@@ -430,6 +469,12 @@ export function SettingsPage({ compactWindowMode = false, initialSelectedTab = n
             <PluginsSettingsSectionLazy />
           </Suspense>
         );
+      case "storage":
+        return (
+          <Suspense fallback={<StorageTabSkeleton />}>
+            <StorageManagerSectionLazy />
+          </Suspense>
+        );
       case "updates":
         return (
           <div className="grid gap-3 xl:grid-cols-2">
@@ -485,7 +530,7 @@ export function SettingsPage({ compactWindowMode = false, initialSelectedTab = n
 
           <Tabs selectedKey={settingsTab} onSelectionChange={(key) => setSettingsTab(String(key) as SettingsTabKey)}>
             <Tabs.ListContainer>
-              <Tabs.List aria-label={t("settings.title")} className="gap-4 w-full border-b border-default-200">
+              <Tabs.List aria-label={t("settings.title")} className="gap-4 w-full border-b border-default-200/40">
                 {SETTINGS_TABS.map((tab) => (
                   <Tabs.Tab key={tab.key} id={tab.key} className="h-11 px-0 data-[selected=true]:font-semibold">
                     <span className="flex items-center gap-2">

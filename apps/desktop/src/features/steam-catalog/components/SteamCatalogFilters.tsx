@@ -114,9 +114,9 @@ const FacetFilterPanel = memo(function FacetFilterPanel({
                 <li key={f.label} className="min-w-0">
                   <Checkbox
                     className={cn(
-                      "max-w-full w-full rounded-md hover:bg-default-100/50 transition-colors",
+                      "max-w-full w-full rounded-md hover:bg-default-100/50 transition-all duration-150 data-[focus-visible=true]:ring-2 data-[focus-visible=true]:ring-foreground data-[focus-visible=true]:ring-offset-1 data-[focus-visible=true]:ring-offset-background",
                       consoleMode
-                        ? "p-3 rounded-xl min-h-12 bg-default-100/10 hover:bg-default-100/30"
+                        ? "p-3 rounded-xl min-h-12 bg-default-100/10 hover:bg-default-100/30 data-[focus-visible=true]:scale-[1.01]"
                         : "px-1.5 py-1 rounded-md"
                     )}
                     isSelected={isSelected}
@@ -180,8 +180,8 @@ export function SteamCatalogFilters({
     return (
       <div
         className={cn(
-          "space-y-3 rounded-xl border border-default-200/80 bg-content1 p-4 dark:border-default-100/15",
-          consoleMode && "border-none bg-transparent p-1 shadow-none"
+          "space-y-3 rounded-2xl bg-content1 p-4 sc-elevated",
+          consoleMode && "bg-transparent p-1 shadow-none"
         )}>
         <Skeleton className="h-4 w-32 rounded-lg" />
         <Skeleton className="h-9 w-full rounded-lg" />
@@ -196,14 +196,10 @@ export function SteamCatalogFilters({
   return (
     <div
       className={cn(
-        "space-y-3 rounded-xl border border-default-200/80 bg-content1 p-3 shadow-sm dark:border-default-100/15",
-        consoleMode && "border-none bg-transparent p-1 shadow-none space-y-4"
+        "space-y-3 rounded-2xl bg-content1 p-3.5 sc-elevated",
+        consoleMode && "bg-transparent p-1 shadow-none space-y-4"
       )}>
-      <div
-        className={cn(
-          "flex items-center justify-between gap-2 pb-1 border-b border-default-200/60 dark:border-default-100/10",
-          consoleMode && "pb-2"
-        )}>
+      <div className={cn("flex items-center justify-between gap-2 pb-1.5", consoleMode && "pb-2")}>
         <p
           className={cn(
             "font-bold uppercase tracking-widest text-default-400",

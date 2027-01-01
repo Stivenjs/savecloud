@@ -324,13 +324,13 @@ export function StreamViewerPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-6 pt-20 pb-10">
       <TitleBar />
-      <div className="w-full max-w-3xl rounded-2xl border border-default-200/80 bg-default-50/35 p-6 shadow-xl">
+      <div className="w-full max-w-3xl rounded-2xl bg-content1 p-6 sc-elevated">
         <div className="mb-4 flex items-center gap-2 text-foreground">
           <MonitorPlay className="h-5 w-5" />
           <h1 className="text-lg font-semibold">{t("friends.streamViewer.title")}</h1>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-default-200/70 bg-background/80 p-4 text-sm text-default-600">
+        <div className="space-y-2 rounded-xl bg-content2/70 p-4 text-sm text-default-600">
           <p>
             <strong className="text-foreground">{t("friends.streamViewer.host")}:</strong>{" "}
             {hostUserId || t("friends.streamViewer.unknown")}
@@ -348,7 +348,7 @@ export function StreamViewerPage() {
           ) : null}
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-xl border border-default-200/70 bg-black/80">
+        <div className="mt-4 overflow-hidden rounded-xl bg-black/80">
           <video
             ref={videoRef}
             className="h-105 w-full object-contain"
@@ -368,7 +368,7 @@ export function StreamViewerPage() {
           />
         </div>
 
-        <div className="mt-3 rounded-xl border border-default-200/70 bg-background/75 p-3 text-[11px] text-default-500">
+        <div className="mt-3 rounded-xl bg-content2/70 p-3 text-[11px] text-default-500">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="font-medium text-default-600">{t("friends.streamViewer.debugLog")}</span>
             <span>{t("friends.streamViewer.eventCount", { count: debugLogs.length })}</span>

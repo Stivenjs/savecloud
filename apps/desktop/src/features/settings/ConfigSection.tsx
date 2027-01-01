@@ -49,8 +49,7 @@ interface ConfigSectionProps {
   onOpenResetCloudSeedModal?: () => void;
 }
 
-const sectionClass =
-  "rounded-xl border border-default-200/70 bg-default-50/40 p-4 dark:border-default-100/15 dark:bg-default-100/5";
+const sectionClass = "rounded-xl bg-content2/60 p-4";
 const buttonClass = "font-medium transition-transform duration-200 active:scale-[0.98]";
 const labelClass = "text-xs font-semibold uppercase tracking-[0.08em] text-default-500";
 const sectionShellClass = sectionClass;
@@ -94,7 +93,7 @@ interface ProgressStatusProps {
 
 function ProgressStatus({ ariaLabel, message }: ProgressStatusProps) {
   return (
-    <div className="mt-3 space-y-2 rounded-lg border border-default-200/80 bg-content1/70 px-3 py-2 dark:border-default-100/15">
+    <div className="mt-3 space-y-2 rounded-lg bg-content1/80 px-3 py-2">
       <ProgressBar size="sm" isIndeterminate aria-label={ariaLabel} color="accent">
         <ProgressBar.Track className="h-1.5">
           <ProgressBar.Fill />
@@ -142,7 +141,7 @@ export function ConfigSection({
   const canManageSteamSeed = steamSeedControlQuery.data?.canManage === true;
 
   return (
-    <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
+    <Card className="bg-content1 sc-elevated">
       <Card.Content className="flex flex-col gap-0 p-5">
         <div className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
@@ -162,7 +161,7 @@ export function ConfigSection({
               {isLoadingData ? (
                 <Skeleton className="h-9 w-44 rounded-lg" />
               ) : (
-                <div className="inline-flex items-center gap-2 rounded-lg border border-default-200 bg-default-50/60 px-3 py-2 dark:border-default-100/15 dark:bg-default-100/5">
+                <div className="inline-flex items-center gap-2 rounded-lg bg-content2/70 px-3 py-2">
                   <Zap size={16} className="text-warning" />
                   <span className="text-xs text-default-600">
                     S3:{" "}
@@ -184,7 +183,7 @@ export function ConfigSection({
           <Tabs.ListContainer>
             <Tabs.List
               aria-label={t("settings.configSection.tabsAriaLabel")}
-              className="gap-4 w-full border-b border-default-200 dark:border-default-100/15">
+              className="gap-4 w-full border-b border-default-200/40">
               <Tabs.Tab id="identity" className="h-10 px-0 text-xs data-[selected=true]:font-semibold">
                 {t("settings.configSection.tabIdentity")}
                 <Tabs.Indicator />
@@ -212,7 +211,7 @@ export function ConfigSection({
                     description={t("settings.configSection.identityDesc")}
                   />
 
-                  <div className="mt-4 rounded-xl border border-default-200/70 bg-default-50/55 p-3 dark:border-default-100/15 dark:bg-default-50/10">
+                  <div className="mt-4 rounded-xl bg-content1/75 p-3">
                     {isLoadingData ? (
                       <Skeleton className="h-4 w-full max-w-xl rounded-lg" />
                     ) : configPath ? (
@@ -229,7 +228,7 @@ export function ConfigSection({
                     </p>
                   </div>
 
-                  <div className="mt-4 rounded-xl border border-default-200/70 bg-content1/70 p-3 dark:border-default-100/15">
+                  <div className="mt-4 rounded-xl bg-content1/75 p-3">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className="text-xs font-medium text-default-500">
                         {t("settings.configSection.userLabel")}
@@ -403,25 +402,25 @@ export function ConfigSection({
                     description={t("settings.configSection.localFilesDesc")}
                   />
                   <div className="grid gap-2 text-xs text-default-500 sm:grid-cols-2">
-                    <p className="rounded-xl border border-default-200/60 bg-default-50/50 px-3 py-2 dark:border-default-100/15 dark:bg-default-50/10">
+                    <p className="rounded-xl bg-content1/75 px-3 py-2">
                       <Trans
                         i18nKey="settings.configSection.exportHint"
                         components={{ strong: <strong className="text-default-600" /> }}
                       />
                     </p>
-                    <p className="rounded-xl border border-default-200/60 bg-default-50/50 px-3 py-2 dark:border-default-100/15 dark:bg-default-50/10">
+                    <p className="rounded-xl bg-content1/75 px-3 py-2">
                       <Trans
                         i18nKey="settings.configSection.mergeHint"
                         components={{ strong: <strong className="text-default-600" /> }}
                       />
                     </p>
-                    <p className="rounded-xl border border-default-200/60 bg-default-50/50 px-3 py-2 dark:border-default-100/15 dark:bg-default-50/10">
+                    <p className="rounded-xl bg-content1/75 px-3 py-2">
                       <Trans
                         i18nKey="settings.configSection.replaceHint"
                         components={{ strong: <strong className="text-default-600" /> }}
                       />
                     </p>
-                    <p className="rounded-xl border border-default-200/60 bg-default-50/50 px-3 py-2 dark:border-default-100/15 dark:bg-default-50/10">
+                    <p className="rounded-xl bg-content1/75 px-3 py-2">
                       <Trans
                         i18nKey="settings.configSection.importUserHint"
                         components={{ strong: <strong className="text-default-600" /> }}

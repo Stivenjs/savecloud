@@ -42,7 +42,7 @@ export function SteamCatalogToolbar({
           className="w-full">
           <InputGroup
             variant="secondary"
-            className="h-11 shadow-sm transition-all duration-200 hover:border-default-400 focus-within:border-primary focus-within:shadow-md focus-within:shadow-primary/10">
+            className="h-11 bg-content1 sc-elevated transition-all duration-200 hover:bg-content2/70">
             <InputGroup.Prefix>
               <Search size={18} className="text-default-400 transition-colors group-focus-within:text-primary" />
             </InputGroup.Prefix>
@@ -77,7 +77,7 @@ export function SteamCatalogToolbar({
             }}
             variant="secondary"
             className="w-full">
-            <Select.Trigger className="h-11 gap-2 overflow-hidden shadow-sm transition-all duration-200 hover:border-default-400">
+            <Select.Trigger className="h-11 gap-2 overflow-hidden bg-content1 sc-elevated transition-all duration-200 hover:bg-content2/70">
               <ArrowUpDown size={16} className="shrink-0 text-default-400" />
               <Select.Value className="min-w-0 flex-1 truncate text-left text-sm font-medium" />
               <Select.Indicator className="shrink-0" />
@@ -96,7 +96,7 @@ export function SteamCatalogToolbar({
         </div>
 
         {onPaginationModeChange && (
-          <div className="flex items-center gap-1 rounded-xl border border-default-200/70 bg-default-100/30 p-1 dark:border-default-100/15 dark:bg-default-50/10 shrink-0">
+          <div className="flex items-center gap-1 rounded-xl bg-content1 p-1 sc-elevated shrink-0">
             <Tooltip>
               <Tooltip.Trigger>
                 <Button

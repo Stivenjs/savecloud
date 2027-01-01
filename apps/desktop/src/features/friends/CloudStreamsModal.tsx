@@ -43,7 +43,7 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
       isKeyboardDismissDisabled={false}
       className="z-[9999]">
       <Modal.Container placement="center">
-        <Modal.Dialog className="flex h-[min(82dvh,760px)] w-[min(90vw,460px)] flex-col overflow-hidden rounded-[18px] border border-default-200/80 bg-background/65 p-0 shadow-2xl backdrop-blur-md">
+        <Modal.Dialog className="flex h-[min(82dvh,760px)] w-[min(90vw,460px)] flex-col overflow-hidden rounded-[20px] bg-content1/90 p-0 sc-overlay-elevated backdrop-blur-xl">
           <div className="relative flex h-full flex-col">
             <Button
               isIconOnly
@@ -57,7 +57,7 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
 
             <Modal.Header
               {...moveProps}
-              className="flex flex-row items-center justify-between gap-2 border-b border-default-200/70 px-4 py-3 pr-12">
+              className="flex flex-row items-center justify-between gap-2 border-b border-default-200/40 px-4 py-3 pr-12">
               <div className="flex items-center gap-2">
                 <Radio className="h-4 w-4 text-danger" />
                 <span className="text-sm font-semibold">{t("friends.cloudStreams.activeStreams")}</span>
@@ -116,9 +116,9 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
               ) : null}
 
               {previewEnabled && myStream ? (
-                <div className="space-y-2 rounded-lg border border-default-200/70 bg-background/70 p-2">
+                <div className="space-y-2 rounded-xl bg-content2/70 p-2">
                   <p className="text-[11px] font-medium text-default-600">{t("friends.cloudStreams.localPreview")}</p>
-                  <div className="overflow-hidden rounded-md border border-default-200/60 bg-black/80">
+                  <div className="overflow-hidden rounded-lg bg-black/80">
                     <video
                       ref={previewVideoRef}
                       className="h-52 w-full object-contain"
@@ -132,7 +132,7 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
               ) : null}
 
               {!sortedStreams.length ? (
-                <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-default-200/70 bg-default-50/30 px-4 py-6 text-center text-default-500">
+                <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl bg-content2/50 px-4 py-6 text-center text-default-500">
                   <Video className="h-5 w-5" />
                   <p className="text-sm">{t("friends.cloudStreams.noStreams")}</p>
                 </div>
@@ -143,7 +143,7 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
                     return (
                       <div
                         key={stream.streamId}
-                        className="rounded-lg border border-default-200/80 bg-default-50/35 px-3 py-2">
+                        className="rounded-xl bg-content2/70 px-3 py-2 transition-colors hover:bg-content2">
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-foreground">{stream.hostUserId}</p>

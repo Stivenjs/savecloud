@@ -43,7 +43,7 @@ function FriendProfileBanner({
   const { t } = useTranslation();
 
   return (
-    <Card className="border border-primary-200/50 bg-primary-50/30 dark:border-primary-500/20 dark:bg-primary-500/10">
+    <Card className="border-0 bg-content1 sc-elevated">
       <Card.Content className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">
@@ -223,7 +223,7 @@ export function FriendGamesSection({
     return (
       <div className="space-y-4">
         {profileHeader}
-        <Card>
+        <Card className="border-0 bg-content1 sc-elevated">
           <Card.Content className="flex flex-col items-center gap-3 py-10 text-center">
             <p className="text-default-500">{t("friends.gamesSection.noGames")}</p>
           </Card.Content>

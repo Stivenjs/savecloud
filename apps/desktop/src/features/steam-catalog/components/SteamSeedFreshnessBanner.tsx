@@ -40,27 +40,24 @@ function messageForStatus(
 
 /** Fondos y texto con contraste WCAG-friendly en claro y oscuro (evitar warning-100 sobre warning-950/25). */
 const toneClass: Record<"success" | "warning" | "neutral" | "danger", string> = {
-  success: "border border-divider bg-content1 text-foreground dark:bg-content1/90",
-  warning:
-    "border border-amber-400/70 bg-amber-50 text-zinc-900 dark:border-amber-400/55 dark:bg-amber-950/90 dark:text-amber-50",
-  neutral:
-    "border border-default-300 bg-default-100 text-default-900 dark:border-default-200 dark:bg-default-100/90 dark:text-foreground",
-  danger:
-    "border border-danger-300/90 bg-danger-100 text-zinc-900 dark:border-danger-500/45 dark:bg-danger-950/90 dark:text-red-50",
+  success: "bg-content1 text-foreground sc-elevated",
+  warning: "bg-warning/10 text-foreground sc-elevated",
+  neutral: "bg-content2 text-foreground sc-elevated",
+  danger: "bg-danger/10 text-foreground sc-elevated",
 };
 
 const toneBar: Record<"success" | "warning" | "neutral" | "danger", string> = {
-  success: "border-l-4 border-l-success-500",
-  warning: "border-l-4 border-l-amber-400",
+  success: "border-l-4 border-l-success",
+  warning: "border-l-4 border-l-warning",
   neutral: "border-l-4 border-l-default-400",
-  danger: "border-l-4 border-l-danger-500",
+  danger: "border-l-4 border-l-danger",
 };
 
 const iconClass: Record<"success" | "warning" | "neutral" | "danger", string> = {
-  success: "text-green-700 dark:text-green-300",
-  warning: "text-amber-800 dark:text-amber-300",
-  neutral: "text-default-600 dark:text-default-400",
-  danger: "text-red-700 dark:text-red-300",
+  success: "text-success",
+  warning: "text-warning",
+  neutral: "text-default-500",
+  danger: "text-danger",
 };
 
 export function SteamSeedFreshnessBanner() {
