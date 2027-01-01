@@ -40,6 +40,7 @@ const BLOCKED_AD_DOMAINS: &[&str] = &[
     "outbrain.com",
     "bet365.",
     "1xbet.",
+    "i4k4ifly.store",
 ];
 
 /// Infraestructura legítima compartida (verificación humana y CDNs de descarga directa).
@@ -48,6 +49,7 @@ const SAFE_SHARED_ROOT_DOMAINS: &[&str] = &[
     "cloudflarestorage.com",
     "hcaptcha.com",
     "recaptcha.net",
+    "gstatic.com",
     "alcyone.so",
     "dlproxy.uk",
     "dlproxy.net",
@@ -55,6 +57,17 @@ const SAFE_SHARED_ROOT_DOMAINS: &[&str] = &[
     "r2.dev",
     "backblazeb2.com",
     "wasabisys.com",
+];
+
+/// CDNs de librerías JS públicas permitidas para etiquetas `<script>` de terceros
+/// (sin permitir navegación top-level hacia ellos; Brave Adblock sigue filtrando trackers).
+const SAFE_THIRD_PARTY_SCRIPT_ROOTS: &[&str] = &[
+    "jsdelivr.net",
+    "unpkg.com",
+    "jquery.com",
+    "googleapis.com",
+    "gstatic.com",
+    "cloudflareinsights.com",
 ];
 
 /// Grupos de mirrors legítimos conocidos de hosters soportados.
@@ -129,6 +142,41 @@ impl HosterNavigationPolicy {
     /// Dominios raíz permitidos para la página actual (usado también por el script anti-iframes).
     pub fn allowed_root_domains(&self) -> &[String] {
         &self.allowed_root_domains
+    }
+
+    /// Determina si una URL de `<script>` está permitida (mismo hoster, verificación humana o CDN JS confiable).
+    pub fn is_script_allowed(&self, url: &Url) -> bool {
+        if !matches!(url.scheme(), "http" | "https") {
+            return false;
+        }
+        if is_private_or_local_url(url) || is_blocked_ad_url(url) {
+            return false;
+        }
+        let Some(host) = url.host_str() else {
+            return false;
+        };
+        let lower_host = host.to_ascii_lowercase();
+        if self
+            .allowed_root_domains
+            .iter()
+            .any(|root| host_matches_root(&lower_host, root))
+        {
+            return true;
+        }
+        SAFE_THIRD_PARTY_SCRIPT_ROOTS
+            .iter()
+            .any(|root| host_matches_root(&lower_host, root))
+    }
+
+    /// Comprueba si la URL pertenece al propio dominio del hoster (primer elemento de la lista blanca).
+    pub fn is_first_party_host(&self, url: &Url) -> bool {
+        let Some(primary_root) = self.allowed_root_domains.first() else {
+            return false;
+        };
+        let Some(host) = url.host_str() else {
+            return false;
+        };
+        host_matches_root(&host.to_ascii_lowercase(), primary_root)
     }
 
     /// Determina si se permite una navegación de marco principal dentro de la Webview.
@@ -424,5 +472,22 @@ mod tests {
 
         assert_eq!(extract_file_name_hint(&PathBuf::from("C:/tmp/CON.rar")), None);
         assert_eq!(extract_file_name_hint(&PathBuf::from("..")), None);
+    }
+
+    #[test]
+    fn script_allowlist_permits_trusted_cdns_and_blocks_ad_networks() {
+        let target = Url::parse("https://datanodes.to/aep433smy891").ok();
+        let policy = HosterNavigationPolicy::for_target_url(target.as_ref().unwrap_or_else(|| unreachable!()));
+
+        let jsdelivr = Url::parse("https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js").ok();
+        assert!(jsdelivr.as_ref().is_some_and(|u| policy.is_script_allowed(u)));
+        assert!(!jsdelivr.as_ref().is_some_and(|u| policy.is_navigation_allowed(u)));
+
+        let first_party = Url::parse("https://static.datanodes.to/app.css").ok();
+        assert!(first_party.as_ref().is_some_and(|u| policy.is_first_party_host(u)));
+
+        let unknown_ad = Url::parse("https://dvwztnx4ab3fl.cloudfront.net/?tzwvd=1728256").ok();
+        assert!(!unknown_ad.as_ref().is_some_and(|u| policy.is_script_allowed(u)));
+        assert!(!unknown_ad.as_ref().is_some_and(|u| policy.is_first_party_host(u)));
     }
 }

@@ -147,8 +147,11 @@ pub async fn resolve_via_interactive_webview(
 
     let download_sender = Arc::clone(&sender);
     let close_sender = Arc::clone(&sender);
+    let nav_policy_for_new_win = Arc::clone(&nav_policy);
     let nav_policy_for_nav = Arc::clone(&nav_policy);
     let nav_policy_for_dl = Arc::clone(&nav_policy);
+    let app_for_new_win = app.clone();
+    let label_for_new_win = label.clone();
     let app_for_nav = app.clone();
     let label_for_nav = label.clone();
 
@@ -156,18 +159,36 @@ pub async fn resolve_via_interactive_webview(
         .map_err(|_| HosterError::ResolutionFailed("Error interno creando about:blank".into()))?;
 
     // Crear primero sobre `about:blank` sin decoraciones nativas para usar la TitleBar
-    // Neutral Carbon de SaveCloud y enganchar `WebResourceRequested` (Brave Adblock)
-    // ANTES de navegar al hoster y bloquear anuncios desde el primer byte.
+    // Neutral Carbon de SaveCloud, aislar cookies/storage en modo incógnito y enganchar
+    // `WebResourceRequested` (Brave Adblock) ANTES de navegar al hoster.
     let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(blank_url))
         .title(window_title)
         .decorations(false)
-        .inner_size(720.0, 600.0)
+        .incognito(true)
+        .inner_size(1024.0, 760.0)
+        .min_inner_size(800.0, 620.0)
+        .resizable(true)
         .center()
         .focused(true)
         .initialization_script(&hardening_script)
         .initialization_script(&titlebar_script)
-        .on_new_window(|url, _features| {
-            log::debug!("[interactive_fallback] Popup bloqueado: {}", url);
+        .on_new_window(move |url, _features| {
+            // Si el hoster abre el enlace de descarga o el siguiente paso en nueva pestaña
+            // (p. ej. target="_blank" o window.open hacia el mismo hoster/CDN permitido),
+            // redirigir en la misma ventana para que `on_download` lo capture sin abrir popups.
+            if matches!(url.scheme(), "http" | "https")
+                && nav_policy_for_new_win.is_navigation_allowed(&url)
+            {
+                log::info!(
+                    "[interactive_fallback] Enlace permitido en nueva ventana redirigido a la ventana actual: {}",
+                    url
+                );
+                if let Some(w) = app_for_new_win.get_webview_window(&label_for_new_win) {
+                    let _ = w.navigate(url);
+                }
+            } else {
+                log::info!("[interactive_fallback] Popup bloqueado: {}", url);
+            }
             NewWindowResponse::Deny
         })
         .on_navigation(move |nav_url| {
@@ -179,7 +200,7 @@ pub async fn resolve_via_interactive_webview(
             }
             let allowed = nav_policy_for_nav.is_navigation_allowed(nav_url);
             if !allowed {
-                log::debug!(
+                log::info!(
                     "[interactive_fallback] Navegación externa bloqueada: {}",
                     nav_url
                 );
@@ -215,6 +236,12 @@ pub async fn resolve_via_interactive_webview(
                     let _ = webview.window().close();
                     return false;
                 }
+
+                log::warn!(
+                    "[interactive_fallback] Descarga ignorada por esquema no HTTP(S): url={} hint={:?}",
+                    url,
+                    file_name_hint
+                );
             }
             false
         })

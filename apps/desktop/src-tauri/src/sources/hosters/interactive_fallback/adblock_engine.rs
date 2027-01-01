@@ -56,6 +56,7 @@ const BASELINE_RULES: &str = r#"
 ||onclickalgo.com^
 ||alwingulla.com^
 ||otieu.com^
+||i4k4ifly.store^
 ||whos.amung.us^
 ||histats.com^
 "#;
