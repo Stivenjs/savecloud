@@ -4,7 +4,7 @@
  * Diseño coherente con el dark theme de la app (HeroUI + Tailwind).
  */
 
-import { Select, SelectItem } from "@heroui/react";
+import { ListBox, Select } from "@heroui/react";
 import { LayoutGrid, Grid2X2, AlignJustify, RectangleVertical, RectangleHorizontal } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,20 +27,6 @@ const SORT_OPTION_DEFS: SortOption[] = [
   { key: "size_desc", field: "size", dir: "desc", labelKey: "library.viewControls.sort.sizeDesc" },
   { key: "size_asc", field: "size", dir: "asc", labelKey: "library.viewControls.sort.sizeAsc" },
 ];
-
-/** Estilos del listbox del Select en Big Picture (tipografía y altura de fila). */
-const CONSOLE_SORT_LISTBOX_PROPS = {
-  itemClasses: {
-    base: "min-h-14 rounded-lg px-3 py-2 data-[hover=true]:bg-default-200/55 dark:data-[hover=true]:bg-default-100/25",
-    title: "text-lg font-semibold leading-snug text-foreground sm:text-xl",
-    wrapper: "py-1",
-    selectedIcon: "text-primary [&_svg]:size-6",
-  },
-  classNames: {
-    list: "gap-1 px-1 py-2",
-    base: "p-0",
-  },
-} as const;
 
 interface LayoutButtonProps {
   value: GamesLayout;
@@ -98,9 +84,9 @@ export function GamesViewControls({
 
   const selectedKey = `${sortBy}_${sortDir}`;
 
-  const handleSortSelect = (keys: unknown) => {
-    const key = typeof keys === "string" ? keys : Array.from(keys as Set<string>)[0];
-    const option = sortOptions.find((o) => o.key === key);
+  const handleSortSelect = (key: React.Key | null) => {
+    if (key === null) return;
+    const option = sortOptions.find((o) => o.key === String(key));
     if (option) {
       onSortChange(option.field, option.dir);
     }
@@ -126,32 +112,40 @@ export function GamesViewControls({
           {t("library.viewControls.sortBy")}
         </span>
         <Select
-          selectedKeys={new Set([selectedKey])}
-          onSelectionChange={handleSortSelect}
+          value={selectedKey}
+          onChange={handleSortSelect}
           className={consoleMode ? "min-w-0 flex-1 sm:min-w-72" : "w-full min-w-0 md:w-52"}
-          size={consoleMode ? "lg" : "sm"}
-          variant="bordered"
-          aria-label={t("library.viewControls.sortAriaLabel")}
-          maxListboxHeight={consoleMode ? 520 : undefined}
-          listboxProps={consoleMode ? { ...CONSOLE_SORT_LISTBOX_PROPS } : undefined}
-          classNames={{
-            trigger: [
+          aria-label={t("library.viewControls.sortAriaLabel")}>
+          <Select.Trigger
+            className={[
               "border-default-200 dark:border-default-100",
               consoleMode
                 ? "min-h-14 h-14 text-lg data-[focus=true]:ring-2 data-[focus=true]:ring-primary data-[focus=true]:ring-offset-2 data-[focus=true]:ring-offset-background sm:min-h-15 sm:h-15"
                 : "",
             ]
               .filter(Boolean)
-              .join(" "),
-            value: consoleMode ? "text-lg" : undefined,
-            listbox: consoleMode ? "gap-0 p-0 text-lg" : undefined,
-            popoverContent: consoleMode ? "min-w-[var(--trigger-width)] p-2 text-lg" : undefined,
-          }}>
-          {sortOptions.map((opt) => (
-            <SelectItem key={opt.key} textValue={opt.label}>
-              {opt.label}
-            </SelectItem>
-          ))}
+              .join(" ")}>
+            <Select.Value className={consoleMode ? "text-lg" : undefined} />
+            <Select.Indicator />
+          </Select.Trigger>
+          <Select.Popover className={consoleMode ? "min-w-[var(--trigger-width)] p-2 text-lg" : undefined}>
+            <ListBox className={consoleMode ? "gap-1 px-1 py-2 text-lg" : undefined}>
+              {sortOptions.map((opt) => (
+                <ListBox.Item
+                  key={opt.key}
+                  id={opt.key}
+                  textValue={opt.label}
+                  className={
+                    consoleMode
+                      ? "min-h-14 rounded-lg px-3 py-2 text-lg font-semibold leading-snug text-foreground sm:text-xl"
+                      : undefined
+                  }>
+                  {opt.label}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              ))}
+            </ListBox>
+          </Select.Popover>
         </Select>
       </div>
 

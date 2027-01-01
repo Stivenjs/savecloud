@@ -1,4 +1,4 @@
-import { Button, Skeleton } from "@heroui/react";
+import { Button, Skeleton, Spinner } from "@heroui/react";
 import { AlertTriangle, CheckCircle2, CloudOff, RefreshCw } from "lucide-react";
 import { useSteamSeedFreshness } from "@features/steam-catalog/hooks/useSteamSeedFreshness";
 import { useTranslation } from "react-i18next";
@@ -40,8 +40,7 @@ function messageForStatus(
 
 /** Fondos y texto con contraste WCAG-friendly en claro y oscuro (evitar warning-100 sobre warning-950/25). */
 const toneClass: Record<"success" | "warning" | "neutral" | "danger", string> = {
-  success:
-    "border border-success-300/90 bg-success-100 text-zinc-900 dark:border-success-500/50 dark:bg-success-950/85 dark:text-green-50",
+  success: "border border-divider bg-content1 text-foreground dark:bg-content1/90",
   warning:
     "border border-amber-400/70 bg-amber-50 text-zinc-900 dark:border-amber-400/55 dark:bg-amber-950/90 dark:text-amber-50",
   neutral:
@@ -92,14 +91,17 @@ export function SteamSeedFreshnessBanner() {
       <p className="min-w-0 flex-1 font-medium text-[13px] leading-relaxed">{text}</p>
       <Button
         size="sm"
-        variant="flat"
-        color={
-          tone === "warning" ? "warning" : tone === "danger" ? "danger" : tone === "success" ? "success" : "default"
-        }
-        className="shrink-0 font-semibold"
-        isLoading={isFetching}
-        startContent={!isFetching ? <RefreshCw size={14} strokeWidth={2.25} /> : undefined}
+        variant={tone === "danger" ? "danger-soft" : "tertiary"}
+        className={`shrink-0 font-semibold ${
+          tone === "warning"
+            ? "bg-warning/15 text-warning-700 dark:text-warning"
+            : tone === "success"
+              ? "bg-success/15 text-success-700 dark:text-success"
+              : ""
+        }`}
+        isPending={isFetching}
         onPress={() => void refetch()}>
+        {isFetching ? <Spinner size="sm" color="current" /> : <RefreshCw size={14} strokeWidth={2.25} />}
         {t("steamCatalog.freshness.retry")}
       </Button>
     </div>

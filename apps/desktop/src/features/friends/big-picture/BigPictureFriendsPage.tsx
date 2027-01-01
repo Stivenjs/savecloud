@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Spinner, Tab, Tabs } from "@heroui/react";
+import { Spinner, Tabs } from "@heroui/react";
 import { Link2, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ConfiguredGame } from "@app-types/config";
@@ -170,23 +170,32 @@ export function BigPictureFriendsPage() {
             void refreshInvitesState();
           }
         }}
-        variant="underlined"
-        size="lg"
-        classNames={{
-          panel: "pt-6",
-          tabList: "gap-6",
-          tab: "text-base md:text-lg font-semibold px-1 py-3",
-          cursor: "h-[3px]",
-        }}>
+        variant="secondary">
+        <Tabs.ListContainer>
+          <Tabs.List aria-label={t("friends.tabs.importLink")} className="gap-6">
+            <Tabs.Tab id="link" className="text-base md:text-lg font-semibold px-1 py-3">
+              <div className="flex items-center gap-2.5">
+                <Link2 className="h-5 w-5" />
+                <span>{t("friends.tabs.importLink")}</span>
+              </div>
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="user" className="text-base md:text-lg font-semibold px-1 py-3">
+              <div className="flex items-center gap-2.5">
+                <UserRound className="h-5 w-5" />
+                <span>{t("friends.tabs.searchUser")}</span>
+              </div>
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="invites" className="text-base md:text-lg font-semibold px-1 py-3">
+              <InvitesTabTitle pendingCount={pendingInvites.length} statsLoading={invitesStatsLoading} />
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
+
         {/* ────── Tab: Importar por link ────── */}
-        <Tab
-          key="link"
-          title={
-            <div className="flex items-center gap-2.5">
-              <Link2 className="h-5 w-5" />
-              <span>{t("friends.tabs.importLink")}</span>
-            </div>
-          }>
+        <Tabs.Panel id="link" className="pt-6">
           <BigPictureShareLinkSection
             shareLinkInput={shareLinkInput}
             onShareLinkChange={setShareLinkInput}
@@ -194,17 +203,10 @@ export function BigPictureFriendsPage() {
             loading={shareLinkLoading}
             disabled={!ourConfig?.apiBaseUrl?.trim()}
           />
-        </Tab>
+        </Tabs.Panel>
 
         {/* ────── Tab: Buscar por usuario ────── */}
-        <Tab
-          key="user"
-          title={
-            <div className="flex items-center gap-2.5">
-              <UserRound className="h-5 w-5" />
-              <span>{t("friends.tabs.searchUser")}</span>
-            </div>
-          }>
+        <Tabs.Panel id="user" className="pt-6">
           <div className="space-y-6">
             <BigPictureFriendSearchSection
               friendIdInput={friendIdInput}
@@ -215,7 +217,7 @@ export function BigPictureFriendsPage() {
             />
             {loading ? (
               <div className="flex min-h-[20vh] flex-col items-center justify-center gap-4">
-                <Spinner size="lg" color="primary" />
+                <Spinner size="lg" color="accent" />
                 <p className="text-base text-default-500">{t("friends.loadingProfile")}</p>
               </div>
             ) : null}
@@ -244,12 +246,10 @@ export function BigPictureFriendsPage() {
               />
             ) : null}
           </div>
-        </Tab>
+        </Tabs.Panel>
 
         {/* ────── Tab: Invitaciones (CSS scope para escalar componentes) ────── */}
-        <Tab
-          key="invites"
-          title={<InvitesTabTitle pendingCount={pendingInvites.length} statsLoading={invitesStatsLoading} />}>
+        <Tabs.Panel id="invites" className="pt-6">
           <div className="sm-bp-console-scope">
             <FriendsInvitesTab
               inviteeUserIdInput={inviteeUserIdInput}
@@ -278,7 +278,7 @@ export function BigPictureFriendsPage() {
               ourConfig={ourConfig}
             />
           </div>
-        </Tab>
+        </Tabs.Panel>
       </Tabs>
 
       {/* ── Modales (reutilizados tal cual) ── */}

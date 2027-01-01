@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { Pagination, Button } from "@heroui/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,58 @@ type SteamCatalogPaginationProps = {
   consoleMode?: boolean;
 };
 
+type PaginationToken = number | "ellipsis-left" | "ellipsis-right";
+
+function buildPaginationRange(
+  currentPage: number,
+  totalPages: number,
+  siblings = 1,
+  boundaries = 1
+): PaginationToken[] {
+  const totalNumbers = siblings * 2 + 3 + boundaries * 2;
+  if (totalNumbers >= totalPages) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const leftSiblingIndex = Math.max(currentPage - siblings, boundaries + 1);
+  const rightSiblingIndex = Math.min(currentPage + siblings, totalPages - boundaries);
+
+  const showLeftDots = leftSiblingIndex > boundaries + 2;
+  const showRightDots = rightSiblingIndex < totalPages - boundaries - 1;
+
+  const items: PaginationToken[] = [];
+
+  for (let i = 1; i <= boundaries; i++) {
+    items.push(i);
+  }
+
+  if (showLeftDots) {
+    items.push("ellipsis-left");
+  } else {
+    for (let i = boundaries + 1; i < leftSiblingIndex; i++) {
+      items.push(i);
+    }
+  }
+
+  for (let i = leftSiblingIndex; i <= rightSiblingIndex; i++) {
+    items.push(i);
+  }
+
+  if (showRightDots) {
+    items.push("ellipsis-right");
+  } else {
+    for (let i = rightSiblingIndex + 1; i <= totalPages - boundaries; i++) {
+      items.push(i);
+    }
+  }
+
+  for (let i = totalPages - boundaries + 1; i <= totalPages; i++) {
+    items.push(i);
+  }
+
+  return items;
+}
+
 export const SteamCatalogPagination = memo(function SteamCatalogPagination({
   totalPages,
   page,
@@ -19,6 +71,8 @@ export const SteamCatalogPagination = memo(function SteamCatalogPagination({
   consoleMode = false,
 }: SteamCatalogPaginationProps) {
   const { t } = useTranslation();
+  const pageTokens = useMemo(() => buildPaginationRange(page, totalPages, 1, 1), [page, totalPages]);
+
   if (totalPages <= 1) {
     return null;
   }
@@ -30,11 +84,11 @@ export const SteamCatalogPagination = memo(function SteamCatalogPagination({
         aria-label={t("steamCatalog.pagination.ariaLabel")}>
         <Button
           size="lg"
-          variant="flat"
+          variant="tertiary"
           isDisabled={page <= 1 || isDisabled}
           className="h-12 px-6 text-base font-semibold rounded-xl bg-default-100/30 text-white hover:bg-default-100/50"
-          startContent={<ChevronLeft size={20} />}
           onPress={() => onChange(page - 1)}>
+          <ChevronLeft size={20} />
           {t("steamCatalog.pagination.previous")}
         </Button>
         <span className="text-lg font-bold text-default-400 min-w-36 text-center tabular-nums">
@@ -42,41 +96,58 @@ export const SteamCatalogPagination = memo(function SteamCatalogPagination({
         </span>
         <Button
           size="lg"
-          variant="flat"
+          variant="tertiary"
           isDisabled={page >= totalPages || isDisabled}
           className="h-12 px-6 text-base font-semibold rounded-xl bg-default-100/30 text-white hover:bg-default-100/50"
-          endContent={<ChevronRight size={20} />}
           onPress={() => onChange(page + 1)}>
           {t("steamCatalog.pagination.next")}
+          <ChevronRight size={20} />
         </Button>
       </nav>
     );
   }
 
   return (
-    <nav className="flex justify-center pt-6 pb-2" aria-label={t("steamCatalog.pagination.ariaLabel")}>
-      <Pagination
-        aria-label={t("steamCatalog.pagination.ariaLabel")}
-        total={totalPages}
-        page={page}
-        onChange={onChange}
-        showControls
-        color="primary"
-        variant="bordered"
-        radius={consoleMode ? "lg" : "md"}
-        size={consoleMode ? "lg" : "sm"}
-        isDisabled={isDisabled}
-        boundaries={1}
-        siblings={1}
-        classNames={{
-          base: "sg-catalog-pagination",
-          wrapper: "sg-catalog-pagination__wrapper",
-          item: "sg-catalog-pagination__item",
-          cursor: "sg-catalog-pagination__active",
-          prev: "sg-catalog-pagination__nav",
-          next: "sg-catalog-pagination__nav",
-        }}
-      />
-    </nav>
+    <div className="flex justify-center pt-6 pb-2">
+      <Pagination aria-label={t("steamCatalog.pagination.ariaLabel")} size="sm" className="sg-catalog-pagination">
+        <Pagination.Content className="sg-catalog-pagination__wrapper">
+          <Pagination.Item>
+            <Pagination.Previous
+              isDisabled={page <= 1 || isDisabled}
+              onPress={() => onChange(Math.max(1, page - 1))}
+              className="sg-catalog-pagination__nav">
+              <Pagination.PreviousIcon />
+            </Pagination.Previous>
+          </Pagination.Item>
+
+          {pageTokens.map((token) =>
+            typeof token === "number" ? (
+              <Pagination.Item key={token}>
+                <Pagination.Link
+                  isActive={token === page}
+                  isDisabled={isDisabled}
+                  onPress={() => onChange(token)}
+                  className={token === page ? "sg-catalog-pagination__active" : "sg-catalog-pagination__item"}>
+                  {token}
+                </Pagination.Link>
+              </Pagination.Item>
+            ) : (
+              <Pagination.Item key={token}>
+                <Pagination.Ellipsis />
+              </Pagination.Item>
+            )
+          )}
+
+          <Pagination.Item>
+            <Pagination.Next
+              isDisabled={page >= totalPages || isDisabled}
+              onPress={() => onChange(Math.min(totalPages, page + 1))}
+              className="sg-catalog-pagination__nav">
+              <Pagination.NextIcon />
+            </Pagination.Next>
+          </Pagination.Item>
+        </Pagination.Content>
+      </Pagination>
+    </div>
   );
 });

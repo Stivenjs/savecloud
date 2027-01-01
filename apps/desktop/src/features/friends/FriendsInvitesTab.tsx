@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button, Chip, Divider, Input, Skeleton, Tab, Tabs } from "@heroui/react";
+import { Button, Chip, InputGroup, Label, Separator, Skeleton, Spinner, Tabs, TextField } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
@@ -266,13 +266,13 @@ export function FriendsInvitesTab({
           </>
         ) : (
           <>
-            <Chip size="sm" variant="flat" color="primary">
+            <Chip size="sm" variant="soft" color="accent">
               {t("friends.invitesTab.statsPending", { count: pendingInvites.length })}
             </Chip>
-            <Chip size="sm" variant="flat" color="secondary">
+            <Chip size="sm" variant="soft" color="default">
               {t("friends.invitesTab.statsShared", { count: ownMemberMemberships.length })}
             </Chip>
-            <Chip size="sm" variant="flat" color="warning">
+            <Chip size="sm" variant="soft" color="warning">
               {t("friends.invitesTab.statsMembers", { count: hostMemberships.length })}
             </Chip>
           </>
@@ -282,44 +282,54 @@ export function FriendsInvitesTab({
       <Tabs
         selectedKey={view}
         onSelectionChange={(key) => setView((String(key) as "requests" | "cloud") || "requests")}
-        variant="underlined"
-        classNames={{ panel: "pt-4" }}>
-        <Tab
-          key="requests"
-          title={
-            <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4" />
-              <span>{t("friends.invitesTab.requestsTab")}</span>
-            </div>
-          }>
+        variant="secondary">
+        <Tabs.ListContainer>
+          <Tabs.List aria-label={t("friends.invitesTab.requestsTab")}>
+            <Tabs.Tab id="requests">
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                <span>{t("friends.invitesTab.requestsTab")}</span>
+              </div>
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="cloud">
+              <div className="flex items-center gap-2">
+                <Cloud className="h-4 w-4" />
+                <span>{t("friends.invitesTab.sharedCloudTab")}</span>
+              </div>
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
+
+        <Tabs.Panel id="requests" className="pt-4">
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <SectionCard title={t("friends.invitesTab.sendInviteTitle")} icon={<Plus className="h-4 w-4" />}>
                 <div className="space-y-3 md:max-w-md">
-                  <Input
-                    label={t("friends.invitesTab.inviteeInputLabel")}
-                    labelPlacement="outside"
-                    placeholder={t("friends.profileCard.placeholder")}
-                    value={inviteeUserIdInput}
-                    onValueChange={setInviteeUserIdInput}
-                    variant="bordered"
-                    size="sm"
-                    startContent={<UserRound className="h-3.5 w-3.5 text-default-400 shrink-0" />}
-                  />
+                  <TextField value={inviteeUserIdInput} onChange={setInviteeUserIdInput}>
+                    <Label>{t("friends.invitesTab.inviteeInputLabel")}</Label>
+                    <InputGroup variant="secondary">
+                      <InputGroup.Prefix>
+                        <UserRound className="h-3.5 w-3.5 shrink-0 text-default-400" />
+                      </InputGroup.Prefix>
+                      <InputGroup.Input placeholder={t("friends.profileCard.placeholder")} />
+                    </InputGroup>
+                  </TextField>
                   <p className="text-xs text-default-500">{t("friends.invitesTab.inviteeInputHelp")}</p>
                   <Button
-                    color="primary"
-                    variant="solid"
-                    isLoading={inviteBusy}
+                    variant="primary"
+                    isPending={inviteBusy}
                     onPress={handleCreateInvite}
                     className="w-full"
                     size="sm">
+                    {inviteBusy ? <Spinner size="sm" color="current" /> : null}
                     {t("friends.invitesTab.createInviteButton")}
                   </Button>
 
                   {lastCreatedInviteToken && (
                     <>
-                      <Divider />
+                      <Separator />
                       <div className="space-y-1.5">
                         <p className="text-xs font-medium text-default-500 uppercase tracking-wide">
                           {t("friends.invitesTab.inviteTokenLabel")}
@@ -332,11 +342,10 @@ export function FriendsInvitesTab({
                         <p className="text-xs text-default-500">{t("friends.invitesTab.inviteTokenHelp")}</p>
                         <Button
                           size="sm"
-                          variant="flat"
-                          color="default"
+                          variant="secondary"
                           className="w-full"
-                          startContent={<Copy className="h-3.5 w-3.5" />}
                           onPress={() => void handleCopyLastToken()}>
+                          <Copy className="h-3.5 w-3.5" />
                           {t("friends.invitesTab.copyLinkButton")}
                         </Button>
                       </div>
@@ -347,26 +356,24 @@ export function FriendsInvitesTab({
 
               <SectionCard title={t("friends.invitesTab.acceptInviteTitle")} icon={<Check className="h-4 w-4" />}>
                 <div className="space-y-3 md:max-w-md">
-                  <Input
-                    label={t("friends.invitesTab.tokenInputLabel")}
-                    labelPlacement="outside"
-                    placeholder={t("friends.invitesTab.tokenInputPlaceholder")}
-                    value={inviteTokenInput}
-                    onValueChange={setInviteTokenInput}
-                    variant="bordered"
-                    size="sm"
-                    startContent={<Mail className="h-3.5 w-3.5 text-default-400 shrink-0" />}
-                  />
+                  <TextField value={inviteTokenInput} onChange={setInviteTokenInput}>
+                    <Label>{t("friends.invitesTab.tokenInputLabel")}</Label>
+                    <InputGroup variant="secondary">
+                      <InputGroup.Prefix>
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-default-400" />
+                      </InputGroup.Prefix>
+                      <InputGroup.Input placeholder={t("friends.invitesTab.tokenInputPlaceholder")} />
+                    </InputGroup>
+                  </TextField>
                   <p className="text-xs text-default-500">{t("friends.invitesTab.tokenInputHelp")}</p>
                   <Button
-                    color="primary"
-                    variant="solid"
-                    isLoading={inviteBusy}
+                    variant="primary"
+                    isPending={inviteBusy}
                     isDisabled={!inviteTokenInput.trim() || inviteBusy}
                     onPress={handleAcceptInviteByToken}
                     className="w-full"
-                    size="sm"
-                    startContent={!inviteBusy && <Check className="h-3.5 w-3.5" />}>
+                    size="sm">
+                    {inviteBusy ? <Spinner size="sm" color="current" /> : <Check className="h-3.5 w-3.5" />}
                     {t("friends.invitesTab.acceptButton")}
                   </Button>
                 </div>
@@ -378,11 +385,8 @@ export function FriendsInvitesTab({
               icon={<Mail className="h-4 w-4" />}
               action={
                 <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="light"
-                    startContent={<RefreshCcw className="h-3.5 w-3.5" />}
-                    onPress={() => void refreshInvitesState()}>
+                  <Button size="sm" variant="ghost" onPress={() => void refreshInvitesState()}>
+                    <RefreshCcw className="h-3.5 w-3.5" />
                     {t("friends.invitesTab.refreshButton")}
                   </Button>
                 </div>
@@ -419,18 +423,17 @@ export function FriendsInvitesTab({
                       <div className="flex gap-2 shrink-0">
                         <Button
                           size="sm"
-                          color="success"
-                          variant="flat"
-                          startContent={<Check className="h-3.5 w-3.5" />}
+                          variant="secondary"
+                          className="bg-success/15 text-success"
                           onPress={() => void handleRespondInvite(invite.id, "accept")}>
+                          <Check className="h-3.5 w-3.5" />
                           {t("friends.invitesTab.acceptBtn")}
                         </Button>
                         <Button
                           size="sm"
-                          color="danger"
-                          variant="light"
-                          startContent={<X className="h-3.5 w-3.5" />}
+                          variant="danger-soft"
                           onPress={() => void handleRespondInvite(invite.id, "reject")}>
+                          <X className="h-3.5 w-3.5" />
                           {t("friends.invitesTab.rejectBtn")}
                         </Button>
                       </div>
@@ -440,16 +443,9 @@ export function FriendsInvitesTab({
               )}
             </SectionCard>
           </div>
-        </Tab>
+        </Tabs.Panel>
 
-        <Tab
-          key="cloud"
-          title={
-            <div className="flex items-center gap-2">
-              <Cloud className="h-4 w-4" />
-              <span>{t("friends.invitesTab.sharedCloudTab")}</span>
-            </div>
-          }>
+        <Tabs.Panel id="cloud" className="pt-4">
           <div className="grid gap-4 md:grid-cols-2">
             <SectionCard title={t("friends.invitesTab.activeCloudTitle")} icon={<Cloud className="h-4 w-4" />}>
               <div className="space-y-3">
@@ -457,25 +453,23 @@ export function FriendsInvitesTab({
                 <div className="flex flex-wrap gap-2">
                   <Button
                     size="sm"
-                    variant={activeCloudHostUserId ? "flat" : "solid"}
-                    color={activeCloudHostUserId ? "default" : "primary"}
-                    startContent={<Cloud className="h-3.5 w-3.5" />}
+                    variant={activeCloudHostUserId ? "secondary" : "primary"}
                     onPress={() => void handleUseHostCloud(null)}>
+                    <Cloud className="h-3.5 w-3.5" />
                     {t("friends.invitesTab.myCloud")}
                   </Button>
                   {ownMemberMemberships.map((m) => (
                     <Button
                       key={`active-${m.hostUserId}`}
                       size="sm"
-                      variant={activeCloudHostUserId === m.hostUserId ? "solid" : "flat"}
-                      color={activeCloudHostUserId === m.hostUserId ? "primary" : "default"}
+                      variant={activeCloudHostUserId === m.hostUserId ? "primary" : "secondary"}
                       onPress={() => void handleUseHostCloud(m.hostUserId)}>
                       {m.hostUserId}
                     </Button>
                   ))}
                 </div>
 
-                <Divider />
+                <Separator />
 
                 <div>
                   <p className="mb-2 text-xs font-medium uppercase tracking-wide text-default-500">
@@ -520,27 +514,27 @@ export function FriendsInvitesTab({
                             {m.wsUrl && ourConfig?.cloudHostWsBaseUrls?.[m.hostUserId] !== m.wsUrl ? (
                               <Button
                                 size="sm"
-                                variant="flat"
-                                color="warning"
-                                startContent={<RefreshCcw className="h-3.5 w-3.5" />}
+                                variant="secondary"
+                                className="bg-warning/15 text-warning"
                                 onPress={() => void handleUseHostCloud(m.hostUserId)}>
+                                <RefreshCcw className="h-3.5 w-3.5" />
                                 {t("friends.invitesTab.syncConnection")}
                               </Button>
                             ) : null}
                             <Button
                               size="sm"
-                              variant="flat"
-                              color="primary"
-                              startContent={<Eye className="h-3.5 w-3.5" />}
+                              variant="secondary"
+                              className="bg-accent/15 text-accent"
                               onPress={() => onViewCloudPeerProfile(m.hostUserId)}>
+                              <Eye className="h-3.5 w-3.5" />
                               {t("friends.invitesTab.viewProfile")}
                             </Button>
                             <Button
                               size="sm"
-                              variant="light"
-                              color="warning"
-                              startContent={<LogOut className="h-3.5 w-3.5" />}
+                              variant="ghost"
+                              className="text-warning"
                               onPress={() => setPendingCloudAction({ type: "leave-membership", userId: m.hostUserId })}>
+                              <LogOut className="h-3.5 w-3.5" />
                               {t("friends.invitesTab.leave")}
                             </Button>
                           </div>
@@ -619,32 +613,35 @@ export function FriendsInvitesTab({
                             )}
                             <Button
                               size="sm"
-                              variant="flat"
-                              color="primary"
-                              startContent={<Eye className="h-3.5 w-3.5" />}
+                              variant="secondary"
+                              className="bg-accent/15 text-accent"
                               onPress={() => onViewCloudPeerProfile(m.memberUserId)}>
+                              <Eye className="h-3.5 w-3.5" />
                               {t("friends.invitesTab.viewProfile")}
                             </Button>
                             {isPendingDeletion && onCancelMemberDeletion ? (
                               <Button
                                 size="sm"
-                                variant="flat"
-                                color="warning"
-                                isLoading={inviteBusy}
-                                startContent={!inviteBusy && <RotateCcw className="h-3.5 w-3.5" />}
+                                variant="secondary"
+                                className="bg-warning/15 text-warning"
+                                isPending={inviteBusy}
                                 onPress={() => void handleCancelDeletion(m.memberUserId)}>
+                                {inviteBusy ? (
+                                  <Spinner size="sm" color="current" />
+                                ) : (
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                )}
                                 {t("friends.cloudMembers.cancelDeletion")}
                               </Button>
                             ) : (
                               <Button
                                 size="sm"
-                                variant="light"
-                                color="danger"
+                                variant="danger-soft"
                                 isDisabled={isPendingDeletion}
-                                startContent={<Trash2 className="h-3.5 w-3.5" />}
                                 onPress={() =>
                                   setPendingCloudAction({ type: "remove-member", userId: m.memberUserId })
                                 }>
+                                <Trash2 className="h-3.5 w-3.5" />
                                 {t("friends.invitesTab.delete")}
                               </Button>
                             )}
@@ -657,7 +654,7 @@ export function FriendsInvitesTab({
               </div>
             </SectionCard>
           </div>
-        </Tab>
+        </Tabs.Panel>
       </Tabs>
 
       <CloudMembershipActionConfirmModal
@@ -681,7 +678,7 @@ export function InvitesTabTitle({ pendingCount, statsLoading }: { pendingCount: 
       {statsLoading ? (
         <Skeleton className="h-5 w-6 rounded-md" />
       ) : pendingCount > 0 ? (
-        <Chip size="sm" color="primary" variant="solid" className="h-4 min-w-4 px-1 text-[10px]">
+        <Chip size="sm" color="accent" variant="primary" className="h-4 min-w-4 px-1 text-[10px]">
           {pendingCount}
         </Chip>
       ) : null}

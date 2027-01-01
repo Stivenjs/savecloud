@@ -29,9 +29,8 @@ export function SaveGraphFilters({ onResetSelection }: SaveGraphFiltersProps) {
               <Button
                 key={days}
                 size="sm"
-                radius="full"
-                color={windowDays === days ? "primary" : "default"}
-                variant={windowDays === days ? "solid" : "flat"}
+                variant={windowDays === days ? "primary" : "tertiary"}
+                className="rounded-full"
                 onPress={() => setWindowDays(days)}>
                 {t("saveGraph.filters.days", { count: days })}
               </Button>
@@ -42,8 +41,8 @@ export function SaveGraphFilters({ onResetSelection }: SaveGraphFiltersProps) {
         <div className="flex gap-2 self-start lg:self-auto">
           <Button
             size="sm"
-            radius="full"
-            variant="flat"
+            variant="tertiary"
+            className="rounded-full"
             onPress={() => {
               reset();
               onResetSelection?.();

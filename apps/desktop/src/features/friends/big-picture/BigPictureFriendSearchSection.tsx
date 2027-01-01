@@ -1,4 +1,4 @@
-import { Button, Input } from "@heroui/react";
+import { Button, CloseButton, InputGroup, Label, Spinner, TextField } from "@heroui/react";
 import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -37,31 +37,30 @@ export function BigPictureFriendSearchSection({
         {t("friends.bigPictureSearch.desc")}
       </p>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <Input
-          label={t("friends.profileCard.label")}
-          placeholder={t("friends.profileCard.placeholder")}
-          value={friendIdInput}
-          onValueChange={onFriendIdChange}
-          variant="bordered"
-          size="lg"
-          isClearable
-          onClear={() => onFriendIdChange("")}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") onLoadPress();
-          }}
-          classNames={{
-            base: "sm:max-w-sm",
-            input: "text-base",
-            label: "text-sm md:text-base",
-          }}
-        />
+        <TextField value={friendIdInput} onChange={onFriendIdChange} className="sm:max-w-sm">
+          <Label className="text-sm md:text-base">{t("friends.profileCard.label")}</Label>
+          <InputGroup variant="secondary">
+            <InputGroup.Input
+              placeholder={t("friends.profileCard.placeholder")}
+              className="text-base"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") onLoadPress();
+              }}
+            />
+            {friendIdInput ? (
+              <InputGroup.Suffix>
+                <CloseButton onPress={() => onFriendIdChange("")} />
+              </InputGroup.Suffix>
+            ) : null}
+          </InputGroup>
+        </TextField>
         <Button
           size="lg"
-          color="primary"
+          variant="primary"
           onPress={onLoadPress}
-          isLoading={loading}
-          startContent={!loading ? <Users size={20} /> : undefined}
+          isPending={loading}
           className="h-12 px-6 text-base font-semibold rounded-xl">
+          {loading ? <Spinner size="sm" color="current" /> : <Users size={20} />}
           {t("friends.profileCard.loadButton")}
         </Button>
       </div>

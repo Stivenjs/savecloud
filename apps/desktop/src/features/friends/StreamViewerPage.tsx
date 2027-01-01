@@ -390,7 +390,7 @@ export function StreamViewerPage() {
           <span className="text-xs text-default-500">
             {isConnected ? t("friends.streamViewer.playingRealtime") : t("friends.streamViewer.waitingP2P")}
           </span>
-          <Button color="primary" variant="flat" onPress={() => window.close()}>
+          <Button variant="secondary" className="bg-accent/15 text-accent" onPress={() => window.close()}>
             {t("friends.streamViewer.closeWindow")}
           </Button>
         </div>

@@ -16,8 +16,8 @@
     "build-scrapling": "bun run scripts/build-crawler.ts"
   },
   "dependencies": {
-    "@heroui/react": "^2.8.10",
-    "@heroui/theme": "^2.4.26",
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
     "@savecloud/types": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.101.4",

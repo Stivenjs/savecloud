@@ -1,6 +1,6 @@
 import { useState, lazy, Suspense, useEffect, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { Tab, Tabs } from "@heroui/react";
+import { Tabs } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   AppWindow,
@@ -483,28 +483,24 @@ export function SettingsPage({ compactWindowMode = false, initialSelectedTab = n
             <p className="mt-1 text-sm text-default-500">{t("settings.subtitle")}</p>
           </div>
 
-          <Tabs
-            aria-label={t("settings.title")}
-            selectedKey={settingsTab}
-            onSelectionChange={(key) => setSettingsTab(String(key) as SettingsTabKey)}
-            variant="underlined"
-            color="primary"
-            classNames={{
-              tabList: "gap-4 w-full border-b border-default-200",
-              tab: "h-11 px-0 data-[selected=true]:font-semibold",
-              panel: "pt-5",
-            }}>
+          <Tabs selectedKey={settingsTab} onSelectionChange={(key) => setSettingsTab(String(key) as SettingsTabKey)}>
+            <Tabs.ListContainer>
+              <Tabs.List aria-label={t("settings.title")} className="gap-4 w-full border-b border-default-200">
+                {SETTINGS_TABS.map((tab) => (
+                  <Tabs.Tab key={tab.key} id={tab.key} className="h-11 px-0 data-[selected=true]:font-semibold">
+                    <span className="flex items-center gap-2">
+                      {tab.icon}
+                      {t(getTabTranslationKey(tab.key))}
+                    </span>
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+            </Tabs.ListContainer>
             {SETTINGS_TABS.map((tab) => (
-              <Tab
-                key={tab.key}
-                title={
-                  <span className="flex items-center gap-2">
-                    {tab.icon}
-                    {t(getTabTranslationKey(tab.key))}
-                  </span>
-                }>
+              <Tabs.Panel key={tab.key} id={tab.key} className="pt-5">
                 {renderTabContent(tab.key)}
-              </Tab>
+              </Tabs.Panel>
             ))}
           </Tabs>
         </>

@@ -1,4 +1,4 @@
-import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, Tab, Tabs } from "@heroui/react";
+import { Button, Drawer, Spinner, Tabs } from "@heroui/react";
 import { Gamepad2, Image, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ConfiguredGame } from "@app-types/config";
@@ -113,72 +113,80 @@ export function GameDrawer({
   const canSubmit = !!form.gameId.trim() && isDirty;
 
   return (
-    <Drawer isOpen={isOpen} onOpenChange={(open) => !open && handleClose()} placement="right" size="lg">
-      <DrawerContent>
-        <DrawerHeader className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          {mode === "edit" && game && (
-            <p className="text-xs text-default-400 truncate">{t("library.gameDrawer.editing", { gameId: game.id })}</p>
-          )}
-        </DrawerHeader>
+    <Drawer.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && handleClose()} variant="blur">
+      <Drawer.Content placement="right">
+        <Drawer.Dialog className="sm:max-w-lg">
+          <Drawer.CloseTrigger />
+          <Drawer.Header className="flex flex-col gap-1">
+            <Drawer.Heading className="text-lg font-semibold">{title}</Drawer.Heading>
+            {mode === "edit" && game && (
+              <p className="text-xs text-default-400 truncate">
+                {t("library.gameDrawer.editing", { gameId: game.id })}
+              </p>
+            )}
+          </Drawer.Header>
 
-        <DrawerBody className="px-4">
-          <Tabs
-            aria-label={t("library.gameDrawer.tabsAriaLabel")}
-            variant="underlined"
-            color="primary"
-            fullWidth
-            classNames={{ panel: "pt-4" }}>
-            <Tab
-              key="general"
-              title={
-                <div className="flex items-center gap-1.5">
-                  <Gamepad2 size={14} />
-                  <span>{t("library.gameDrawer.tabGeneral")}</span>
-                </div>
-              }>
-              <GameDrawerGeneralTab form={form} setField={setField} setError={setError} error={error} mode={mode} />
-            </Tab>
+          <Drawer.Body className="px-4">
+            <Tabs className="w-full">
+              <Tabs.ListContainer>
+                <Tabs.List aria-label={t("library.gameDrawer.tabsAriaLabel")} className="w-full">
+                  <Tabs.Tab id="general" className="flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <Gamepad2 size={14} />
+                      <span>{t("library.gameDrawer.tabGeneral")}</span>
+                    </div>
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
 
-            <Tab
-              key="media"
-              title={
-                <div className="flex items-center gap-1.5">
-                  <Image size={14} />
-                  <span>{t("library.gameDrawer.tabMedia")}</span>
-                </div>
-              }>
-              <GameDrawerMediaTab form={form} setField={setField} setError={setError} isOpen={isOpen} />
-            </Tab>
+                  <Tabs.Tab id="media" className="flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <Image size={14} />
+                      <span>{t("library.gameDrawer.tabMedia")}</span>
+                    </div>
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
 
-            <Tab
-              key="launch"
-              title={
-                <div className="flex items-center gap-1.5">
-                  <Play size={14} />
-                  <span>{t("library.gameDrawer.tabLaunch")}</span>
-                </div>
-              }>
-              <GameDrawerLaunchTab form={form} setField={setField} setError={setError} isOpen={isOpen} />
-            </Tab>
-          </Tabs>
+                  <Tabs.Tab id="launch" className="flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <Play size={14} />
+                      <span>{t("library.gameDrawer.tabLaunch")}</span>
+                    </div>
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs.ListContainer>
 
-          {error && (
-            <div className="mt-3 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2">
-              <p className="text-xs text-danger">{error}</p>
-            </div>
-          )}
-        </DrawerBody>
+              <Tabs.Panel id="general" className="pt-4">
+                <GameDrawerGeneralTab form={form} setField={setField} setError={setError} error={error} mode={mode} />
+              </Tabs.Panel>
 
-        <DrawerFooter>
-          <Button variant="flat" onPress={handleClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button color="primary" onPress={handleSubmit} isLoading={loading} isDisabled={!canSubmit}>
-            {submitLabel}
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+              <Tabs.Panel id="media" className="pt-4">
+                <GameDrawerMediaTab form={form} setField={setField} setError={setError} isOpen={isOpen} />
+              </Tabs.Panel>
+
+              <Tabs.Panel id="launch" className="pt-4">
+                <GameDrawerLaunchTab form={form} setField={setField} setError={setError} isOpen={isOpen} />
+              </Tabs.Panel>
+            </Tabs>
+
+            {error && (
+              <div className="mt-3 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2">
+                <p className="text-xs text-danger">{error}</p>
+              </div>
+            )}
+          </Drawer.Body>
+
+          <Drawer.Footer>
+            <Button variant="tertiary" onPress={handleClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button variant="primary" onPress={handleSubmit} isPending={loading} isDisabled={!canSubmit}>
+              {loading && <Spinner size="sm" color="current" />}
+              {submitLabel}
+            </Button>
+          </Drawer.Footer>
+        </Drawer.Dialog>
+      </Drawer.Content>
+    </Drawer.Backdrop>
   );
 }

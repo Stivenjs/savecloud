@@ -1,4 +1,4 @@
-import { Button, Input } from "@heroui/react";
+import { Button, CloseButton, InputGroup, Label, Spinner, TextField } from "@heroui/react";
 import { Link2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -38,32 +38,31 @@ export function BigPictureShareLinkSection({
           {t("friends.shareLinkCard.descBp")}
         </p>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <Input
-            label={t("friends.shareLinkCard.label")}
-            placeholder={t("friends.shareLinkCard.placeholder")}
-            value={shareLinkInput}
-            onValueChange={onShareLinkChange}
-            variant="bordered"
-            size="lg"
-            isClearable
-            onClear={() => onShareLinkChange("")}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") onImportPress();
-            }}
-            classNames={{
-              base: "sm:max-w-lg",
-              input: "text-base",
-              label: "text-sm md:text-base",
-            }}
-          />
+          <TextField value={shareLinkInput} onChange={onShareLinkChange} className="sm:max-w-lg">
+            <Label className="text-sm md:text-base">{t("friends.shareLinkCard.label")}</Label>
+            <InputGroup variant="secondary">
+              <InputGroup.Input
+                placeholder={t("friends.shareLinkCard.placeholder")}
+                className="text-base"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") onImportPress();
+                }}
+              />
+              {shareLinkInput ? (
+                <InputGroup.Suffix>
+                  <CloseButton onPress={() => onShareLinkChange("")} />
+                </InputGroup.Suffix>
+              ) : null}
+            </InputGroup>
+          </TextField>
           <Button
             size="lg"
-            variant="flat"
-            color="primary"
+            variant="secondary"
             onPress={onImportPress}
-            isLoading={loading}
+            isPending={loading}
             isDisabled={disabled}
-            className="h-12 px-6 text-base font-semibold rounded-xl">
+            className="h-12 px-6 text-base font-semibold rounded-xl bg-accent/15 text-accent">
+            {loading ? <Spinner size="sm" color="current" /> : null}
             {t("friends.shareLinkCard.button")}
           </Button>
         </div>

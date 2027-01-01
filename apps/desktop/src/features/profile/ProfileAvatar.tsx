@@ -31,5 +31,11 @@ export function ProfileAvatar({ rawAvatar, userId, size = "md", className = "" }
   }
 
   const avatarSrc = resolveProfileAsset(rawAvatar ?? undefined);
-  return <Avatar name={userId} src={avatarSrc ?? undefined} size={size} className={`shrink-0 ${className}`} />;
+  const initials = userId.trim().slice(0, 2).toUpperCase() || "?";
+  return (
+    <Avatar size={size} className={`shrink-0 ${className}`}>
+      {avatarSrc ? <Avatar.Image src={avatarSrc} alt={userId} /> : null}
+      <Avatar.Fallback>{initials}</Avatar.Fallback>
+    </Avatar>
+  );
 }

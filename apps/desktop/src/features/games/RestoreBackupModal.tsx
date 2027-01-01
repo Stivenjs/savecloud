@@ -1,19 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  Button,
-  Chip,
-  Input,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  Spinner,
-  Tab,
-  Tabs,
-  Tooltip,
-} from "@heroui/react";
+import { Button, Chip, Input, Label, Modal, Spinner, Tabs, TextField, Tooltip } from "@heroui/react";
 import {
   Cloud,
   CloudDownload,
@@ -333,12 +320,12 @@ export function RestoreBackupModal({
           </div>
           <Button
             size="sm"
-            color="primary"
-            variant="flat"
+            variant="secondary"
             className="shrink-0 font-semibold"
             onPress={() => handleRestore(b)}
-            isLoading={restoring === b.id}
+            isPending={restoring === b.id}
             isDisabled={!!restoring || isDownloadingFromCloud}>
+            {restoring === b.id && <Spinner size="sm" color="current" />}
             {t("library.restoreBackup.apply")}
           </Button>
         </motion.li>
@@ -364,17 +351,18 @@ export function RestoreBackupModal({
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-default-500">
               {t("library.restoreBackup.cloudFilesDesc")}
-              <Tooltip
-                content={t("library.restoreBackup.cloudFilesDetails")}
-                placement="top"
-                delay={300}
-                classNames={{ content: "max-w-64 whitespace-normal text-wrap" }}>
-                <button
-                  type="button"
-                  className="ml-1 inline-flex align-middle text-default-400 hover:text-default-600"
-                  aria-label={t("library.restoreBackup.cloudFilesDetails")}>
-                  <Info size={13} />
-                </button>
+              <Tooltip delay={300}>
+                <Tooltip.Trigger>
+                  <button
+                    type="button"
+                    className="ml-1 inline-flex align-middle text-default-400 hover:text-default-600"
+                    aria-label={t("library.restoreBackup.cloudFilesDetails")}>
+                    <Info size={13} />
+                  </button>
+                </Tooltip.Trigger>
+                <Tooltip.Content placement="top" className="max-w-64 whitespace-normal text-wrap">
+                  {t("library.restoreBackup.cloudFilesDetails")}
+                </Tooltip.Content>
               </Tooltip>
             </p>
           </div>
@@ -402,12 +390,12 @@ export function RestoreBackupModal({
             </div>
             <Button
               size="sm"
-              variant="flat"
+              variant="tertiary"
               className="h-10 shrink-0 font-medium"
-              startContent={<FolderOpen size={15} />}
               onPress={() => void handleSelectDestination()}
-              isLoading={selectingDestination}
+              isPending={selectingDestination}
               isDisabled={cloudBusy || creatingFullBackup || !!restoring || selectingDestination}>
+              {selectingDestination ? <Spinner size="sm" color="current" /> : <FolderOpen size={15} />}
               {destinationPath
                 ? t("library.restoreBackup.changeDestination")
                 : t("library.restoreBackup.chooseDestination")}
@@ -417,7 +405,7 @@ export function RestoreBackupModal({
             <div className="flex justify-end">
               <Button
                 size="sm"
-                variant="light"
+                variant="ghost"
                 className="h-7 min-w-0 px-1 text-xs text-default-500"
                 onPress={() => setDestinationPath(null)}
                 isDisabled={selectingDestination || cloudBusy}>
@@ -430,10 +418,8 @@ export function RestoreBackupModal({
 
         <div className="mt-auto pt-6">
           <Button
-            color="primary"
-            variant="solid"
+            variant="primary"
             className="h-11 w-full font-semibold shadow-sm"
-            startContent={isDownloadingFromCloud ? <Spinner color="current" size="sm" /> : <CloudDownload size={18} />}
             onPress={() => void Promise.resolve(onDownloadFromCloud?.(destinationPath ?? undefined))}
             isDisabled={
               isDownloadingFromCloud ||
@@ -443,6 +429,7 @@ export function RestoreBackupModal({
               selectingDestination ||
               !canDownloadToDestination
             }>
+            {isDownloadingFromCloud ? <Spinner color="current" size="sm" /> : <CloudDownload size={18} />}
             {isDownloadingFromCloud
               ? t("library.restoreBackup.downloading")
               : t("library.restoreBackup.downloadAndApply")}
@@ -453,300 +440,302 @@ export function RestoreBackupModal({
 
   return (
     <>
-      <Modal
-        isOpen={isOpen}
-        onOpenChange={(o) => !o && onClose()}
-        size={hasCloudIntegration ? "4xl" : "2xl"}
-        scrollBehavior="inside"
-        backdrop="blur"
-        classNames={{
-          base: "max-h-[90dvh]",
-          header: "border-b border-divider px-5 py-4 sm:px-6",
-          body: "gap-5 px-5 py-5 sm:px-6",
-          footer: "border-t border-divider px-5 py-3 sm:px-6",
-        }}>
-        <ModalContent>
-          <ModalHeader className="flex items-center gap-3">
-            {game && (
-              <div className="h-12 w-[4.5rem] shrink-0 overflow-hidden rounded-xl border border-divider bg-default-100">
-                {hasCapsuleImage ? (
-                  <img
-                    src={capsuleImage ?? undefined}
-                    alt=""
-                    className="size-full object-cover"
-                    onError={() => setFailedCapsuleImage(capsuleImage ?? null)}
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center bg-default-100 text-default-400 dark:bg-content2">
-                    <Gamepad2 size={21} strokeWidth={1.6} />
-                  </div>
-                )}
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-default-400">
-                {t("library.restoreBackup.sectionLabel")}
-              </span>
-              <h2 className="mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                {t("library.restoreBackup.modalTitle")}
-              </h2>
-              <p className="truncate text-xs font-normal text-default-500">
-                {game ? formatGameDisplayName(game.id) : t("library.restoreBackup.modalDesc")}
-              </p>
-            </div>
-          </ModalHeader>
-
-          <ModalBody
-            className={
-              primaryBlock
-                ? "grid gap-5 lg:grid-cols-[minmax(16rem,0.9fr)_minmax(0,1.1fr)] lg:items-stretch lg:gap-6"
-                : "gap-5"
-            }>
-            {!hasCloudIntegration && (
-              <div className="flex items-start gap-2 rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-xs text-warning-700 dark:text-warning-300">
-                <Sparkles size={16} className="mt-0.5 shrink-0 text-warning" />
-                <span>{t("library.restoreBackup.noCloudHint")}</span>
-              </div>
-            )}
-
-            {primaryBlock}
-
-            {hasCloudIntegration && (
-              <section className="min-w-0 space-y-3">
-                <div className="border-b border-divider pb-2">
-                  <h3 className="text-sm font-semibold text-foreground">{t("library.restoreBackup.otherRecovery")}</h3>
-                </div>
-
-                <Tabs
-                  aria-label={t("library.restoreBackup.tabsAriaLabel")}
-                  fullWidth
-                  variant="solid"
-                  classNames={{
-                    tabList: "w-full gap-1 rounded-xl bg-default-100 dark:bg-default-100/50 border border-divider p-1",
-                    cursor: "bg-background dark:bg-content1 shadow-xs rounded-lg",
-                    tab: "h-10 text-xs font-semibold data-[selected=true]:text-foreground text-default-500 transition-colors",
-                  }}>
-                  <Tab
-                    key="local"
-                    title={
-                      <span className="flex items-center justify-center gap-2">
-                        <FolderArchive size={16} strokeWidth={1.75} />
-                        <span>{t("library.restoreBackup.localCopiesTab")}</span>
-                        {backups && backups.length > 0 && (
-                          <Chip
-                            size="sm"
-                            variant="flat"
-                            color="default"
-                            className="h-5 px-1.5 min-w-5 text-[10px] font-mono">
-                            {backups.length}
-                          </Chip>
-                        )}
-                      </span>
-                    }>
-                    <div className="pt-4">{localBackupList}</div>
-                  </Tab>
-                  <Tab
-                    key="tar"
-                    title={
-                      <span className="flex items-center justify-center gap-2">
-                        <History size={16} strokeWidth={1.75} />
-                        <span className="hidden xs:inline">{t("library.restoreBackup.remoteSnapshotsTab")}</span>
-                        <span className="xs:hidden">{t("library.restoreBackup.remoteSnapshotsShort")}</span>
-                        {cloudBackups && cloudBackups.length > 0 && (
-                          <Chip
-                            size="sm"
-                            variant="flat"
-                            color="primary"
-                            className="h-5 px-1.5 min-w-5 text-[10px] font-mono">
-                            {cloudBackups.length}
-                          </Chip>
-                        )}
-                      </span>
-                    }>
-                    <div className="space-y-3 pt-3">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-xs leading-relaxed text-default-600 dark:text-default-400">
-                          {t("library.restoreBackup.snapshotsDesc")}
-                          <Tooltip
-                            content={t("library.restoreBackup.snapshotsDetails")}
-                            placement="top"
-                            delay={300}
-                            classNames={{ content: "max-w-64 whitespace-normal text-wrap" }}>
-                            <button
-                              type="button"
-                              className="ml-1 inline-flex align-middle text-default-400 hover:text-default-600"
-                              aria-label={t("library.restoreBackup.snapshotsDetails")}>
-                              <Info size={13} />
-                            </button>
-                          </Tooltip>
-                        </p>
-                        <Button
-                          color="primary"
-                          variant="flat"
-                          size="sm"
-                          className="shrink-0 font-semibold"
-                          startContent={<Plus size={16} />}
-                          onPress={handleCreateFullBackup}
-                          isLoading={creatingFullBackup}
-                          isDisabled={creatingFullBackup || isDownloadingFromCloud}>
-                          {t("library.restoreBackup.createSnapshot")}
-                        </Button>
-                      </div>
-
-                      {cloudLoading ? (
-                        <div className="space-y-2" role="status" aria-live="polite">
-                          <span className="sr-only">{t("common.loading")}</span>
-                          {[0, 1, 2].map((index) => (
-                            <div
-                              key={index}
-                              className="flex animate-pulse items-center gap-3 border-b border-divider px-2 py-3 last:border-0">
-                              <span className="size-9 shrink-0 rounded-lg bg-default-200/70 dark:bg-default-100/10" />
-                              <span className="min-w-0 flex-1 space-y-2">
-                                <span className="block h-3 w-40 rounded bg-default-200/70 dark:bg-default-100/10" />
-                                <span className="block h-2.5 w-24 rounded bg-default-200/50 dark:bg-default-100/5" />
-                              </span>
-                              <span className="h-8 w-16 rounded-lg bg-default-200/70 dark:bg-default-100/10" />
-                            </div>
-                          ))}
-                        </div>
-                      ) : !cloudBackups?.length ? (
-                        <div className="rounded-xl border border-dashed border-default-300 bg-default-50/50 p-6 text-center dark:border-default-100/20 dark:bg-default-100/10">
-                          <History className="mx-auto mb-2 size-8 text-default-400" strokeWidth={1.25} />
-                          <p className="text-xs font-semibold text-foreground">
-                            {t("library.restoreBackup.noCloudSnapshots")}
-                          </p>
-                        </div>
-                      ) : (
-                        <motion.ul
-                          variants={containerVariants}
-                          initial="hidden"
-                          animate="show"
-                          className="max-h-[min(15rem,45vh)] space-y-2 overflow-y-auto pr-1">
-                          {cloudBackups.map((b: CloudBackupInfo) => (
-                            <motion.li
-                              key={b.key}
-                              variants={itemVariants}
-                              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-divider px-2 py-3 transition-colors last:border-b-0 hover:bg-default-100/60">
-                              <div className="flex min-w-0 items-center gap-3">
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                  <Cloud size={18} strokeWidth={1.75} />
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-sm font-semibold text-foreground">{b.filename}</p>
-                                  <p className="flex min-w-0 items-center gap-1 text-xs tabular-nums text-default-500">
-                                    <span className="min-w-0 truncate" title={b.lastModified}>
-                                      {b.lastModified}
-                                    </span>
-                                    {b.size != null && (
-                                      <>
-                                        <span aria-hidden="true" className="shrink-0">
-                                          ·
-                                        </span>
-                                        <span className="shrink-0 whitespace-nowrap">{formatBytes(b.size)}</span>
-                                      </>
-                                    )}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div className="flex shrink-0 items-center gap-1">
-                                <Button
-                                  size="sm"
-                                  color="primary"
-                                  variant="flat"
-                                  className="font-semibold"
-                                  onPress={() => handleRestoreCloud(b)}
-                                  isLoading={restoringCloudKey === b.key}
-                                  isDisabled={
-                                    !!restoringCloudKey ||
-                                    !!deletingCloudKey ||
-                                    selectingDestination ||
-                                    !canDownloadToDestination
-                                  }>
-                                  {t("library.restoreBackup.restore")}
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  isIconOnly
-                                  variant="light"
-                                  aria-label={t("library.restoreBackup.renameBackup")}
-                                  onPress={() => openRenameModal(b)}
-                                  isDisabled={!!restoringCloudKey || !!deletingCloudKey}>
-                                  <Pencil size={16} className="text-default-600" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  isIconOnly
-                                  variant="light"
-                                  color="danger"
-                                  aria-label={t("library.restoreBackup.deleteBackup")}
-                                  onPress={() => handleDeleteCloud(b)}
-                                  isLoading={deletingCloudKey === b.key}
-                                  isDisabled={
-                                    !!restoringCloudKey || (!!deletingCloudKey && deletingCloudKey !== b.key)
-                                  }>
-                                  <Trash2 size={16} />
-                                </Button>
-                              </div>
-                            </motion.li>
-                          ))}
-                        </motion.ul>
-                      )}
+      <Modal.Backdrop isOpen={isOpen} onOpenChange={(o) => !o && onClose()} variant="blur">
+        <Modal.Container placement="center" size="lg" scroll="inside">
+          <Modal.Dialog className={`max-h-[90dvh] ${hasCloudIntegration ? "sm:max-w-4xl" : "sm:max-w-2xl"}`}>
+            <Modal.CloseTrigger />
+            <Modal.Header className="flex items-center gap-3 border-b border-divider px-5 py-4 sm:px-6">
+              {game && (
+                <div className="h-12 w-[4.5rem] shrink-0 overflow-hidden rounded-xl border border-divider bg-default-100">
+                  {hasCapsuleImage ? (
+                    <img
+                      src={capsuleImage ?? undefined}
+                      alt=""
+                      className="size-full object-cover"
+                      onError={() => setFailedCapsuleImage(capsuleImage ?? null)}
+                    />
+                  ) : (
+                    <div className="flex size-full items-center justify-center bg-default-100 text-default-400 dark:bg-content2">
+                      <Gamepad2 size={21} strokeWidth={1.6} />
                     </div>
-                  </Tab>
-                </Tabs>
-              </section>
-            )}
-
-            {!hasCloudIntegration && (
-              <div className="space-y-3">
-                <h3 className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-default-400">
-                  {t("library.restoreBackup.localCopiesHeading")}
-                </h3>
-                {localBackupList}
+                  )}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-default-400">
+                  {t("library.restoreBackup.sectionLabel")}
+                </span>
+                <Modal.Heading className="mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                  {t("library.restoreBackup.modalTitle")}
+                </Modal.Heading>
+                <p className="truncate text-xs font-normal text-default-500">
+                  {game ? formatGameDisplayName(game.id) : t("library.restoreBackup.modalDesc")}
+                </p>
               </div>
-            )}
-          </ModalBody>
+            </Modal.Header>
 
-          <ModalFooter>
-            <Button variant="flat" onPress={onClose}>
-              {t("common.close")}
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+            <Modal.Body
+              className={
+                primaryBlock
+                  ? "grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-[minmax(16rem,0.9fr)_minmax(0,1.1fr)] lg:items-stretch lg:gap-6"
+                  : "gap-5 px-5 py-5 sm:px-6"
+              }>
+              {!hasCloudIntegration && (
+                <div className="flex items-start gap-2 rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-xs text-warning-700 dark:text-warning-300">
+                  <Sparkles size={16} className="mt-0.5 shrink-0 text-warning" />
+                  <span>{t("library.restoreBackup.noCloudHint")}</span>
+                </div>
+              )}
 
-      <Modal
+              {primaryBlock}
+
+              {hasCloudIntegration && (
+                <section className="min-w-0 space-y-3">
+                  <div className="border-b border-divider pb-2">
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {t("library.restoreBackup.otherRecovery")}
+                    </h3>
+                  </div>
+
+                  <Tabs className="w-full">
+                    <Tabs.ListContainer>
+                      <Tabs.List
+                        aria-label={t("library.restoreBackup.tabsAriaLabel")}
+                        className="w-full gap-1 rounded-xl bg-default-100 dark:bg-default-100/50 border border-divider p-1">
+                        <Tabs.Tab
+                          id="local"
+                          className="h-10 flex-1 text-xs font-semibold data-[selected=true]:text-foreground text-default-500 transition-colors">
+                          <span className="flex items-center justify-center gap-2">
+                            <FolderArchive size={16} strokeWidth={1.75} />
+                            <span>{t("library.restoreBackup.localCopiesTab")}</span>
+                            {backups && backups.length > 0 && (
+                              <Chip
+                                size="sm"
+                                variant="soft"
+                                color="default"
+                                className="h-5 px-1.5 min-w-5 text-[10px] font-mono">
+                                {backups.length}
+                              </Chip>
+                            )}
+                          </span>
+                          <Tabs.Indicator className="bg-background dark:bg-content1 shadow-xs rounded-lg" />
+                        </Tabs.Tab>
+                        <Tabs.Tab
+                          id="tar"
+                          className="h-10 flex-1 text-xs font-semibold data-[selected=true]:text-foreground text-default-500 transition-colors">
+                          <span className="flex items-center justify-center gap-2">
+                            <History size={16} strokeWidth={1.75} />
+                            <span className="hidden xs:inline">{t("library.restoreBackup.remoteSnapshotsTab")}</span>
+                            <span className="xs:hidden">{t("library.restoreBackup.remoteSnapshotsShort")}</span>
+                            {cloudBackups && cloudBackups.length > 0 && (
+                              <Chip
+                                size="sm"
+                                variant="soft"
+                                color="accent"
+                                className="h-5 px-1.5 min-w-5 text-[10px] font-mono">
+                                {cloudBackups.length}
+                              </Chip>
+                            )}
+                          </span>
+                          <Tabs.Indicator className="bg-background dark:bg-content1 shadow-xs rounded-lg" />
+                        </Tabs.Tab>
+                      </Tabs.List>
+                    </Tabs.ListContainer>
+
+                    <Tabs.Panel id="local">
+                      <div className="pt-4">{localBackupList}</div>
+                    </Tabs.Panel>
+
+                    <Tabs.Panel id="tar">
+                      <div className="space-y-3 pt-3">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                          <p className="text-xs leading-relaxed text-default-600 dark:text-default-400">
+                            {t("library.restoreBackup.snapshotsDesc")}
+                            <Tooltip delay={300}>
+                              <Tooltip.Trigger>
+                                <button
+                                  type="button"
+                                  className="ml-1 inline-flex align-middle text-default-400 hover:text-default-600"
+                                  aria-label={t("library.restoreBackup.snapshotsDetails")}>
+                                  <Info size={13} />
+                                </button>
+                              </Tooltip.Trigger>
+                              <Tooltip.Content placement="top" className="max-w-64 whitespace-normal text-wrap">
+                                {t("library.restoreBackup.snapshotsDetails")}
+                              </Tooltip.Content>
+                            </Tooltip>
+                          </p>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="shrink-0 font-semibold"
+                            onPress={handleCreateFullBackup}
+                            isPending={creatingFullBackup}
+                            isDisabled={creatingFullBackup || isDownloadingFromCloud}>
+                            {creatingFullBackup ? <Spinner size="sm" color="current" /> : <Plus size={16} />}
+                            {t("library.restoreBackup.createSnapshot")}
+                          </Button>
+                        </div>
+
+                        {cloudLoading ? (
+                          <div className="space-y-2" role="status" aria-live="polite">
+                            <span className="sr-only">{t("common.loading")}</span>
+                            {[0, 1, 2].map((index) => (
+                              <div
+                                key={index}
+                                className="flex animate-pulse items-center gap-3 border-b border-divider px-2 py-3 last:border-0">
+                                <span className="size-9 shrink-0 rounded-lg bg-default-200/70 dark:bg-default-100/10" />
+                                <span className="min-w-0 flex-1 space-y-2">
+                                  <span className="block h-3 w-40 rounded bg-default-200/70 dark:bg-default-100/10" />
+                                  <span className="block h-2.5 w-24 rounded bg-default-200/50 dark:bg-default-100/5" />
+                                </span>
+                                <span className="h-8 w-16 rounded-lg bg-default-200/70 dark:bg-default-100/10" />
+                              </div>
+                            ))}
+                          </div>
+                        ) : !cloudBackups?.length ? (
+                          <div className="rounded-xl border border-dashed border-default-300 bg-default-50/50 p-6 text-center dark:border-default-100/20 dark:bg-default-100/10">
+                            <History className="mx-auto mb-2 size-8 text-default-400" strokeWidth={1.25} />
+                            <p className="text-xs font-semibold text-foreground">
+                              {t("library.restoreBackup.noCloudSnapshots")}
+                            </p>
+                          </div>
+                        ) : (
+                          <motion.ul
+                            variants={containerVariants}
+                            initial="hidden"
+                            animate="show"
+                            className="max-h-[min(15rem,45vh)] space-y-2 overflow-y-auto pr-1">
+                            {cloudBackups.map((b: CloudBackupInfo) => (
+                              <motion.li
+                                key={b.key}
+                                variants={itemVariants}
+                                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-divider px-2 py-3 transition-colors last:border-b-0 hover:bg-default-100/60">
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                    <Cloud size={18} strokeWidth={1.75} />
+                                  </span>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-semibold text-foreground">{b.filename}</p>
+                                    <p className="flex min-w-0 items-center gap-1 text-xs tabular-nums text-default-500">
+                                      <span className="min-w-0 truncate" title={b.lastModified}>
+                                        {b.lastModified}
+                                      </span>
+                                      {b.size != null && (
+                                        <>
+                                          <span aria-hidden="true" className="shrink-0">
+                                            ·
+                                          </span>
+                                          <span className="shrink-0 whitespace-nowrap">{formatBytes(b.size)}</span>
+                                        </>
+                                      )}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-1">
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    className="font-semibold"
+                                    onPress={() => handleRestoreCloud(b)}
+                                    isPending={restoringCloudKey === b.key}
+                                    isDisabled={
+                                      !!restoringCloudKey ||
+                                      !!deletingCloudKey ||
+                                      selectingDestination ||
+                                      !canDownloadToDestination
+                                    }>
+                                    {restoringCloudKey === b.key && <Spinner size="sm" color="current" />}
+                                    {t("library.restoreBackup.restore")}
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    isIconOnly
+                                    variant="ghost"
+                                    aria-label={t("library.restoreBackup.renameBackup")}
+                                    onPress={() => openRenameModal(b)}
+                                    isDisabled={!!restoringCloudKey || !!deletingCloudKey}>
+                                    <Pencil size={16} className="text-default-600" />
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    isIconOnly
+                                    variant="danger-soft"
+                                    aria-label={t("library.restoreBackup.deleteBackup")}
+                                    onPress={() => handleDeleteCloud(b)}
+                                    isPending={deletingCloudKey === b.key}
+                                    isDisabled={
+                                      !!restoringCloudKey || (!!deletingCloudKey && deletingCloudKey !== b.key)
+                                    }>
+                                    {deletingCloudKey === b.key ? (
+                                      <Spinner size="sm" color="current" />
+                                    ) : (
+                                      <Trash2 size={16} />
+                                    )}
+                                  </Button>
+                                </div>
+                              </motion.li>
+                            ))}
+                          </motion.ul>
+                        )}
+                      </div>
+                    </Tabs.Panel>
+                  </Tabs>
+                </section>
+              )}
+
+              {!hasCloudIntegration && (
+                <div className="space-y-3">
+                  <h3 className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-default-400">
+                    {t("library.restoreBackup.localCopiesHeading")}
+                  </h3>
+                  {localBackupList}
+                </div>
+              )}
+            </Modal.Body>
+
+            <Modal.Footer className="border-t border-divider px-5 py-3 sm:px-6">
+              <Button variant="tertiary" onPress={onClose}>
+                {t("common.close")}
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+
+      <Modal.Backdrop
         isOpen={!!renamingBackup}
         onOpenChange={(open) => !open && setRenamingBackup(null)}
-        size="md"
-        backdrop="blur">
-        <ModalContent>
-          <ModalHeader className="border-b border-divider pb-3">
-            {t("library.restoreBackup.renameModalTitle")}
-          </ModalHeader>
-          <ModalBody className="py-4 space-y-3">
-            <p
-              className="text-xs text-default-500 leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: t("library.restoreBackup.renameModalHint") }}
-            />
-            <Input
-              label={t("library.restoreBackup.newNameLabel")}
-              value={renameValue}
-              onValueChange={setRenameValue}
-              placeholder={t("library.restoreBackup.newNamePlaceholder")}
-            />
-          </ModalBody>
-          <ModalFooter className="border-t border-divider pt-3">
-            <Button variant="flat" onPress={() => setRenamingBackup(null)} isDisabled={isRenaming}>
-              {t("common.cancel")}
-            </Button>
-            <Button color="primary" onPress={handleRenameSubmit} isLoading={isRenaming} isDisabled={isRenaming}>
-              {t("common.save")}
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+        variant="blur">
+        <Modal.Container placement="center" size="md">
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header className="border-b border-divider pb-3">
+              <Modal.Heading>{t("library.restoreBackup.renameModalTitle")}</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body className="py-4 space-y-3">
+              <p
+                className="text-xs text-default-500 leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: t("library.restoreBackup.renameModalHint") }}
+              />
+              <TextField value={renameValue} onChange={setRenameValue}>
+                <Label>{t("library.restoreBackup.newNameLabel")}</Label>
+                <Input placeholder={t("library.restoreBackup.newNamePlaceholder")} variant="secondary" />
+              </TextField>
+            </Modal.Body>
+            <Modal.Footer className="border-t border-divider pt-3">
+              <Button variant="tertiary" onPress={() => setRenamingBackup(null)} isDisabled={isRenaming}>
+                {t("common.cancel")}
+              </Button>
+              <Button variant="primary" onPress={handleRenameSubmit} isPending={isRenaming} isDisabled={isRenaming}>
+                {isRenaming && <Spinner size="sm" color="current" />}
+                {t("common.save")}
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Button, Card, CardBody, Spinner } from "@heroui/react";
+import { Button, Card, Spinner } from "@heroui/react";
 import { ArrowLeft, Network } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSaveGraphStore } from "@store/SaveGraphStore";
@@ -70,7 +70,7 @@ export function GameSaveGraphPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <Card>
-          <CardBody className="py-8 text-danger">No se encontró el juego para generar el mapa.</CardBody>
+          <Card.Content className="py-8 text-danger">No se encontró el juego para generar el mapa.</Card.Content>
         </Card>
       </div>
     );
@@ -91,18 +91,12 @@ export function GameSaveGraphPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button
-                radius="full"
-                startContent={<ArrowLeft size={16} />}
-                variant="flat"
-                onPress={() => navigate(`/games/${gameId}`)}>
+              <Button className="rounded-full" variant="tertiary" onPress={() => navigate(`/games/${gameId}`)}>
+                <ArrowLeft size={16} />
                 Volver al juego
               </Button>
-              <Button
-                radius="full"
-                color="primary"
-                startContent={<Network size={16} />}
-                onPress={() => navigate("/graph")}>
+              <Button className="rounded-full" variant="primary" onPress={() => navigate("/graph")}>
+                <Network size={16} />
                 Ver mapa general
               </Button>
             </div>
@@ -124,10 +118,10 @@ export function GameSaveGraphPage() {
             <SaveGraphFilters onResetSelection={() => setSelectedNodeId(null)} />
             <SaveGraphLegend />
             <Card className="border border-divider bg-content1">
-              <CardBody className="p-3">
+              <Card.Content className="p-3">
                 {isPending ? (
                   <div className="flex min-h-[52vh] flex-col items-center justify-center gap-3">
-                    <Spinner size="lg" color="primary" />
+                    <Spinner size="lg" color="accent" />
                     <p className="text-default-500">Construyendo el mapa del juego...</p>
                   </div>
                 ) : null}
@@ -143,7 +137,7 @@ export function GameSaveGraphPage() {
                 {!isPending && !isError ? (
                   <SaveGraphCanvas nodes={flow.nodes} edges={flow.edges} onNodeSelect={setSelectedNodeId} />
                 ) : null}
-              </CardBody>
+              </Card.Content>
             </Card>
           </section>
 

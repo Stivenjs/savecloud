@@ -303,7 +303,8 @@ export function GamesPage() {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
         <p className="text-danger">{error}</p>
-        <Button color="primary" startContent={<RefreshCw size={18} />} onPress={() => refetch?.()}>
+        <Button variant="primary" onPress={() => refetch?.()}>
+          <RefreshCw size={18} />
           {t("common.retry")}
         </Button>
       </div>

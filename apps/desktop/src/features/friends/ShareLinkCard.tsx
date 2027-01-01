@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Input } from "@heroui/react";
+import { Button, Card, CloseButton, InputGroup, Label, Spinner, TextField } from "@heroui/react";
 import { Link2 } from "lucide-react";
 import { useTranslation, Trans } from "react-i18next";
 
@@ -21,7 +21,7 @@ export function ShareLinkCard({
 
   return (
     <Card className="border border-primary-200/50 bg-primary-50/30 dark:border-primary-500/20 dark:bg-primary-500/5">
-      <CardBody className="flex flex-col gap-3">
+      <Card.Content className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <Link2 size={20} className="text-primary" />
           <h2 className="text-base font-semibold text-foreground">{t("friends.shareLinkCard.title")}</h2>
@@ -33,26 +33,35 @@ export function ShareLinkCard({
           </Trans>
         </p>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <Input
-            label={t("friends.shareLinkCard.label")}
-            placeholder={t("friends.shareLinkCard.placeholder")}
-            value={shareLinkInput}
-            onValueChange={onShareLinkChange}
-            variant="bordered"
-            className="sm:max-w-md"
-            isClearable
-            onClear={() => onShareLinkChange("")}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                onImportPress();
-              }
-            }}
-          />
-          <Button variant="flat" color="primary" onPress={onImportPress} isLoading={loading} isDisabled={disabled}>
+          <TextField value={shareLinkInput} onChange={onShareLinkChange} className="sm:max-w-md">
+            <Label>{t("friends.shareLinkCard.label")}</Label>
+            <InputGroup variant="secondary">
+              <InputGroup.Input
+                placeholder={t("friends.shareLinkCard.placeholder")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    onImportPress();
+                  }
+                }}
+              />
+              {shareLinkInput ? (
+                <InputGroup.Suffix>
+                  <CloseButton onPress={() => onShareLinkChange("")} />
+                </InputGroup.Suffix>
+              ) : null}
+            </InputGroup>
+          </TextField>
+          <Button
+            variant="secondary"
+            className="bg-accent/15 text-accent"
+            onPress={onImportPress}
+            isPending={loading}
+            isDisabled={disabled}>
+            {loading ? <Spinner size="sm" color="current" /> : null}
             {t("friends.shareLinkCard.button")}
           </Button>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

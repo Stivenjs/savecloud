@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from "@heroui/react";
+import { Button, Dropdown, Label, Spinner } from "@heroui/react";
 import { Eye, LogOut, Trash2, MoreVertical, RotateCcw } from "lucide-react";
 import type { CloudMembership } from "@services/tauri/invites.service";
 import { useTranslation } from "react-i18next";
@@ -122,26 +122,33 @@ export function CloudMemberActions({
 
   return (
     <Dropdown>
-      <DropdownTrigger asChild>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="light"
-          isLoading={isActionLoading}
-          isDisabled={isLoading || isActionLoading}
-          onPointerDownCapture={(event) => event.stopPropagation()}>
-          {!isActionLoading && <MoreVertical className="h-4 w-4" />}
-        </Button>
-      </DropdownTrigger>
-      <DropdownMenu
-        onPointerDownCapture={(event) => event.stopPropagation()}
-        aria-label={t("friends.cloudMembers.actionsAria")}>
-        {actions.map((action) => (
-          <DropdownItem key={action.key} color={action.color as any} startContent={action.icon} onPress={action.action}>
-            {action.label}
-          </DropdownItem>
-        ))}
-      </DropdownMenu>
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        isPending={isActionLoading}
+        isDisabled={isLoading || isActionLoading}>
+        {isActionLoading ? <Spinner size="sm" color="current" /> : <MoreVertical className="h-4 w-4" />}
+      </Button>
+      <Dropdown.Popover>
+        <Dropdown.Menu
+          onAction={(key) => {
+            const found = actions.find((a) => a.key === String(key));
+            found?.action();
+          }}
+          aria-label={t("friends.cloudMembers.actionsAria")}>
+          {actions.map((action) => (
+            <Dropdown.Item
+              key={action.key}
+              id={action.key}
+              textValue={action.label}
+              variant={action.color === "danger" ? "danger" : "default"}>
+              {action.icon}
+              <Label>{action.label}</Label>
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Menu>
+      </Dropdown.Popover>
     </Dropdown>
   );
 }

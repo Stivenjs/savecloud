@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
-import { Button, Card, CardBody, Code } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
 import { FolderSearch, Gamepad2, PlusCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ConfiguredGame } from "@app-types/config";
@@ -146,7 +146,7 @@ export function GamesList({
           />
         </div>
         <Card className="border border-dashed border-default-300">
-          <CardBody className="flex flex-col items-center gap-6 py-14 text-center">
+          <Card.Content className="flex flex-col items-center gap-6 py-14 text-center">
             <Gamepad2 size={56} className="text-default-400" strokeWidth={1.5} />
             <div className="space-y-2">
               <p className="text-lg font-medium text-default-700">
@@ -161,16 +161,14 @@ export function GamesList({
             {isEmptyState && (onEmptyScanPress || onEmptyAddPress) && (
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {onEmptyScanPress && (
-                  <Button
-                    color="primary"
-                    variant="bordered"
-                    startContent={<FolderSearch size={18} />}
-                    onPress={onEmptyScanPress}>
+                  <Button variant="outline" onPress={onEmptyScanPress}>
+                    <FolderSearch size={18} />
                     {t("library.scan.autoScanTitle")}
                   </Button>
                 )}
                 {onEmptyAddPress && (
-                  <Button color="primary" startContent={<PlusCircle size={18} />} onPress={onEmptyAddPress}>
+                  <Button variant="primary" onPress={onEmptyAddPress}>
+                    <PlusCircle size={18} />
                     {t("library.addGame")}
                   </Button>
                 )}
@@ -178,10 +176,12 @@ export function GamesList({
             )}
             {!isEmptyState && !onEmptyScanPress && (
               <p className="text-xs text-default-400">
-                <Code>savecloud add &lt;game-id&gt; &lt;ruta&gt;</Code>
+                <code className="rounded bg-default-100 px-1.5 py-0.5 font-mono text-xs">
+                  savecloud add &lt;game-id&gt; &lt;ruta&gt;
+                </code>
               </p>
             )}
-          </CardBody>
+          </Card.Content>
         </Card>
       </>
     );

@@ -1,7 +1,7 @@
 import { addTransitionType, startTransition, useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLowPerformanceMode } from "@hooks/useLowPerformanceMode";
-import { Button, Card, CardBody } from "@heroui/react";
+import { Button, Card, Spinner } from "@heroui/react";
 import { Download, Settings2, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ConfiguredGame } from "@app-types/config";
@@ -44,7 +44,7 @@ function FriendProfileBanner({
 
   return (
     <Card className="border border-primary-200/50 bg-primary-50/30 dark:border-primary-500/20 dark:bg-primary-500/10">
-      <CardBody className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <Card.Content className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">
             {t("friends.gamesSection.profileLoaded")}
@@ -69,10 +69,11 @@ function FriendProfileBanner({
             </div>
           ) : null}
         </div>
-        <Button variant="bordered" color="primary" startContent={<UserPlus size={18} />} onPress={onAddGamesPress}>
+        <Button variant="outline" className="border-accent/40 text-accent" onPress={onAddGamesPress}>
+          <UserPlus size={18} />
           {t("friends.gamesSection.actions.addGames")}
         </Button>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }
@@ -198,7 +199,8 @@ export function FriendGamesSection({
           }
         />
         <div className="flex justify-end">
-          <Button variant="bordered" color="primary" startContent={<UserPlus size={18} />} onPress={onAddGamesPress}>
+          <Button variant="outline" className="border-accent/40 text-accent" onPress={onAddGamesPress}>
+            <UserPlus size={18} />
             {t("friends.gamesSection.actions.addGames")}
           </Button>
         </div>
@@ -222,9 +224,9 @@ export function FriendGamesSection({
       <div className="space-y-4">
         {profileHeader}
         <Card>
-          <CardBody className="flex flex-col items-center gap-3 py-10 text-center">
+          <Card.Content className="flex flex-col items-center gap-3 py-10 text-center">
             <p className="text-default-500">{t("friends.gamesSection.noGames")}</p>
-          </CardBody>
+          </Card.Content>
         </Card>
       </div>
     );
@@ -268,21 +270,18 @@ export function FriendGamesSection({
                   </p>
                   <Button
                     size="sm"
-                    variant="flat"
-                    color="primary"
-                    startContent={<Download size={14} />}
+                    variant="secondary"
+                    className="bg-accent/15 text-accent"
                     isDisabled={!hasSaves || !!copyingGameId}
-                    isLoading={isCopying}
+                    isPending={isCopying}
                     onPress={() => onCopySaves(game.id)}>
+                    {isCopying ? <Spinner size="sm" color="current" /> : <Download size={14} />}
                     {t("friends.gamesSection.actions.copySaves")}
                   </Button>
                 </div>
                 <div className="flex items-center justify-end gap-2">
-                  <Button
-                    size="sm"
-                    variant="light"
-                    startContent={<Settings2 size={14} />}
-                    onPress={() => onUseAsTemplate(game)}>
+                  <Button size="sm" variant="ghost" onPress={() => onUseAsTemplate(game)}>
+                    <Settings2 size={14} />
                     {t("friends.gamesSection.actions.useTemplate")}
                   </Button>
                 </div>

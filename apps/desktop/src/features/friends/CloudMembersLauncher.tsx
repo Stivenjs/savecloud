@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@heroui/react";
 import { Users } from "lucide-react";
@@ -10,7 +10,6 @@ import { openOrFocusFriendsWindow } from "@/windows/friendsWindow";
 export function CloudMembersLauncher() {
   const navigate = useNavigate();
   const [open, setIsOpen] = useState(false);
-  const modalRef = useRef<HTMLElement>(null as unknown as HTMLElement);
 
   const { handleRemoveMember, handleCancelMemberDeletion, handleLeaveMembership } = useCloudMembersActions();
 
@@ -29,11 +28,9 @@ export function CloudMembersLauncher() {
     <>
       <Button
         isIconOnly
-        variant="light"
-        radius="full"
-        color="default"
+        variant="ghost"
         size="sm"
-        className="h-9 w-9 min-w-0 text-foreground hover:bg-default-100/50"
+        className="h-9 w-9 min-w-0 rounded-full text-foreground hover:bg-default-100/50"
         aria-label="Abrir miembros cloud"
         onPress={() => setIsOpen(true)}>
         <Users size={18} />
@@ -46,7 +43,6 @@ export function CloudMembersLauncher() {
         onRemoveMember={handleRemoveMember}
         onCancelMemberDeletion={handleCancelMemberDeletion}
         onLeaveMembership={handleLeaveMembership}
-        modalRef={modalRef}
         onDetachToWindow={() => {
           void handleDetachToWindow();
         }}

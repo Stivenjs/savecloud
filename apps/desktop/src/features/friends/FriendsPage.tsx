@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useBigPictureConsole } from "@hooks/useBigPictureConsole";
 import { BigPictureFriendsPage } from "@features/friends/big-picture/BigPictureFriendsPage";
 import { useQuery } from "@tanstack/react-query";
-import { Chip, Spinner, Tab, Tabs } from "@heroui/react";
+import { Chip, Spinner, Tabs } from "@heroui/react";
 import { Link2, UserRound } from "lucide-react";
 import type { ConfiguredGame } from "@app-types/config";
 import { useFriendsPage } from "@/hooks/useFriendsPage";
@@ -171,7 +171,7 @@ function FriendsPageContent() {
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold">{t("friends.title")}</h1>
-          <Chip size="sm" variant="flat" color="default" className="text-xs">
+          <Chip size="sm" variant="soft" color="default" className="text-xs">
             {t("friends.subtitle")}
           </Chip>
         </div>
@@ -187,16 +187,31 @@ function FriendsPageContent() {
             void refreshInvitesState();
           }
         }}
-        variant="underlined"
-        classNames={{ panel: "pt-4" }}>
-        <Tab
-          key="link"
-          title={
-            <div className="flex items-center gap-2">
-              <Link2 className="h-4 w-4" />
-              <span>{t("friends.tabs.importLink")}</span>
-            </div>
-          }>
+        variant="secondary">
+        <Tabs.ListContainer>
+          <Tabs.List aria-label={t("friends.title")}>
+            <Tabs.Tab id="link">
+              <div className="flex items-center gap-2">
+                <Link2 className="h-4 w-4" />
+                <span>{t("friends.tabs.importLink")}</span>
+              </div>
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="user">
+              <div className="flex items-center gap-2">
+                <UserRound className="h-4 w-4" />
+                <span>{t("friends.tabs.searchUser")}</span>
+              </div>
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="invites">
+              <InvitesTabTitle pendingCount={pendingInvites.length} statsLoading={invitesStatsLoading} />
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
+
+        <Tabs.Panel id="link" className="pt-4">
           <ShareLinkCard
             shareLinkInput={shareLinkInput}
             onShareLinkChange={setShareLinkInput}
@@ -204,16 +219,9 @@ function FriendsPageContent() {
             loading={shareLinkLoading}
             disabled={!ourConfig?.apiBaseUrl?.trim()}
           />
-        </Tab>
+        </Tabs.Panel>
 
-        <Tab
-          key="user"
-          title={
-            <div className="flex items-center gap-2">
-              <UserRound className="h-4 w-4" />
-              <span>{t("friends.tabs.searchUser")}</span>
-            </div>
-          }>
+        <Tabs.Panel id="user" className="pt-4">
           <div className="space-y-6">
             <FriendProfileCard
               friendIdInput={friendIdInput}
@@ -224,7 +232,7 @@ function FriendsPageContent() {
             />
             {loading ? (
               <div className="flex min-h-[20vh] flex-col items-center justify-center gap-3">
-                <Spinner size="lg" color="primary" />
+                <Spinner size="lg" color="accent" />
                 <p className="text-default-500">{t("friends.loadingProfile")}</p>
               </div>
             ) : null}
@@ -253,11 +261,9 @@ function FriendsPageContent() {
               />
             ) : null}
           </div>
-        </Tab>
+        </Tabs.Panel>
 
-        <Tab
-          key="invites"
-          title={<InvitesTabTitle pendingCount={pendingInvites.length} statsLoading={invitesStatsLoading} />}>
+        <Tabs.Panel id="invites" className="pt-4">
           <FriendsInvitesTab
             inviteeUserIdInput={inviteeUserIdInput}
             setInviteeUserIdInput={setInviteeUserIdInput}
@@ -285,7 +291,7 @@ function FriendsPageContent() {
             }}
             ourConfig={ourConfig}
           />
-        </Tab>
+        </Tabs.Panel>
       </Tabs>
 
       <AddFriendGamesModal

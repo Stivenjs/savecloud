@@ -30,7 +30,7 @@ export function ShutdownWindowPage() {
       <div className="relative flex h-full flex-col items-center justify-center px-8 py-10">
         <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-default-200/60 bg-content1/95 px-8 py-10 text-center shadow-sm backdrop-blur-md dark:border-default-100/15 dark:bg-content1/85">
           <div className="flex flex-col items-center gap-2" aria-hidden>
-            <Spinner size="lg" color="primary" aria-label={t("shutdown.ariaLabel")} />
+            <Spinner size="lg" color="accent" aria-label={t("shutdown.ariaLabel")} />
             <LogOut className="size-5 text-primary/80" strokeWidth={1.75} />
           </div>
           <h1 className="text-base font-semibold leading-snug text-foreground sm:text-[1.0625rem]">

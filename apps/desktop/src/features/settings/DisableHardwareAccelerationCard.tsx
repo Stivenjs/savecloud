@@ -1,5 +1,5 @@
 import { useCallback, useTransition } from "react";
-import { Card, CardBody, Switch } from "@heroui/react";
+import { Card, Switch } from "@heroui/react";
 import { ZapOff } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ export function DisableHardwareAccelerationCard() {
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <ZapOff size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -49,12 +49,17 @@ export function DisableHardwareAccelerationCard() {
           </div>
           <Switch
             isSelected={isEnabled}
-            onValueChange={onToggle}
+            onChange={onToggle}
             isDisabled={loading || pending}
-            aria-label={t("settings.gpuAcceleration.ariaLabel")}
-          />
+            aria-label={t("settings.gpuAcceleration.ariaLabel")}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

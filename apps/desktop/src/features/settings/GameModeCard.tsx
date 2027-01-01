@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useTransition } from "react";
-import { Card, CardBody, Checkbox, Switch } from "@heroui/react";
+import { Card, Checkbox, Switch } from "@heroui/react";
 import { type as getOsType } from "@tauri-apps/plugin-os";
 import { Gamepad2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -63,7 +63,7 @@ export function GameModeCard() {
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <Gamepad2 size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -74,78 +74,91 @@ export function GameModeCard() {
           </div>
           <Switch
             isSelected={gmEnabled}
-            onValueChange={onMainToggle}
+            onChange={onMainToggle}
             isDisabled={loading || mainPending}
-            aria-label={t("settings.gameMode.ariaLabel")}
-          />
+            aria-label={t("settings.gameMode.ariaLabel")}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
 
         <div className="rounded-medium border-small border-divider px-4 py-3 space-y-3">
           <Checkbox
-            classNames={{
-              base: "max-w-full w-full items-start",
-              label: "w-full",
-            }}
+            className="max-w-full w-full items-start"
             isSelected={!!config?.gameModeThrottleSavecloudBackground}
-            onValueChange={(v) => void saveOptionThenRefreshOs(() => setGameModeThrottleSavecloudBackground(v))}
+            onChange={(v) => void saveOptionThenRefreshOs(() => setGameModeThrottleSavecloudBackground(v))}
             isDisabled={loading}>
-            <div className="space-y-0.5">
-              <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.pauseTraffic")}</span>
-              <span className="block text-xs text-default-500 leading-relaxed font-normal">
-                {t("settings.gameMode.pauseTrafficDesc")}
-              </span>
-            </div>
+            <Checkbox.Content className="w-full">
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <div className="space-y-0.5">
+                <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.pauseTraffic")}</span>
+                <span className="block text-xs text-default-500 leading-relaxed font-normal">
+                  {t("settings.gameMode.pauseTrafficDesc")}
+                </span>
+              </div>
+            </Checkbox.Content>
           </Checkbox>
 
           <Checkbox
-            classNames={{
-              base: "max-w-full w-full items-start",
-              label: "w-full",
-            }}
+            className="max-w-full w-full items-start"
             isSelected={!!config?.gameModeApplyPowerProfile}
-            onValueChange={(v) => void saveOptionThenRefreshOs(() => setGameModeApplyPowerProfile(v))}
+            onChange={(v) => void saveOptionThenRefreshOs(() => setGameModeApplyPowerProfile(v))}
             isDisabled={loading}>
-            <div className="space-y-0.5">
-              <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.powerProfile")}</span>
-              <span className="block text-xs text-default-500 leading-relaxed font-normal">
-                {isWindows ? t("settings.gameMode.powerProfileWin") : t("settings.gameMode.powerProfileOther")}
-              </span>
-            </div>
+            <Checkbox.Content className="w-full">
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <div className="space-y-0.5">
+                <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.powerProfile")}</span>
+                <span className="block text-xs text-default-500 leading-relaxed font-normal">
+                  {isWindows ? t("settings.gameMode.powerProfileWin") : t("settings.gameMode.powerProfileOther")}
+                </span>
+              </div>
+            </Checkbox.Content>
           </Checkbox>
 
           <Checkbox
-            classNames={{
-              base: "max-w-full w-full items-start",
-              label: "w-full",
-            }}
+            className="max-w-full w-full items-start"
             isSelected={!!config?.gameModeReduceCaptureOverhead}
-            onValueChange={(v) => void saveOptionThenRefreshOs(() => setGameModeReduceCaptureOverhead(v))}
+            onChange={(v) => void saveOptionThenRefreshOs(() => setGameModeReduceCaptureOverhead(v))}
             isDisabled={loading || !isWindows}>
-            <div className="space-y-0.5">
-              <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.gameBar")}</span>
-              <span className="block text-xs text-default-500 leading-relaxed font-normal">
-                {t("settings.gameMode.gameBarDesc")}
-              </span>
-            </div>
+            <Checkbox.Content className="w-full">
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <div className="space-y-0.5">
+                <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.gameBar")}</span>
+                <span className="block text-xs text-default-500 leading-relaxed font-normal">
+                  {t("settings.gameMode.gameBarDesc")}
+                </span>
+              </div>
+            </Checkbox.Content>
           </Checkbox>
 
           <Checkbox
-            classNames={{
-              base: "max-w-full w-full items-start",
-              label: "w-full",
-            }}
+            className="max-w-full w-full items-start"
             isSelected={!!config?.gameModeBoostDetectedGameCpu}
-            onValueChange={(v) => void saveOptionThenRefreshOs(() => setGameModeBoostDetectedGameCpu(v))}
+            onChange={(v) => void saveOptionThenRefreshOs(() => setGameModeBoostDetectedGameCpu(v))}
             isDisabled={loading}>
-            <div className="space-y-0.5">
-              <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.cpuPriority")}</span>
-              <span className="block text-xs text-default-500 leading-relaxed font-normal">
-                {t("settings.gameMode.cpuPriorityDesc")}
-              </span>
-            </div>
+            <Checkbox.Content className="w-full">
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <div className="space-y-0.5">
+                <span className="block text-sm font-medium text-foreground">{t("settings.gameMode.cpuPriority")}</span>
+                <span className="block text-xs text-default-500 leading-relaxed font-normal">
+                  {t("settings.gameMode.cpuPriorityDesc")}
+                </span>
+              </div>
+            </Checkbox.Content>
           </Checkbox>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

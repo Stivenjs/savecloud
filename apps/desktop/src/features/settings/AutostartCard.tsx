@@ -1,4 +1,4 @@
-import { Card, CardBody, Switch } from "@heroui/react";
+import { Card, Switch } from "@heroui/react";
 import { Power } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -13,7 +13,7 @@ export function AutostartCard({ autostart, loading, onChange }: AutostartCardPro
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Power size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -24,12 +24,17 @@ export function AutostartCard({ autostart, loading, onChange }: AutostartCardPro
           </div>
           <Switch
             isSelected={autostart}
-            onValueChange={onChange}
+            onChange={onChange}
             isDisabled={loading}
-            aria-label={t("settings.autostart.ariaLabel")}
-          />
+            aria-label={t("settings.autostart.ariaLabel")}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

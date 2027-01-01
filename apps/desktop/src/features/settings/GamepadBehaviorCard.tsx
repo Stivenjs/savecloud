@@ -4,7 +4,7 @@
  * Construida con HeroUI y TanStack Query siguiendo vercel-react-best-practices.
  */
 
-import { Card, CardBody, Switch } from "@heroui/react";
+import { Card, Switch } from "@heroui/react";
 import { EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGamepadSettings } from "@hooks/useGamepadSettings";
@@ -15,7 +15,7 @@ export function GamepadBehaviorCard() {
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <EyeOff size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -33,12 +33,17 @@ export function GamepadBehaviorCard() {
           </div>
           <Switch
             isSelected={ignoreBackground}
-            onValueChange={setIgnoreBackground}
+            onChange={setIgnoreBackground}
             isDisabled={isLoading || isSaving}
-            aria-label={t("settings.gamepad.ignoreBackgroundTitle", "Ignorar mando en segundo plano")}
-          />
+            aria-label={t("settings.gamepad.ignoreBackgroundTitle", "Ignorar mando en segundo plano")}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

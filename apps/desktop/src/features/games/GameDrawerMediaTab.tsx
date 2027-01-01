@@ -1,4 +1,4 @@
-import { Button, Input } from "@heroui/react";
+import { Button, InputGroup, Label, TextField } from "@heroui/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { ImagePlus, Search } from "lucide-react";
@@ -56,25 +56,26 @@ export function GameDrawerMediaTab({ form, setField, setError, isOpen }: MediaTa
           {t("library.gameDrawerMedia.customCoverTitle")}{" "}
           <span className="font-normal">{t("library.gameDrawerMedia.customCoverOptional")}</span>
         </p>
-        <Input
-          label={t("library.gameDrawerMedia.imageUrlLabel")}
-          placeholder={t("library.gameDrawerMedia.imageUrlPlaceholder")}
+        <TextField
           value={form.imageUrl.startsWith("data:") ? localImageSelected : form.imageUrl}
-          onValueChange={(v) => {
+          onChange={(v) => {
             if (v !== localImageSelected) setField("imageUrl", v);
-          }}
-          variant="bordered"
-          endContent={
-            <Button
-              isIconOnly
-              variant="flat"
-              size="sm"
-              aria-label={t("library.gameDrawerMedia.pickLocalImage")}
-              onPress={handleSelectLocalImage}>
-              <ImagePlus size={18} />
-            </Button>
-          }
-        />
+          }}>
+          <Label>{t("library.gameDrawerMedia.imageUrlLabel")}</Label>
+          <InputGroup variant="secondary">
+            <InputGroup.Input placeholder={t("library.gameDrawerMedia.imageUrlPlaceholder")} />
+            <InputGroup.Suffix>
+              <Button
+                isIconOnly
+                variant="tertiary"
+                size="sm"
+                aria-label={t("library.gameDrawerMedia.pickLocalImage")}
+                onPress={handleSelectLocalImage}>
+                <ImagePlus size={18} />
+              </Button>
+            </InputGroup.Suffix>
+          </InputGroup>
+        </TextField>
       </div>
 
       <div className="space-y-2">
@@ -82,17 +83,20 @@ export function GameDrawerMediaTab({ form, setField, setError, isOpen }: MediaTa
           {t("library.gameDrawerMedia.steamLinkTitleReal")}{" "}
           <span className="font-normal">{t("library.gameDrawerMedia.steamLinkOptional")}</span>
         </p>
-        <Input
-          label={t("library.gameDrawerMedia.steamSearchLabel")}
-          placeholder={t("library.gameDrawerMedia.steamSearchPlaceholder")}
+        <TextField
           value={form.searchInput}
-          onValueChange={(value) => {
+          onChange={(value) => {
             setField("searchInput", value);
             setField("selectedSteamAppId", null);
-          }}
-          variant="bordered"
-          startContent={<Search size={16} className="text-default-400" />}
-        />
+          }}>
+          <Label>{t("library.gameDrawerMedia.steamSearchLabel")}</Label>
+          <InputGroup variant="secondary">
+            <InputGroup.Prefix>
+              <Search size={16} className="text-default-400" />
+            </InputGroup.Prefix>
+            <InputGroup.Input placeholder={t("library.gameDrawerMedia.steamSearchPlaceholder")} />
+          </InputGroup>
+        </TextField>
         {debouncedSearch.length >= 3 && (
           <div className="max-h-40 space-y-1 overflow-y-auto rounded-medium border border-default-200 bg-default-50 px-2 py-1 text-xs">
             {steamLoading ? (

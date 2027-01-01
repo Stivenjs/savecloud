@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useBigPictureConsole } from "@hooks/useBigPictureConsole";
 import { BigPictureHistoryPage } from "@features/history/big-picture/BigPictureHistoryPage";
-import { Card, CardBody, Chip, Spinner, Tab, Tabs } from "@heroui/react";
+import { Card, Chip, Spinner, Tabs } from "@heroui/react";
 import { ChevronDown, History } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { listOperationHistory, type OperationLogEntry } from "@services/tauri";
@@ -28,10 +28,17 @@ interface HistoryEntryCardProps {
   entry: OperationLogEntry;
 }
 
+function toV3ChipColor(color: string): "default" | "accent" | "success" | "warning" | "danger" {
+  if (color === "primary") return "accent";
+  if (color === "secondary") return "default";
+  if (color === "accent" || color === "success" || color === "warning" || color === "danger") return color;
+  return "default";
+}
+
 function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
   const { t } = useTranslation();
   const Icon = OPERATION_LOG_KIND_ICON[entry.kind];
-  const chipColor = OPERATION_LOG_KIND_CHIP_COLOR[entry.kind];
+  const chipColor = toV3ChipColor(OPERATION_LOG_KIND_CHIP_COLOR[entry.kind]);
   const hasErrors = entry.errCount > 0;
   const hasErrorDetails = hasErrors && entry.errors.length > 0;
   const relative = formatOperationLogRelativeTime(entry.timestamp);
@@ -45,7 +52,7 @@ function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
           ? "border border-default-300/80 bg-content1 shadow-xs dark:border-white/10 dark:bg-content1"
           : "border border-default-200/60 bg-content1/80 shadow-xs backdrop-blur-xs"
       }`}>
-      <CardBody className="flex flex-col gap-0 p-0">
+      <Card.Content className="flex flex-col gap-0 p-0">
         <div
           className={`flex items-center justify-between gap-3 p-3 sm:p-3.5 ${hasErrorDetails ? "cursor-pointer select-none" : ""}`}
           onClick={() => hasErrorDetails && setExpanded((v) => !v)}
@@ -63,12 +70,8 @@ function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
                 )}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                <Chip
-                  size="sm"
-                  color={chipColor}
-                  variant="flat"
-                  startContent={<Icon size={13} className="ml-1" />}
-                  className="h-5 gap-1 text-[11px] font-medium">
+                <Chip size="sm" color={chipColor} variant="soft" className="h-5 gap-1 text-[11px] font-medium">
+                  <Icon size={13} className="ml-1" />
                   {formatOperationLogKind(entry.kind)}
                 </Chip>
                 <span className="text-default-400">·</span>
@@ -78,7 +81,7 @@ function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
                 {hasErrors ? (
                   <>
                     <span className="text-default-400">·</span>
-                    <Chip size="sm" color="danger" variant="flat" className="h-5 text-[10.5px] font-semibold">
+                    <Chip size="sm" color="danger" variant="soft" className="h-5 text-[10.5px] font-semibold">
                       {t("history.entry.errors", { count: entry.errCount })}
                     </Chip>
                   </>
@@ -128,7 +131,7 @@ function HistoryEntryCard({ entry }: HistoryEntryCardProps) {
             </div>
           </div>
         ) : null}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }
@@ -140,7 +143,7 @@ function HistorySummary({ total, byKind, lastTimestamp }: HistorySummaryProps) {
   const lastLabel = lastTimestamp ? formatOperationLogTimestamp(lastTimestamp) : null;
   return (
     <Card className="border border-default-200/80 bg-default-50/50 dark:border-default-100/20 dark:bg-default-50/10">
-      <CardBody className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+      <Card.Content className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <p className="text-default-600">
           {t("history.summary.total", { count: total })}
           {lastLabel ? t("history.summary.last", { date: lastLabel }) : null}
@@ -152,7 +155,7 @@ function HistorySummary({ total, byKind, lastTimestamp }: HistorySummaryProps) {
             copyFriend: byKind.copy_friend,
           })}
         </p>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }
@@ -204,37 +207,53 @@ export function HistoryPage() {
         <Tabs
           selectedKey={filter}
           onSelectionChange={(k) => setFilter((k as HistoryFilter) ?? "all")}
-          variant="underlined">
-          <Tab key="all" title={t("history.tabs.all")} />
-          <Tab key="upload" title={t("history.tabs.upload")} />
-          <Tab key="download" title={t("history.tabs.download")} />
-          <Tab key="copy_friend" title={t("history.tabs.copyFriend")} />
+          variant="secondary">
+          <Tabs.ListContainer>
+            <Tabs.List aria-label={t("history.title")}>
+              <Tabs.Tab id="all">
+                {t("history.tabs.all")}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="upload">
+                {t("history.tabs.upload")}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="download">
+                {t("history.tabs.download")}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="copy_friend">
+                {t("history.tabs.copyFriend")}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            </Tabs.List>
+          </Tabs.ListContainer>
         </Tabs>
       ) : null}
 
       {isLoading ? (
         <div className="flex min-h-[20vh] flex-col items-center justify-center gap-3">
-          <Spinner size="lg" color="primary" />
+          <Spinner size="lg" color="accent" />
           <p className="text-default-500">{t("history.loading")}</p>
         </div>
       ) : null}
 
       {error && !isLoading ? (
         <Card>
-          <CardBody>
+          <Card.Content>
             <p className="text-sm text-danger">
               {t("history.error")}: {getUnknownErrorMessage(error, t("history.unknownError"))}
             </p>
-          </CardBody>
+          </Card.Content>
         </Card>
       ) : null}
 
       {!isLoading && !error && entries.length === 0 && allEntries.length === 0 ? (
         <Card>
-          <CardBody className="flex flex-col items-center gap-3 py-10 text-center">
+          <Card.Content className="flex flex-col items-center gap-3 py-10 text-center">
             <History size={40} className="text-default-400" />
             <p className="text-default-500">{t("history.emptyDetailed")}</p>
-          </CardBody>
+          </Card.Content>
         </Card>
       ) : null}
 
@@ -257,7 +276,7 @@ export function HistoryPage() {
 
       {!isLoading && !error && allEntries.length > 0 && entries.length === 0 ? (
         <Card>
-          <CardBody className="py-8 text-center text-default-500">{t("history.emptyFilter")}</CardBody>
+          <Card.Content className="py-8 text-center text-default-500">{t("history.emptyFilter")}</Card.Content>
         </Card>
       ) : null}
     </div>

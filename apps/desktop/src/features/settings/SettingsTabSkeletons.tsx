@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Skeleton } from "@heroui/react";
+import { Card, Skeleton } from "@heroui/react";
 
 /**
  * Skeleton para la pestaña "Fuentes y descargas".
@@ -9,7 +9,7 @@ export function SourcesTabSkeleton() {
     <div className="space-y-4 animate-pulse">
       {/* ProxySettingsCard Skeleton */}
       <Card className="shadow-sm border border-default-200/60">
-        <CardBody className="gap-5 p-5">
+        <Card.Content className="gap-5 p-5">
           <div className="flex items-start gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1 space-y-1.5">
@@ -26,12 +26,12 @@ export function SourcesTabSkeleton() {
             </div>
             <Skeleton className="h-8 w-24 rounded-lg" />
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* SourceInstallSettingsCard Skeleton */}
       <Card className="shadow-sm border border-default-200/60">
-        <CardBody className="gap-5 p-5">
+        <Card.Content className="gap-5 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3 flex-1">
               <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -84,7 +84,7 @@ export function SourcesTabSkeleton() {
               ))}
             </div>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );
@@ -97,7 +97,7 @@ export function SourcesTabSkeleton() {
 export function AudioOutputCardSkeleton() {
   return (
     <Card className="shadow-sm border border-default-200/60">
-      <CardBody className="gap-4 p-5 animate-pulse">
+      <Card.Content className="gap-4 p-5 animate-pulse">
         <div className="flex items-start gap-3">
           <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
           <div className="min-w-0 flex-1 space-y-1.5">
@@ -106,7 +106,7 @@ export function AudioOutputCardSkeleton() {
           </div>
         </div>
         <Skeleton className="h-9 w-full rounded-xl" />
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }
@@ -118,7 +118,7 @@ export function AudioOutputCardSkeleton() {
 export function OverlaySoundCardSkeleton() {
   return (
     <Card className="shadow-sm border border-default-200/60">
-      <CardBody className="gap-4 p-5 animate-pulse">
+      <Card.Content className="gap-4 p-5 animate-pulse">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-start gap-3 flex-1">
             <Skeleton className="h-5 w-5 shrink-0 rounded-md mt-0.5" />
@@ -139,7 +139,7 @@ export function OverlaySoundCardSkeleton() {
           </div>
           <Skeleton className="h-8 w-24 rounded-lg shrink-0" />
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }
@@ -157,7 +157,7 @@ export function IntegrationsTabSkeleton() {
 
       {/* NotificationsCard Skeleton */}
       <Card className="shadow-sm border border-default-200/60">
-        <CardBody className="gap-4 p-5">
+        <Card.Content className="gap-4 p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-start gap-3 flex-1">
               <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -168,12 +168,12 @@ export function IntegrationsTabSkeleton() {
             </div>
             <Skeleton className="h-8 w-28 rounded-lg" />
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* VoiceCommandsCard Skeleton */}
       <Card className="shadow-sm border border-default-200/60">
-        <CardBody className="gap-4 p-5">
+        <Card.Content className="gap-4 p-5">
           <div className="flex items-start gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
             <div className="space-y-1.5 flex-1">
@@ -185,7 +185,7 @@ export function IntegrationsTabSkeleton() {
             <Skeleton className="h-4 w-32 rounded-md" />
             <Skeleton className="h-6 w-11 rounded-full" />
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );
@@ -201,7 +201,7 @@ export function CloudTabSkeleton() {
     <div className="flex min-h-0 flex-col gap-4 animate-pulse">
       {/* GameInventorySettingsCard Skeleton */}
       <Card className="border border-default-200/70 shadow-sm">
-        <CardBody className="gap-4 p-5">
+        <Card.Content className="gap-4 p-5">
           <div className="flex items-start gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1 space-y-1.5">
@@ -216,7 +216,7 @@ export function CloudTabSkeleton() {
             </div>
             <Skeleton className="h-6 w-11 rounded-full" />
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* Subtitle y botón de actualización */}
@@ -286,12 +286,12 @@ export function EmulatorsTabSkeleton() {
         {[0, 1].map((item) => (
           <Card key={item} className="overflow-hidden border border-default-200/60 shadow-sm">
             <Skeleton className="h-36 w-full rounded-none" />
-            <CardBody className="gap-3 p-5">
+            <Card.Content className="gap-3 p-5">
               <Skeleton className="h-5 w-36 rounded-md" />
               <Skeleton className="h-3 w-full rounded-md" />
               <Skeleton className="h-3 w-3/4 rounded-md" />
               <Skeleton className="mt-2 h-9 w-36 rounded-lg" />
-            </CardBody>
+            </Card.Content>
           </Card>
         ))}
       </div>
@@ -308,7 +308,7 @@ export function PluginsTabSkeleton() {
     <div className="space-y-4 animate-pulse">
       {/* Header Card con gradiente y acciones */}
       <Card className="p-3 border border-default-200/60 bg-linear-to-br from-default-100/70 to-default-50/30">
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
+        <Card.Header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
           <div className="flex items-center gap-2.5">
             <Skeleton className="h-10 w-10 rounded-xl" />
             <div className="space-y-1.5">
@@ -324,14 +324,14 @@ export function PluginsTabSkeleton() {
             <Skeleton className="h-8 w-24 rounded-lg" />
             <Skeleton className="h-8 w-24 rounded-lg" />
           </div>
-        </CardHeader>
-        <CardBody className="pt-2 pb-1 border-t border-default-200/40">
+        </Card.Header>
+        <Card.Content className="pt-2 pb-1 border-t border-default-200/40">
           <div className="flex items-center gap-4 pt-1">
             <Skeleton className="h-3 w-20 rounded-md" />
             <Skeleton className="h-3 w-16 rounded-md" />
             <Skeleton className="h-3 w-24 rounded-md" />
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* Buscador */}
@@ -376,7 +376,7 @@ export function PluginsTabSkeleton() {
 export function ObservabilityCardSkeleton() {
   return (
     <Card className="border border-default-200/60 shadow-sm animate-pulse">
-      <CardBody className="gap-0 p-0">
+      <Card.Content className="gap-0 p-0">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
             <Skeleton className="h-9 w-9 rounded-medium" />
@@ -405,7 +405,7 @@ export function ObservabilityCardSkeleton() {
           <Skeleton className="h-10 w-full rounded-md" />
           <Skeleton className="h-28 w-full rounded-md" />
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

@@ -5,7 +5,7 @@
  */
 
 import { useState, useCallback, useMemo } from "react";
-import { Card, CardBody, Select, SelectItem, Input, Button } from "@heroui/react";
+import { Button, Card, InputGroup, ListBox, Select, TextField } from "@heroui/react";
 import { ArrowDownCircle, ArrowUpCircle, Gauge, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useTorrentSettings } from "@hooks/useTorrentSettings";
@@ -138,7 +138,7 @@ export function TorrentSettingsCard() {
 
   return (
     <Card>
-      <CardBody className="gap-5">
+      <Card.Content className="gap-5">
         {/* Header */}
         <div className="flex items-start gap-3">
           <Gauge size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -167,33 +167,48 @@ export function TorrentSettingsCard() {
               {t("settings.torrent.downloadLimitDesc", "Evita saturar tu conexión mientras descargas juegos.")}
             </p>
             <Select
-              size="sm"
-              selectedKeys={[downloadSelectedKey]}
-              onSelectionChange={(keys) => {
-                const key = Array.from(keys)[0] as string;
-                if (key) handleDownloadPresetChange(key);
+              value={downloadSelectedKey}
+              onChange={(key) => {
+                if (key != null) handleDownloadPresetChange(String(key));
               }}
               isDisabled={isLoading || isSavingLimits}
               aria-label={t("settings.torrent.downloadLimit", "Límite de descarga")}
               className="max-w-full">
-              {DOWNLOAD_PRESETS.map((preset) => (
-                <SelectItem key={preset.value}>
-                  {preset.label.startsWith("settings.") ? t(preset.label, preset.value) : preset.label}
-                </SelectItem>
-              ))}
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {DOWNLOAD_PRESETS.map((preset) => {
+                    const label = preset.label.startsWith("settings.") ? t(preset.label, preset.value) : preset.label;
+                    return (
+                      <ListBox.Item key={preset.value} id={preset.value} textValue={label}>
+                        {label}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    );
+                  })}
+                </ListBox>
+              </Select.Popover>
             </Select>
 
             {downloadSelectedKey === "custom" && (
               <div className="flex items-center gap-2 mt-2">
-                <Input
-                  size="sm"
+                <TextField
                   type="number"
-                  placeholder="KB/s"
                   value={customDownloadVal}
-                  onValueChange={setCustomDownloadVal}
-                  endContent={<span className="text-xs text-default-400">KB/s</span>}
-                />
-                <Button size="sm" color="primary" variant="flat" onPress={handleSaveCustomDownload}>
+                  onChange={setCustomDownloadVal}
+                  aria-label={t("settings.torrent.downloadLimit", "Límite de descarga")}
+                  className="flex-1">
+                  <InputGroup>
+                    <InputGroup.Input placeholder="KB/s" />
+                    <InputGroup.Suffix>
+                      <span className="text-xs text-default-400">KB/s</span>
+                    </InputGroup.Suffix>
+                  </InputGroup>
+                </TextField>
+                <Button size="sm" variant="secondary" onPress={handleSaveCustomDownload}>
                   {t("common.save", "Guardar")}
                 </Button>
               </div>
@@ -210,33 +225,48 @@ export function TorrentSettingsCard() {
               {t("settings.torrent.uploadLimitDesc", "Limita el ancho de banda saliente al compartir.")}
             </p>
             <Select
-              size="sm"
-              selectedKeys={[uploadSelectedKey]}
-              onSelectionChange={(keys) => {
-                const key = Array.from(keys)[0] as string;
-                if (key) handleUploadPresetChange(key);
+              value={uploadSelectedKey}
+              onChange={(key) => {
+                if (key != null) handleUploadPresetChange(String(key));
               }}
               isDisabled={isLoading || isSavingLimits}
               aria-label={t("settings.torrent.uploadLimit", "Límite de subida")}
               className="max-w-full">
-              {UPLOAD_PRESETS.map((preset) => (
-                <SelectItem key={preset.value}>
-                  {preset.label.startsWith("settings.") ? t(preset.label, preset.value) : preset.label}
-                </SelectItem>
-              ))}
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {UPLOAD_PRESETS.map((preset) => {
+                    const label = preset.label.startsWith("settings.") ? t(preset.label, preset.value) : preset.label;
+                    return (
+                      <ListBox.Item key={preset.value} id={preset.value} textValue={label}>
+                        {label}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    );
+                  })}
+                </ListBox>
+              </Select.Popover>
             </Select>
 
             {uploadSelectedKey === "custom" && (
               <div className="flex items-center gap-2 mt-2">
-                <Input
-                  size="sm"
+                <TextField
                   type="number"
-                  placeholder="KB/s"
                   value={customUploadVal}
-                  onValueChange={setCustomUploadVal}
-                  endContent={<span className="text-xs text-default-400">KB/s</span>}
-                />
-                <Button size="sm" color="primary" variant="flat" onPress={handleSaveCustomUpload}>
+                  onChange={setCustomUploadVal}
+                  aria-label={t("settings.torrent.uploadLimit", "Límite de subida")}
+                  className="flex-1">
+                  <InputGroup>
+                    <InputGroup.Input placeholder="KB/s" />
+                    <InputGroup.Suffix>
+                      <span className="text-xs text-default-400">KB/s</span>
+                    </InputGroup.Suffix>
+                  </InputGroup>
+                </TextField>
+                <Button size="sm" variant="secondary" onPress={handleSaveCustomUpload}>
                   {t("common.save", "Guardar")}
                 </Button>
               </div>
@@ -321,7 +351,7 @@ export function TorrentSettingsCard() {
             </div>
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Input, Modal, ModalBody, ModalContent, ModalFooter, Textarea } from "@heroui/react";
+import { Button, Input, InputGroup, Label, Modal, Spinner, TextArea, TextField } from "@heroui/react";
 import { FolderOpen, Sparkles } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
@@ -76,130 +76,112 @@ export function FriendGameTemplateModal({ isOpen, game, onClose, onCreated }: Fr
   };
 
   return (
-    <Modal
+    <Modal.Backdrop
       isOpen={isOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      placement="center"
-      size="lg">
-      <ModalContent className="overflow-hidden">
-        {/* Header Hero con carátula del juego */}
-        {game ? (
-          <div className="relative border-b border-default-200/60 bg-default-100/40 p-4 dark:bg-default-50/5">
-            <div className="flex items-center gap-3.5">
-              <PlayingGameThumbnail
-                gameId={game.id}
-                gameName={displayName}
-                imageUrl={game.imageUrl}
-                steamAppId={game.steamAppId}
-                size="lg"
-                className="h-13 w-22 shrink-0 rounded-lg shadow-md"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Sparkles size={14} />
-                  </span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                    {t("friends.templateModal.title")}
-                  </span>
+      variant="blur">
+      <Modal.Container placement="center" size="lg">
+        <Modal.Dialog className="overflow-hidden p-0">
+          <Modal.CloseTrigger />
+          {/* Header Hero con carátula del juego */}
+          {game ? (
+            <div className="relative border-b border-default-200/60 bg-default-100/40 p-4 dark:bg-default-50/5">
+              <div className="flex items-center gap-3.5">
+                <PlayingGameThumbnail
+                  gameId={game.id}
+                  gameName={displayName}
+                  imageUrl={game.imageUrl}
+                  steamAppId={game.steamAppId}
+                  size="lg"
+                  className="h-13 w-22 shrink-0 rounded-lg shadow-md"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Sparkles size={14} />
+                    </span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                      {t("friends.templateModal.title")}
+                    </span>
+                  </div>
+                  <h2 className="mt-0.5 truncate text-lg font-bold text-foreground">{displayName}</h2>
+                  {game.id.toLowerCase() !== displayName.toLowerCase() && (
+                    <p className="truncate font-mono text-[11px] text-default-400">{game.id}</p>
+                  )}
                 </div>
-                <h2 className="mt-0.5 truncate text-lg font-bold text-foreground">{displayName}</h2>
-                {game.id.toLowerCase() !== displayName.toLowerCase() && (
-                  <p className="truncate font-mono text-[11px] text-default-400">{game.id}</p>
-                )}
               </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        <ModalBody className="gap-3.5 pt-4">
-          {game ? (
-            <>
-              <p className="text-xs text-default-500">{t("friends.templateModal.desc")}</p>
-              <Input
-                label={t("friends.templateModal.gameIdLabel")}
-                placeholder={t("friends.templateModal.placeholder")}
-                value={gameId}
-                onValueChange={setGameId}
-                variant="bordered"
-                size="sm"
-              />
-              <Input
-                label={t("friends.templateModal.pathLabel")}
-                placeholder={t("friends.templateModal.pathPlaceholder")}
-                value={path}
-                onValueChange={setPath}
-                variant="bordered"
-                size="sm"
-                endContent={
-                  <button
-                    type="button"
-                    onClick={handleBrowsePath}
-                    className="flex items-center justify-center text-default-400 hover:text-default-700"
-                    aria-label={t("friends.templateModal.pathLabel")}>
-                    <FolderOpen size={16} />
-                  </button>
-                }
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label={t("friends.templateModal.editionLabel")}
-                  placeholder={t("friends.templateModal.editionPlaceholder")}
-                  value={editionLabel}
-                  onValueChange={setEditionLabel}
-                  variant="bordered"
-                  size="sm"
-                />
-                <Input
-                  label={t("friends.templateModal.steamAppIdLabel")}
-                  placeholder={t("friends.templateModal.steamPlaceholder")}
-                  value={steamAppId}
-                  onValueChange={setSteamAppId}
-                  variant="bordered"
-                  size="sm"
-                />
-              </div>
-              <Input
-                label={t("friends.templateModal.sourceUrlLabel")}
-                placeholder={t("friends.templateModal.sourcePlaceholder")}
-                type="url"
-                value={sourceUrl}
-                onValueChange={setSourceUrl}
-                variant="bordered"
-                size="sm"
-              />
-              <Textarea
-                label={t("friends.templateModal.summaryLabel")}
-                readOnly
-                variant="bordered"
-                minRows={2}
-                className="text-xs"
-                value={
-                  `${t("friends.templateModal.friendGamePrefix")}: ${game.id}\n` +
-                  `${t("friends.templateModal.friendPathsPrefix")}: ${game.paths.join(", ")}`
-                }
-              />
-            </>
-          ) : (
-            <p className="text-sm text-default-500">{t("friends.templateModal.noGameSelected")}</p>
-          )}
-        </ModalBody>
-        <ModalFooter>
-          <Button variant="flat" onPress={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            color="primary"
-            onPress={handleSubmit}
-            isLoading={saving}
-            isDisabled={!game}
-            className="font-semibold shadow-sm">
-            {t("friends.templateModal.createButton")}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+          <Modal.Body className="gap-3.5 px-6 pt-4">
+            {game ? (
+              <>
+                <p className="text-xs text-default-500">{t("friends.templateModal.desc")}</p>
+                <TextField value={gameId} onChange={setGameId}>
+                  <Label>{t("friends.templateModal.gameIdLabel")}</Label>
+                  <Input variant="secondary" placeholder={t("friends.templateModal.placeholder")} />
+                </TextField>
+                <TextField value={path} onChange={setPath}>
+                  <Label>{t("friends.templateModal.pathLabel")}</Label>
+                  <InputGroup variant="secondary">
+                    <InputGroup.Input placeholder={t("friends.templateModal.pathPlaceholder")} />
+                    <InputGroup.Suffix>
+                      <button
+                        type="button"
+                        onClick={handleBrowsePath}
+                        className="flex items-center justify-center text-default-400 hover:text-default-700"
+                        aria-label={t("friends.templateModal.pathLabel")}>
+                        <FolderOpen size={16} />
+                      </button>
+                    </InputGroup.Suffix>
+                  </InputGroup>
+                </TextField>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <TextField value={editionLabel} onChange={setEditionLabel}>
+                    <Label>{t("friends.templateModal.editionLabel")}</Label>
+                    <Input variant="secondary" placeholder={t("friends.templateModal.editionPlaceholder")} />
+                  </TextField>
+                  <TextField value={steamAppId} onChange={setSteamAppId}>
+                    <Label>{t("friends.templateModal.steamAppIdLabel")}</Label>
+                    <Input variant="secondary" placeholder={t("friends.templateModal.steamPlaceholder")} />
+                  </TextField>
+                </div>
+                <TextField value={sourceUrl} onChange={setSourceUrl} type="url">
+                  <Label>{t("friends.templateModal.sourceUrlLabel")}</Label>
+                  <Input variant="secondary" placeholder={t("friends.templateModal.sourcePlaceholder")} />
+                </TextField>
+                <TextField
+                  isReadOnly
+                  value={
+                    `${t("friends.templateModal.friendGamePrefix")}: ${game.id}\n` +
+                    `${t("friends.templateModal.friendPathsPrefix")}: ${game.paths.join(", ")}`
+                  }>
+                  <Label>{t("friends.templateModal.summaryLabel")}</Label>
+                  <TextArea variant="secondary" rows={2} className="text-xs" />
+                </TextField>
+              </>
+            ) : (
+              <p className="text-sm text-default-500">{t("friends.templateModal.noGameSelected")}</p>
+            )}
+          </Modal.Body>
+          <Modal.Footer className="px-6 pb-4">
+            <Button variant="secondary" onPress={onClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant="primary"
+              onPress={handleSubmit}
+              isPending={saving}
+              isDisabled={!game}
+              className="font-semibold shadow-sm">
+              {saving ? <Spinner size="sm" color="current" /> : null}
+              {t("friends.templateModal.createButton")}
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

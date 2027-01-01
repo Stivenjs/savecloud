@@ -1,4 +1,4 @@
-import { Button, Dropdown, DropdownTrigger, Tooltip } from "@heroui/react";
+import { Button, Dropdown, Spinner, Tooltip } from "@heroui/react";
 import { Download, Ellipsis, Film, Gamepad2, Network, Play } from "lucide-react";
 import type { ConfiguredGame } from "@app-types/config";
 import type { GameActionsMenuModelProps } from "@features/games/game-actions";
@@ -44,8 +44,8 @@ export function GameDetailActions({
         label: t("library.detail.install", "Instalar"),
         icon: <Download size={20} />,
         isLoading: false,
-        color: "primary" as const,
-        variant: "solid" as const,
+        variant: "primary" as const,
+        extraClassName: "",
         isInstall: true,
       };
     }
@@ -54,8 +54,8 @@ export function GameDetailActions({
         label: t("library.starting"),
         icon: undefined,
         isLoading: true,
-        color: "primary" as const,
-        variant: "solid" as const,
+        variant: "primary" as const,
+        extraClassName: "",
         isInstall: false,
       };
     }
@@ -64,8 +64,8 @@ export function GameDetailActions({
         label: t("library.running"),
         icon: <Gamepad2 size={20} />,
         isLoading: false,
-        color: "success" as const,
-        variant: "flat" as const,
+        variant: "secondary" as const,
+        extraClassName: "bg-success/15 text-success",
         isInstall: false,
       };
     }
@@ -73,8 +73,8 @@ export function GameDetailActions({
       label: t("library.launch"),
       icon: <Play size={20} />,
       isLoading: false,
-      color: "primary" as const,
-      variant: "solid" as const,
+      variant: "primary" as const,
+      extraClassName: "",
       isInstall: false,
     };
   };
@@ -104,64 +104,69 @@ export function GameDetailActions({
     <div className="flex items-center gap-2">
       {showPrimaryButton && (
         <Button
-          color={playConfig.color}
           variant={playConfig.variant}
           size="lg"
-          isLoading={playConfig.isLoading}
-          startContent={playConfig.icon}
+          isPending={playConfig.isLoading}
           isDisabled={playConfig.isInstall ? false : playDisabled}
-          title={playConfig.isInstall ? undefined : playTitle}
-          className="h-11 min-w-32 gap-2 px-6 text-sm font-bold shadow-md shadow-primary/20 transition-all duration-200 active:scale-[0.97]"
+          aria-label={playConfig.isInstall ? undefined : playTitle}
+          className={`h-11 min-w-32 gap-2 px-6 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${playConfig.extraClassName}`}
           onPress={() => (playConfig.isInstall ? onInstall?.() : onPlay?.(game))}>
+          {playConfig.isLoading ? <Spinner size="sm" color="current" /> : playConfig.icon}
           {playConfig.label}
         </Button>
       )}
 
       <div className="flex items-center gap-1">
         {menuProps.onOpenClips && (
-          <Tooltip content={t("library.clips")} delay={400} closeDelay={0}>
-            <Button
-              variant="light"
-              isIconOnly
-              size="sm"
-              className="text-default-500 hover:text-foreground"
-              onPress={() => menuProps.onOpenClips?.(game)}>
-              <Film size={17} strokeWidth={1.5} />
-            </Button>
+          <Tooltip delay={400} closeDelay={0}>
+            <Tooltip.Trigger>
+              <Button
+                variant="ghost"
+                isIconOnly
+                size="sm"
+                className="text-default-500 hover:text-foreground"
+                onPress={() => menuProps.onOpenClips?.(game)}>
+                <Film size={17} strokeWidth={1.5} />
+              </Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content>{t("library.clips")}</Tooltip.Content>
           </Tooltip>
         )}
 
         {onOpenGraph && (
-          <Tooltip content={t("library.viewMap")} delay={400} closeDelay={0}>
-            <Button
-              variant="light"
-              isIconOnly
-              size="sm"
-              className="text-default-500 hover:text-foreground"
-              onPress={() => onOpenGraph(game)}>
-              <Network size={17} strokeWidth={1.5} />
-            </Button>
+          <Tooltip delay={400} closeDelay={0}>
+            <Tooltip.Trigger>
+              <Button
+                variant="ghost"
+                isIconOnly
+                size="sm"
+                className="text-default-500 hover:text-foreground"
+                onPress={() => onOpenGraph(game)}>
+                <Network size={17} strokeWidth={1.5} />
+              </Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content>{t("library.viewMap")}</Tooltip.Content>
           </Tooltip>
         )}
 
         {/* Solo mostramos el Dropdown si hay acciones válidas */}
         {hasActions && (
-          <Dropdown placement="bottom-end">
-            <DropdownTrigger>
-              <Button variant="light" isIconOnly size="sm" className="text-default-500 hover:text-foreground">
-                <Ellipsis size={18} strokeWidth={1.5} />
-              </Button>
-            </DropdownTrigger>
-            <GameActionsDropdownMenu
-              surface="detail"
-              game={game}
-              isGameRunning={isGameRunning}
-              isUploadTooLarge={isUploadTooLarge}
-              isSyncing={isSyncing}
-              isDownloading={isDownloading}
-              isFullBackupUploading={isFullBackupUploading}
-              {...menuProps}
-            />
+          <Dropdown>
+            <Button variant="ghost" isIconOnly size="sm" className="text-default-500 hover:text-foreground">
+              <Ellipsis size={18} strokeWidth={1.5} />
+            </Button>
+            <Dropdown.Popover placement="bottom end">
+              <GameActionsDropdownMenu
+                surface="detail"
+                game={game}
+                isGameRunning={isGameRunning}
+                isUploadTooLarge={isUploadTooLarge}
+                isSyncing={isSyncing}
+                isDownloading={isDownloading}
+                isFullBackupUploading={isFullBackupUploading}
+                {...menuProps}
+              />
+            </Dropdown.Popover>
           </Dropdown>
         )}
       </div>

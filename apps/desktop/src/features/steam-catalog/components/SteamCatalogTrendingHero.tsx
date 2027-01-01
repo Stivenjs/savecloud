@@ -100,7 +100,7 @@ export function SteamCatalogTrendingHero({
       <div className="relative">
         <Button
           isIconOnly
-          variant="flat"
+          variant="tertiary"
           className="absolute -left-2 top-1/2 z-20 hidden size-11 -translate-y-1/2 rounded-none bg-content1/80 text-foreground lg:flex"
           onPress={() => swiperRef.current?.slidePrev()}
           aria-label={t("steamCatalog.trending.previousSlide")}>
@@ -109,7 +109,7 @@ export function SteamCatalogTrendingHero({
 
         <Button
           isIconOnly
-          variant="flat"
+          variant="tertiary"
           className="absolute -right-2 top-1/2 z-20 hidden size-11 -translate-y-1/2 rounded-none bg-content1/80 text-foreground lg:flex"
           onPress={() => swiperRef.current?.slideNext()}
           aria-label={t("steamCatalog.trending.nextSlide")}>

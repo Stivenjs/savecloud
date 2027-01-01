@@ -1,4 +1,4 @@
-import { Card, CardBody, Chip, Skeleton } from "@heroui/react";
+import { Card, Chip, Skeleton } from "@heroui/react";
 import { AlertCircle, CheckCircle2, HelpCircle, Monitor, XCircle } from "lucide-react";
 import type { CompatibilityLevel, RunCompatibilityReport } from "@app-types/runCompatibility";
 
@@ -58,10 +58,10 @@ export function GameDetailRunCompatibility(props: {
   if (isLoading) {
     return (
       <Card className="border border-default-200/60 dark:border-default-100/20">
-        <CardBody className="space-y-3 px-4 py-4">
+        <Card.Content className="space-y-3 px-4 py-4">
           <Skeleton className="h-6 w-52 rounded-lg" />
           <Skeleton className="h-16 w-full rounded-lg" />
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
@@ -69,7 +69,7 @@ export function GameDetailRunCompatibility(props: {
   if (isError || !report) {
     return (
       <Card className="border border-warning/30 bg-warning/5 dark:border-warning/20">
-        <CardBody className="flex flex-row items-start gap-3 px-4 py-3">
+        <Card.Content className="flex flex-row items-start gap-3 px-4 py-3">
           <AlertCircle className="mt-0.5 shrink-0 text-warning" size={20} />
           <div>
             <p className="text-sm font-medium text-foreground">No se pudo evaluar tu equipo</p>
@@ -78,7 +78,7 @@ export function GameDetailRunCompatibility(props: {
               tienda.
             </p>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
@@ -87,17 +87,14 @@ export function GameDetailRunCompatibility(props: {
 
   return (
     <Card className="border border-default-200/60 shadow-sm dark:border-default-100/20">
-      <CardBody className="space-y-4 px-4 py-4">
+      <Card.Content className="space-y-4 px-4 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Monitor size={18} className="text-default-500" />
             <span className="text-sm font-semibold text-foreground">Tu PC frente a la ficha</span>
           </div>
-          <Chip
-            size="sm"
-            variant="flat"
-            color={overallColor(report.overall)}
-            startContent={<OverallIcon level={report.overall} />}>
+          <Chip size="sm" variant="soft" color={overallColor(report.overall)}>
+            <OverallIcon level={report.overall} />
             {overallLabel(report.overall)}
           </Chip>
         </div>
@@ -157,7 +154,7 @@ export function GameDetailRunCompatibility(props: {
             </li>
           ))}
         </ul>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, CardBody, Input, Switch, Spinner } from "@heroui/react";
+import { Button, Card, InputGroup, Label, Spinner, Switch, TextField } from "@heroui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FolderOpen, Gamepad2, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -143,7 +143,7 @@ export function GameInventorySettingsCard() {
 
   return (
     <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
-      <CardBody className="gap-4 p-5">
+      <Card.Content className="gap-4 p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/10">
             <Gamepad2 size={18} className="text-secondary" />
@@ -162,8 +162,13 @@ export function GameInventorySettingsCard() {
           <Switch
             isSelected={sharing}
             isDisabled={shareMutation.isPending}
-            onValueChange={(enabled) => shareMutation.mutate(enabled)}
-          />
+            onChange={(enabled) => shareMutation.mutate(enabled)}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
 
         {verifiedGames > 0 && localInventory?.manifest?.games && localInventory.manifest.games.length > 0 ? (
@@ -193,13 +198,16 @@ export function GameInventorySettingsCard() {
                     {game.payloadKind === "installedFolder" ? (
                       <Button
                         size="sm"
-                        variant="light"
-                        color="danger"
+                        variant="danger-soft"
                         className="h-7 w-7 min-w-0 p-0"
                         isIconOnly
-                        isLoading={unregisterMutation.isPending && selectedKeyToDelete === game.gameKey}
+                        isPending={unregisterMutation.isPending && selectedKeyToDelete === game.gameKey}
                         onPress={() => handleDelete(game.gameKey, game.displayName)}>
-                        <Trash2 size={13} className="text-danger" />
+                        {unregisterMutation.isPending && selectedKeyToDelete === game.gameKey ? (
+                          <Spinner size="sm" color="current" />
+                        ) : (
+                          <Trash2 size={13} className="text-danger" />
+                        )}
                       </Button>
                     ) : null}
                   </motion.div>
@@ -218,23 +226,18 @@ export function GameInventorySettingsCard() {
             </span>
             <div className="flex flex-wrap gap-2">
               {!showAddForm ? (
-                <Button
-                  size="sm"
-                  variant="flat"
-                  color="primary"
-                  startContent={<Plus size={14} />}
-                  isDisabled={!sharing}
-                  onPress={() => setShowAddForm(true)}>
+                <Button size="sm" variant="secondary" isDisabled={!sharing} onPress={() => setShowAddForm(true)}>
+                  <Plus size={14} />
                   {t("settings.inventory.addButton")}
                 </Button>
               ) : null}
               <Button
                 size="sm"
-                variant="bordered"
+                variant="outline"
                 className="border-default-300/70"
-                startContent={scanMutation.isPending ? <Spinner size="sm" /> : <RefreshCw size={14} />}
                 isDisabled={scanMutation.isPending || !sharing}
                 onPress={() => scanMutation.mutate()}>
+                {scanMutation.isPending ? <Spinner size="sm" color="current" /> : <RefreshCw size={14} />}
                 {t("settings.inventory.rescanButton")}
               </Button>
             </div>
@@ -251,18 +254,20 @@ export function GameInventorySettingsCard() {
                 <div className="space-y-3 rounded-lg border border-default-200 bg-content1/60 px-3 py-3 dark:border-default-100/15">
                   <p className="text-xs text-default-500">{t("settings.inventory.addFormDesc")}</p>
 
-                  <Input
-                    label={t("settings.inventory.searchLabel")}
-                    placeholder={t("settings.inventory.searchPlaceholder")}
+                  <TextField
                     value={searchInput}
-                    onValueChange={(value) => {
+                    onChange={(value) => {
                       setSearchInput(value);
                       setSelectedSteam(null);
-                    }}
-                    variant="bordered"
-                    size="sm"
-                    startContent={<Search size={16} className="text-default-400" />}
-                  />
+                    }}>
+                    <Label>{t("settings.inventory.searchLabel")}</Label>
+                    <InputGroup variant="secondary">
+                      <InputGroup.Prefix>
+                        <Search size={16} className="text-default-400" />
+                      </InputGroup.Prefix>
+                      <InputGroup.Input placeholder={t("settings.inventory.searchPlaceholder")} />
+                    </InputGroup>
+                  </TextField>
 
                   {debouncedSearch.length >= 3 ? (
                     <div className="max-h-36 space-y-0.5 overflow-y-auto rounded-medium border border-default-200 bg-default-50 px-1 py-1 text-xs">
@@ -293,11 +298,8 @@ export function GameInventorySettingsCard() {
                   ) : null}
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="bordered"
-                      startContent={<FolderOpen size={14} />}
-                      onPress={() => void pickFolder()}>
+                    <Button size="sm" variant="outline" onPress={() => void pickFolder()}>
+                      <FolderOpen size={14} />
                       {folderPath ? t("settings.inventory.changeFolder") : t("settings.inventory.chooseFolder")}
                     </Button>
                     {folderPath ? (
@@ -310,7 +312,7 @@ export function GameInventorySettingsCard() {
                   <div className="flex justify-end gap-2">
                     <Button
                       size="sm"
-                      variant="light"
+                      variant="ghost"
                       onPress={() => {
                         setShowAddForm(false);
                         setSearchInput("");
@@ -321,10 +323,11 @@ export function GameInventorySettingsCard() {
                     </Button>
                     <Button
                       size="sm"
-                      color="primary"
+                      variant="primary"
                       isDisabled={!canRegister}
-                      isLoading={registerMutation.isPending}
+                      isPending={registerMutation.isPending}
                       onPress={() => registerMutation.mutate()}>
+                      {registerMutation.isPending && <Spinner size="sm" color="current" />}
                       {t("settings.inventory.addInventoryButton")}
                     </Button>
                   </div>
@@ -333,7 +336,7 @@ export function GameInventorySettingsCard() {
             )}
           </AnimatePresence>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

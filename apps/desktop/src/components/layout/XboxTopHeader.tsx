@@ -118,16 +118,14 @@ export const XboxTopHeader = memo(function XboxTopHeader({
         {onOpenBigPicture && (
           <Button
             isIconOnly
-            variant="light"
-            radius="full"
+            variant="ghost"
             size="sm"
-            className={`h-8 w-8 min-w-0 transition-colors ${
+            className={`h-8 w-8 min-w-0 rounded-full transition-colors ${
               showTransparent
                 ? "text-white/80 hover:text-white hover:bg-black/40 backdrop-blur-xs"
                 : "text-default-400 hover:text-foreground hover:bg-default-100/50"
             }`}
             onPress={onOpenBigPicture}
-            title={t("common.bigPictureMode", "Modo Big Picture")}
             aria-label={t("common.bigPictureMode", "Modo Big Picture")}>
             <Tv size={16} />
           </Button>

@@ -4,7 +4,7 @@
  */
 
 import { useMemo } from "react";
-import { Card, CardBody, Select, SelectItem } from "@heroui/react";
+import { Card, ListBox, Select } from "@heroui/react";
 import { Volume2 } from "lucide-react";
 import { invoke } from "@services/tauri/invoke";
 import { useTranslation } from "react-i18next";
@@ -111,7 +111,7 @@ export function AudioOutputSettingsCard() {
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Volume2 size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -129,25 +129,31 @@ export function AudioOutputSettingsCard() {
           </div>
           <Select
             aria-label={t("settings.audioOutput.title", "Dispositivo de salida de sonido")}
-            items={selectOptions}
-            selectedKeys={[selectedDevice]}
+            value={selectedDevice}
             isDisabled={loading}
-            onChange={(e) => {
-              if (e.target.value) {
-                handleChangeDevice(e.target.value);
+            onChange={(key) => {
+              if (key != null) {
+                handleChangeDevice(String(key));
               }
             }}
-            className="w-full sm:max-w-65"
-            disallowEmptySelection
-            size="sm">
-            {(item) => (
-              <SelectItem key={item.key} textValue={item.label}>
-                {item.label}
-              </SelectItem>
-            )}
+            className="w-full sm:max-w-65">
+            <Select.Trigger>
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                {selectOptions.map((item) => (
+                  <ListBox.Item key={item.key} id={item.key} textValue={item.label}>
+                    {item.label}
+                    <ListBox.ItemIndicator />
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            </Select.Popover>
           </Select>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

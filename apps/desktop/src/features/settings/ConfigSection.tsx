@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Divider, Progress, Skeleton, Tab, Tabs } from "@heroui/react";
+import { Button, Card, ProgressBar, Separator, Skeleton, Spinner, Tabs } from "@heroui/react";
 import { SteamSeedFreshnessBanner } from "@features/steam-catalog/components/SteamSeedFreshnessBanner";
 import { SteamSeedWorkerControls } from "@features/settings/SteamSeedWorkerControls";
 import { useSteamSeedWorkerControl } from "@features/settings/hooks/useSteamSeedWorkerControl";
@@ -95,7 +95,11 @@ interface ProgressStatusProps {
 function ProgressStatus({ ariaLabel, message }: ProgressStatusProps) {
   return (
     <div className="mt-3 space-y-2 rounded-lg border border-default-200/80 bg-content1/70 px-3 py-2 dark:border-default-100/15">
-      <Progress size="sm" isIndeterminate aria-label={ariaLabel} classNames={{ track: "h-1.5" }} />
+      <ProgressBar size="sm" isIndeterminate aria-label={ariaLabel} color="accent">
+        <ProgressBar.Track className="h-1.5">
+          <ProgressBar.Fill />
+        </ProgressBar.Track>
+      </ProgressBar>
       <p className="text-xs text-default-500">{message}</p>
     </div>
   );
@@ -139,7 +143,7 @@ export function ConfigSection({
 
   return (
     <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
-      <CardBody className="flex flex-col gap-0 p-5">
+      <Card.Content className="flex flex-col gap-0 p-5">
         <div className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <div className="mt-0.5 text-primary">
@@ -174,19 +178,29 @@ export function ConfigSection({
           ) : null}
         </div>
 
-        <Divider className="my-4" />
+        <Separator className="my-4" />
 
-        <Tabs
-          aria-label={t("settings.configSection.tabsAriaLabel")}
-          variant="underlined"
-          color="primary"
-          classNames={{
-            tabList: "gap-4 w-full border-b border-default-200 dark:border-default-100/15",
-            tab: "h-10 px-0 text-xs data-[selected=true]:font-semibold",
-            tabContent: "group-data-[selected=true]:text-foreground",
-            panel: "pt-4",
-          }}>
-          <Tab key="identity" title={t("settings.configSection.tabIdentity")}>
+        <Tabs>
+          <Tabs.ListContainer>
+            <Tabs.List
+              aria-label={t("settings.configSection.tabsAriaLabel")}
+              className="gap-4 w-full border-b border-default-200 dark:border-default-100/15">
+              <Tabs.Tab id="identity" className="h-10 px-0 text-xs data-[selected=true]:font-semibold">
+                {t("settings.configSection.tabIdentity")}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="steam" className="h-10 px-0 text-xs data-[selected=true]:font-semibold">
+                {t("settings.configSection.tabSteam")}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="backups" className="h-10 px-0 text-xs data-[selected=true]:font-semibold">
+                {t("settings.configSection.tabBackups")}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            </Tabs.List>
+          </Tabs.ListContainer>
+
+          <Tabs.Panel id="identity" className="pt-4">
             <div className="grid gap-4 lg:grid-cols-[1.35fr_0.85fr]">
               <section aria-labelledby="config-path-user" className={sectionShellClass}>
                 <div className={sectionInnerClass}>
@@ -249,19 +263,18 @@ export function ConfigSection({
                   />
                   <Button
                     size="sm"
-                    variant="flat"
-                    color="primary"
+                    variant="secondary"
                     onPress={onCreateConfig}
-                    startContent={<Cloud size={16} />}
                     className={`${actionButtonClass} w-fit`}>
+                    <Cloud size={16} />
                     {t("settings.configSection.configureConnection")}
                   </Button>
                 </div>
               </section>
             </div>
-          </Tab>
+          </Tabs.Panel>
 
-          <Tab key="steam" title={t("settings.configSection.tabSteam")}>
+          <Tabs.Panel id="steam" className="pt-4">
             <div className="grid gap-4 xl:grid-cols-2">
               <section aria-labelledby="config-steam-catalog" className={sectionShellClass}>
                 <div className={`${sectionInnerClass} space-y-4`}>
@@ -278,21 +291,20 @@ export function ConfigSection({
                   <div className="flex flex-wrap gap-2">
                     <Button
                       size="sm"
-                      variant="flat"
-                      color="secondary"
+                      variant="secondary"
                       isDisabled={!hasSteamWebApiKey || steamCatalogBusy}
-                      isLoading={steamCatalogBusy}
+                      isPending={steamCatalogBusy}
                       onPress={() => onSyncSteamCatalog?.()}
                       className={actionButtonClass}>
+                      {steamCatalogBusy && <Spinner size="sm" color="current" />}
                       {t("settings.configSection.syncCatalogNow")}
                     </Button>
                     <Button
                       size="sm"
-                      variant="light"
-                      color="warning"
+                      variant="ghost"
                       isDisabled={steamCatalogBusy}
                       onPress={() => onResetSteamCatalogSync?.()}
-                      className={actionButtonClass}>
+                      className={`${actionButtonClass} text-warning`}>
                       {t("settings.configSection.resetCatalogSync")}
                     </Button>
                   </div>
@@ -330,19 +342,18 @@ export function ConfigSection({
                     {canManageSteamSeed ? (
                       <Button
                         size="sm"
-                        variant="flat"
-                        color="primary"
+                        variant="secondary"
                         isDisabled={steamSeedBusy}
-                        isLoading={steamSeedBusy}
+                        isPending={steamSeedBusy}
                         onPress={() => onExportSteamSeedManifest?.()}
                         className={actionButtonClass}>
+                        {steamSeedBusy && <Spinner size="sm" color="current" />}
                         {t("settings.configSection.sendGameList")}
                       </Button>
                     ) : null}
                     <Button
                       size="sm"
-                      variant="flat"
-                      color="secondary"
+                      variant="secondary"
                       isDisabled={steamSeedBusy}
                       onPress={() => onImportCloudSeedFromCloud?.()}
                       className={actionButtonClass}>
@@ -351,11 +362,10 @@ export function ConfigSection({
                     {canManageSteamSeed ? (
                       <Button
                         size="sm"
-                        variant="light"
-                        color="warning"
+                        variant="ghost"
                         isDisabled={steamSeedBusy}
                         onPress={() => onOpenResetCloudSeedModal?.()}
-                        className={actionButtonClass}>
+                        className={`${actionButtonClass} text-warning`}>
                         {t("settings.configSection.resetCloudSeed")}
                       </Button>
                     ) : null}
@@ -379,9 +389,9 @@ export function ConfigSection({
                 </div>
               </section>
             </div>
-          </Tab>
+          </Tabs.Panel>
 
-          <Tab key="backups" title={t("settings.configSection.tabBackups")}>
+          <Tabs.Panel id="backups" className="pt-4">
             <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
               <section aria-labelledby="config-local-files" className={sectionShellClass}>
                 <div className={`${sectionInnerClass} space-y-4`}>
@@ -421,35 +431,32 @@ export function ConfigSection({
                   <div className="flex flex-wrap gap-2">
                     <Button
                       size="sm"
-                      variant="flat"
+                      variant="tertiary"
                       onPress={onExport}
-                      isLoading={exporting}
+                      isPending={exporting}
                       className={actionButtonClass}>
+                      {exporting && <Spinner size="sm" color="current" />}
                       {t("settings.configSection.export")}
                     </Button>
                     <Button
                       size="sm"
-                      variant="flat"
+                      variant="tertiary"
                       onPress={onImportMerge}
-                      isLoading={importing}
+                      isPending={importing}
                       className={actionButtonClass}>
+                      {importing && <Spinner size="sm" color="current" />}
                       {t("settings.configSection.importMerge")}
                     </Button>
                     <Button
                       size="sm"
-                      variant="flat"
-                      color="warning"
+                      variant="secondary"
                       onPress={onImportReplace}
-                      isLoading={importing}
-                      className={actionButtonClass}>
+                      isPending={importing}
+                      className={`${actionButtonClass} bg-warning/15 text-warning`}>
+                      {importing && <Spinner size="sm" color="current" />}
                       {t("settings.configSection.importReplace")}
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="flat"
-                      color="secondary"
-                      onPress={onPullFriendConfig}
-                      className={actionButtonClass}>
+                    <Button size="sm" variant="secondary" onPress={onPullFriendConfig} className={actionButtonClass}>
                       {t("settings.configSection.importFromUser")}
                     </Button>
                   </div>
@@ -468,27 +475,27 @@ export function ConfigSection({
                   <div className="flex flex-wrap gap-2">
                     <Button
                       size="sm"
-                      variant="flat"
-                      color="primary"
+                      variant="secondary"
                       onPress={onBackupToCloud}
-                      isLoading={backingUpConfig}
+                      isPending={backingUpConfig}
                       className={actionButtonClass}>
+                      {backingUpConfig && <Spinner size="sm" color="current" />}
                       {t("settings.configSection.backupToCloud")}
                     </Button>
                     <Button
                       size="sm"
-                      variant="flat"
-                      color="secondary"
+                      variant="secondary"
                       onPress={onRestoreFromCloud}
-                      isLoading={restoringConfig}
+                      isPending={restoringConfig}
                       className={actionButtonClass}>
+                      {restoringConfig && <Spinner size="sm" color="current" />}
                       {t("settings.configSection.restoreFromCloud")}
                     </Button>
                   </div>
                 </div>
               </section>
             </div>
-          </Tab>
+          </Tabs.Panel>
         </Tabs>
         <ConfigEncryptionModal
           mode={configEncryptionDialog}
@@ -497,7 +504,7 @@ export function ConfigSection({
           onClose={onCloseConfigEncryption}
           onSubmit={onSubmitConfigEncryption}
         />
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

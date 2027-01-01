@@ -1,4 +1,4 @@
-import { Chip, Input } from "@heroui/react";
+import { Chip, CloseButton, InputGroup, TextField } from "@heroui/react";
 import { Gamepad2, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -36,7 +36,7 @@ export function EmulatorCatalogHeader({
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 text-xs text-default-500">
-          <Chip size="sm" variant="flat" color="primary" className="h-6">
+          <Chip size="sm" variant="soft" color="accent" className="h-6">
             {t("settings.emulators.catalogCount", { count: emulatorCount })}
           </Chip>
           {!isLoading && (
@@ -47,20 +47,26 @@ export function EmulatorCatalogHeader({
         </div>
       </header>
 
-      <div className="max-w-xl">
-        <Input
+      <div className="max-w-xl px-0.5">
+        <TextField
           value={search}
-          onValueChange={onSearchChange}
-          placeholder={t("settings.emulators.searchPlaceholder")}
+          onChange={onSearchChange}
           aria-label={t("settings.emulators.searchPlaceholder")}
-          startContent={<Search size={15} className="text-default-400" />}
-          isClearable
-          onClear={() => onSearchChange("")}
-          classNames={{
-            inputWrapper: "h-10 border border-default-200/70 bg-default-50/50 shadow-none dark:border-default-100/15",
-            input: "text-sm",
-          }}
-        />
+          className="w-full">
+          <InputGroup
+            variant="secondary"
+            className="h-10 w-full border border-default-200/70 bg-default-50/50 shadow-none ring-inset dark:border-default-100/15">
+            <InputGroup.Prefix>
+              <Search size={15} className="text-default-400" />
+            </InputGroup.Prefix>
+            <InputGroup.Input placeholder={t("settings.emulators.searchPlaceholder")} className="text-sm" />
+            {search ? (
+              <InputGroup.Suffix>
+                <CloseButton onPress={() => onSearchChange("")} />
+              </InputGroup.Suffix>
+            ) : null}
+          </InputGroup>
+        </TextField>
       </div>
     </>
   );

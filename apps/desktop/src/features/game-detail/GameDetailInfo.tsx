@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Button, Divider, ScrollShadow, Skeleton } from "@heroui/react";
+import { Button, ScrollShadow, Separator, Skeleton } from "@heroui/react";
 import { openPath } from "@tauri-apps/plugin-opener";
 import {
   Building2,
@@ -397,10 +397,10 @@ export function GameDetailLocalSummary({ game }: { game: ConfiguredGame }) {
                 </span>
                 <Button
                   size="sm"
-                  variant="flat"
+                  variant="tertiary"
                   className="h-7 px-2 text-[11px]"
-                  startContent={<FolderOpen size={13} />}
                   onPress={() => void handleOpenFolder(p)}>
+                  <FolderOpen size={13} />
                   {t("library.detail.local.openFolder")}
                 </Button>
               </div>
@@ -467,11 +467,11 @@ export function GameDetailInfo({ details, isLoading }: GameDetailInfoProps) {
   return (
     <div className="space-y-6">
       <GameDetailSummaryPanel details={details} />
-      <Divider />
+      <Separator />
       <GameDetailSteamDetailsPanel details={details} />
       {hasSteamRequirements(details) && (
         <>
-          <Divider />
+          <Separator />
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-default-700 dark:text-default-300">Requisitos del sistema</h3>
             <GameDetailRequirementsPanel details={details} />

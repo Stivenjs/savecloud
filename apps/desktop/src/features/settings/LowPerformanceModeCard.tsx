@@ -1,5 +1,5 @@
 import { useCallback, useTransition } from "react";
-import { Card, CardBody, Switch } from "@heroui/react";
+import { Card, Switch } from "@heroui/react";
 import { Cpu } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ export function LowPerformanceModeCard() {
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Cpu size={20} className="mt-0.5 shrink-0 text-default-500" />
@@ -44,12 +44,17 @@ export function LowPerformanceModeCard() {
           </div>
           <Switch
             isSelected={isEnabled}
-            onValueChange={onToggle}
+            onChange={onToggle}
             isDisabled={loading || pending}
-            aria-label={t("settings.performance.ariaLabel")}
-          />
+            aria-label={t("settings.performance.ariaLabel")}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

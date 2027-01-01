@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Chip } from "@heroui/react";
+import { Button, Card, Chip, Spinner } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pause, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -40,11 +40,11 @@ export function SteamSeedWorkerControls() {
 
   return (
     <Card className="border border-default-200/70 bg-default-50/40 dark:border-default-100/15 dark:bg-default-100/5">
-      <CardBody className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card.Content className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold">{t("settings.configSection.workerTitle")}</p>
-            <Chip size="sm" color={control.paused ? "warning" : "success"} variant="flat">
+            <Chip size="sm" color={control.paused ? "warning" : "success"} variant="soft">
               {control.paused
                 ? t("settings.configSection.workerStatusPaused")
                 : t("settings.configSection.workerStatusEnabled")}
@@ -84,15 +84,21 @@ export function SteamSeedWorkerControls() {
         </div>
         <Button
           size="sm"
-          color={control.paused ? "success" : "warning"}
-          variant="flat"
-          isLoading={controlMutation.isPending}
+          variant="secondary"
+          className={control.paused ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}
+          isPending={controlMutation.isPending}
           isDisabled={controlQuery.isFetching || controlMutation.isPending}
-          startContent={control.paused ? <Play size={15} /> : <Pause size={15} />}
           onPress={() => controlMutation.mutate(!control.paused)}>
+          {controlMutation.isPending ? (
+            <Spinner size="sm" color="current" />
+          ) : control.paused ? (
+            <Play size={15} />
+          ) : (
+            <Pause size={15} />
+          )}
           {control.paused ? t("settings.configSection.workerResume") : t("settings.configSection.workerPause")}
         </Button>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

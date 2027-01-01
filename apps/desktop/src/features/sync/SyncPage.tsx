@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Card, CardBody, Spinner } from "@heroui/react";
+import { Button, Card, Spinner } from "@heroui/react";
 import { CloudUpload, RefreshCw } from "lucide-react";
 import { useConfig } from "@hooks/useConfig";
 import { useLibrary } from "@hooks/useLibrary";
@@ -75,7 +75,7 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
   if (loading) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
-        <Spinner size="lg" color="primary" />
+        <Spinner size="lg" color="accent" />
         <p className="text-default-500">Cargando configuración...</p>
       </div>
     );
@@ -85,7 +85,8 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
         <p className="text-danger">{error}</p>
-        <Button color="primary" startContent={<RefreshCw size={18} />} onPress={() => refetch?.()}>
+        <Button variant="primary" onPress={() => refetch?.()}>
+          <RefreshCw size={18} />
           Reintentar
         </Button>
       </div>
@@ -100,7 +101,7 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
       <div className="w-full max-w-5xl">
         <h1 className="mb-6 text-3xl font-semibold text-foreground">Sincronizar guardados</h1>
         <Card className="border border-warning-200 bg-warning-50/50 dark:border-warning-800 dark:bg-warning-900/20">
-          <CardBody className="gap-2">
+          <Card.Content className="gap-2">
             <p className="text-warning-700 dark:text-warning-400">
               Para usar la nube necesitas configurar <strong>URL</strong>, <strong>usuario</strong> y{" "}
               <strong>clave</strong>. El archivo <code className="rounded bg-default-100 px-1">config.json</code> debe
@@ -108,11 +109,14 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
               JSON, usa <strong>Importar (reemplazar)</strong> en Configuración para cargarlo en el sitio correcto.
             </p>
             {onNavigateToSettings && (
-              <Button variant="flat" color="warning" onPress={onNavigateToSettings}>
+              <Button
+                variant="tertiary"
+                className="bg-warning/15 text-warning-700 dark:text-warning"
+                onPress={onNavigateToSettings}>
                 Ir a Configuración
               </Button>
             )}
-          </CardBody>
+          </Card.Content>
         </Card>
       </div>
     );
@@ -123,15 +127,12 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold text-foreground">Sincronizar guardados</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="solid"
-            color="primary"
-            startContent={syncing === "all" ? <Spinner size="sm" color="current" /> : <CloudUpload size={18} />}
-            onPress={handleSyncAll}
-            isDisabled={!games.length || !!syncing}>
+          <Button variant="primary" onPress={handleSyncAll} isDisabled={!games.length || !!syncing}>
+            {syncing === "all" ? <Spinner size="sm" color="current" /> : <CloudUpload size={18} />}
             Subir todos
           </Button>
-          <Button variant="flat" startContent={<RefreshCw size={18} />} onPress={() => refetch?.()}>
+          <Button variant="tertiary" onPress={() => refetch?.()}>
+            <RefreshCw size={18} />
             Actualizar
           </Button>
         </div>
@@ -143,13 +144,13 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
 
       {games.length === 0 ? (
         <Card className="border border-dashed border-default-300">
-          <CardBody className="py-12 text-center">
+          <Card.Content className="py-12 text-center">
             <CloudUpload size={48} className="mx-auto text-default-400" />
             <p className="mt-4 text-default-500">No hay juegos configurados.</p>
             <p className="mt-2 text-sm text-default-400">
               Añade juegos en la sección Juegos para poder sincronizarlos.
             </p>
-          </CardBody>
+          </Card.Content>
         </Card>
       ) : (
         <div className="space-y-3">
@@ -165,11 +166,11 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
               </div>
               <Button
                 size="sm"
-                color="primary"
-                variant="flat"
-                startContent={syncing === game.id ? <Spinner size="sm" color="current" /> : <CloudUpload size={16} />}
+                variant="tertiary"
+                className="bg-primary/15 text-primary"
                 onPress={() => handleSyncOne(game)}
                 isDisabled={!!syncing}>
+                {syncing === game.id ? <Spinner size="sm" color="current" /> : <CloudUpload size={16} />}
                 Subir
               </Button>
             </div>
@@ -179,7 +180,7 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
 
       {(lastResult || allResults) && (
         <Card className="mt-6 border border-default-200">
-          <CardBody>
+          <Card.Content>
             <h3 className="mb-3 font-medium text-foreground">
               {lastResult
                 ? `Resultado: ${formatGameDisplayName(lastResult.gameId)}`
@@ -219,7 +220,7 @@ export function SyncPage({ onNavigateToSettings }: SyncPageProps) {
                 )}
               </div>
             ) : null}
-          </CardBody>
+          </Card.Content>
         </Card>
       )}
     </div>

@@ -3,9 +3,7 @@ import {
   Badge,
   Button,
   Popover,
-  PopoverContent,
-  type PopoverProps,
-  PopoverTrigger,
+  type PopoverContentProps,
   ScrollShadow,
   Spinner,
   Switch,
@@ -240,53 +238,65 @@ function NotificationRow({
         {/* Barra de acciones en hover */}
         <div className="mt-1.5 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none group-hover:pointer-events-auto">
           {downloadDir && (
-            <Tooltip content={t("notifications.openFolder", "Abrir carpeta")} delay={200}>
-              <Button
-                size="sm"
-                isIconOnly
-                variant="flat"
-                className="h-6.5 w-6.5 min-w-0 bg-default-200/70 hover:bg-default-300 text-default-700 dark:text-default-200 rounded-lg"
-                onPress={() => void openFolder(downloadDir)}>
-                <FolderOpen size={13} />
-              </Button>
+            <Tooltip delay={200}>
+              <Tooltip.Trigger>
+                <Button
+                  size="sm"
+                  isIconOnly
+                  variant="tertiary"
+                  className="h-6.5 w-6.5 min-w-0 bg-default-200/70 hover:bg-default-300 text-default-700 dark:text-default-200 rounded-lg"
+                  onPress={() => void openFolder(downloadDir)}>
+                  <FolderOpen size={13} />
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>{t("notifications.openFolder", "Abrir carpeta")}</Tooltip.Content>
             </Tooltip>
           )}
 
           {downloadUri && (
-            <Tooltip content={t("notifications.openUrl", "Abrir enlace")} delay={200}>
-              <Button
-                size="sm"
-                isIconOnly
-                variant="flat"
-                className="h-6.5 w-6.5 min-w-0 bg-default-200/70 hover:bg-default-300 text-default-700 dark:text-default-200 rounded-lg"
-                onPress={() => void openLink(downloadUri)}>
-                <ExternalLink size={13} />
-              </Button>
+            <Tooltip delay={200}>
+              <Tooltip.Trigger>
+                <Button
+                  size="sm"
+                  isIconOnly
+                  variant="tertiary"
+                  className="h-6.5 w-6.5 min-w-0 bg-default-200/70 hover:bg-default-300 text-default-700 dark:text-default-200 rounded-lg"
+                  onPress={() => void openLink(downloadUri)}>
+                  <ExternalLink size={13} />
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>{t("notifications.openUrl", "Abrir enlace")}</Tooltip.Content>
             </Tooltip>
           )}
 
           {unread && (
-            <Tooltip content={t("notifications.markRead", "Marcar como leída")} delay={200}>
-              <Button
-                size="sm"
-                isIconOnly
-                variant="flat"
-                className="h-6.5 w-6.5 min-w-0 bg-primary/20 hover:bg-primary text-primary hover:text-white rounded-lg"
-                onPress={() => onRead(n.id)}>
-                <Check size={13} />
-              </Button>
+            <Tooltip delay={200}>
+              <Tooltip.Trigger>
+                <Button
+                  size="sm"
+                  isIconOnly
+                  variant="tertiary"
+                  className="h-6.5 w-6.5 min-w-0 bg-primary/20 hover:bg-primary text-primary hover:text-primary-foreground rounded-lg"
+                  onPress={() => onRead(n.id)}>
+                  <Check size={13} />
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>{t("notifications.markRead", "Marcar como leída")}</Tooltip.Content>
             </Tooltip>
           )}
 
-          <Tooltip content={t("notifications.dismiss", "Descartar")} delay={200}>
-            <Button
-              size="sm"
-              isIconOnly
-              variant="flat"
-              className="h-6.5 w-6.5 min-w-0 bg-default-200/70 hover:bg-danger/20 text-default-400 hover:text-danger rounded-lg"
-              onPress={() => onDismiss(n.id)}>
-              <X size={13} />
-            </Button>
+          <Tooltip delay={200}>
+            <Tooltip.Trigger>
+              <Button
+                size="sm"
+                isIconOnly
+                variant="tertiary"
+                className="h-6.5 w-6.5 min-w-0 bg-default-200/70 hover:bg-danger/20 text-default-400 hover:text-danger rounded-lg"
+                onPress={() => onDismiss(n.id)}>
+                <X size={13} />
+              </Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content>{t("notifications.dismiss", "Descartar")}</Tooltip.Content>
           </Tooltip>
         </div>
       </div>
@@ -401,34 +411,31 @@ function FeaturedNotificationCard({
         {downloadDir ? (
           <Button
             size="sm"
-            color="primary"
-            variant="solid"
+            variant="primary"
             className="font-semibold text-xs px-3.5 rounded-xl h-8 shadow-xs"
-            startContent={<FolderOpen size={14} />}
             onPress={() => {
               void openFolder(downloadDir);
               onRead(n.id);
             }}>
+            <FolderOpen size={14} />
             {t("notifications.openFolder", "Abrir carpeta")}
           </Button>
         ) : downloadUri ? (
           <Button
             size="sm"
-            color="primary"
-            variant="solid"
+            variant="primary"
             className="font-semibold text-xs px-3.5 rounded-xl h-8 shadow-xs"
-            startContent={<ExternalLink size={14} />}
             onPress={() => {
               void openLink(downloadUri);
               onRead(n.id);
             }}>
+            <ExternalLink size={14} />
             {t("notifications.openUrl", "Abrir enlace")}
           </Button>
         ) : (
           <Button
             size="sm"
-            color="primary"
-            variant="solid"
+            variant="primary"
             className="font-semibold text-xs px-3.5 rounded-xl h-8 shadow-xs"
             onPress={() => {
               void openOrFocusSettingsWindow();
@@ -438,12 +445,7 @@ function FeaturedNotificationCard({
           </Button>
         )}
 
-        <Button
-          size="sm"
-          variant="flat"
-          color="default"
-          className="text-xs px-3.5 rounded-xl h-8"
-          onPress={() => onDismiss(n.id)}>
+        <Button size="sm" variant="tertiary" className="text-xs px-3.5 rounded-xl h-8" onPress={() => onDismiss(n.id)}>
           {t("notifications.later", "Lo haré más tarde")}
         </Button>
       </div>
@@ -452,7 +454,7 @@ function FeaturedNotificationCard({
 }
 
 /** Centro de notificaciones estilo Xbox adaptado a SaveCloud */
-export function NotificationCenter({ placement = "right-start" }: { placement?: PopoverProps["placement"] } = {}) {
+export function NotificationCenter({ placement = "right top" }: { placement?: PopoverContentProps["placement"] } = {}) {
   const { t } = useTranslation();
   const { data: items = [], isLoading: loading } = useNotificationsQuery();
   const { data: unreadCount = 0 } = useUnreadCountQuery();
@@ -506,186 +508,191 @@ export function NotificationCenter({ placement = "right-start" }: { placement?: 
   }, [filteredItems, featuredNotification]);
 
   return (
-    <Popover placement={placement} showArrow={false} isOpen={open} onOpenChange={onOpenChange} offset={14}>
+    <Popover isOpen={open} onOpenChange={onOpenChange}>
       {/* Disparador estilo Xbox */}
-      <PopoverTrigger>
+      <Popover.Trigger>
         <Button
           isIconOnly
-          radius="full"
-          variant="light"
+          variant="ghost"
           size="sm"
-          className="h-9 w-9 min-w-0 text-foreground hover:bg-default-100/50 bg-transparent border-transparent shadow-none"
+          className="h-9 w-9 min-w-0 rounded-full text-foreground hover:bg-default-100/50 bg-transparent border-transparent shadow-none"
           aria-label={t("notifications.center", "Centro de notificaciones")}>
-          <Badge
-            content={unreadCount > 0 ? (unreadCount > 9 ? "9+" : unreadCount) : undefined}
-            color="danger"
-            size="sm"
-            shape="circle"
-            isInvisible={unreadCount === 0}
-            classNames={{
-              badge: "text-[10px] font-bold h-4 min-w-4 right-[2px] top-[2px]",
-            }}>
+          <Badge.Anchor>
             <Bell size={18} />
-          </Badge>
+            {unreadCount > 0 && (
+              <Badge color="danger" size="sm" className="text-[10px] font-bold h-4 min-w-4 right-[2px] top-[2px]">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </Badge>
+            )}
+          </Badge.Anchor>
         </Button>
-      </PopoverTrigger>
+      </Popover.Trigger>
 
       {/* Ventana Popover alargada estilo Xbox App con diseño SaveCloud */}
-      <PopoverContent className="w-[calc(100vw-5rem)] sm:w-97.5 md:w-102.5 max-w-105 h-[min(82vh,740px)] min-h-125 flex flex-col rounded-2xl p-0 shadow-2xl overflow-visible border border-default-200/60 dark:border-default-100/20 bg-content1 text-foreground">
-        {/* Encabezado superior */}
-        <div className="flex w-full items-center justify-between px-4 py-3.5 border-b border-default-200/50 dark:border-default-100/10 bg-default-50/60 dark:bg-default-50/20 shrink-0 relative">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[15px] font-semibold text-foreground tracking-tight">
-              {t("notifications.title", "Notificaciones")}
-            </h2>
-            {unreadCount > 0 && (
-              <span className="inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold h-4 min-w-4 px-1.5 shadow-xs">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
-            )}
-          </div>
+      <Popover.Content
+        placement={placement}
+        offset={14}
+        className="w-[calc(100vw-5rem)] sm:w-97.5 md:w-102.5 max-w-105 h-[min(82vh,740px)] min-h-125 flex flex-col rounded-2xl p-0 shadow-2xl overflow-visible border border-default-200/60 dark:border-default-100/20 bg-content1 text-foreground">
+        <Popover.Dialog className="flex flex-col h-full w-full p-0 outline-none">
+          {/* Encabezado superior */}
+          <div className="flex w-full items-center justify-between px-4 py-3.5 border-b border-default-200/50 dark:border-default-100/10 bg-default-50/60 dark:bg-default-50/20 shrink-0 relative">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[15px] font-semibold text-foreground tracking-tight">
+                {t("notifications.title", "Notificaciones")}
+              </h2>
+              {unreadCount > 0 && (
+                <span className="inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold h-4 min-w-4 px-1.5 shadow-xs">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {/* Menú de opciones (...) */}
-            <div className="relative" ref={menuRef}>
+            <div className="flex items-center gap-1 shrink-0">
+              {/* Menú de opciones (...) */}
+              <div className="relative" ref={menuRef}>
+                <Button
+                  isIconOnly
+                  size="sm"
+                  variant="ghost"
+                  className={`h-7.5 w-7.5 min-w-0 rounded-lg text-default-500 hover:text-foreground transition-colors ${
+                    isMenuOpen ? "bg-default-200/70 text-foreground" : "hover:bg-default-100"
+                  }`}
+                  aria-label={t("notifications.options", "Opciones")}
+                  onPress={() => setIsMenuOpen((prev) => !prev)}>
+                  <MoreHorizontal size={16} />
+                </Button>
+
+                {/* Dropdown flotante inline */}
+                {isMenuOpen && (
+                  <div className="absolute right-0 top-9 z-50 w-56 rounded-xl border border-default-200/60 dark:border-default-100/20 bg-content1 p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-100">
+                    <button
+                      disabled={unreadCount === 0}
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        void markAllRead();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs rounded-lg text-left text-foreground hover:bg-default-100 disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed">
+                      <CheckCheck size={14} className="text-primary shrink-0" />
+                      <span className="font-medium">{t("notifications.markAllRead", "Marcar todas como leídas")}</span>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        void syncWithCloud();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs rounded-lg text-left text-foreground hover:bg-default-100 transition-colors cursor-pointer">
+                      <RefreshCw size={14} className="text-primary shrink-0" />
+                      <span className="font-medium">{t("notifications.syncNow", "Sincronizar con la nube")}</span>
+                    </button>
+
+                    <div className="h-px bg-default-200/60 dark:bg-default-100/10 my-1" />
+
+                    <button
+                      disabled={items.length === 0}
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        void dismissAll();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs rounded-lg text-left text-danger hover:bg-danger/10 disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed">
+                      <Trash2 size={14} className="shrink-0" />
+                      <span className="font-medium">{t("notifications.clearAll", "Eliminar todas")}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Botón cerrar (✕) */}
               <Button
                 isIconOnly
                 size="sm"
-                variant="light"
-                className={`h-7.5 w-7.5 min-w-0 rounded-lg text-default-500 hover:text-foreground transition-colors ${
-                  isMenuOpen ? "bg-default-200/70 text-foreground" : "hover:bg-default-100"
-                }`}
-                aria-label={t("notifications.options", "Opciones")}
-                onPress={() => setIsMenuOpen((prev) => !prev)}>
-                <MoreHorizontal size={16} />
+                variant="ghost"
+                className="h-7.5 w-7.5 min-w-0 rounded-lg text-default-500 hover:text-foreground hover:bg-default-100"
+                aria-label={t("notifications.close", "Cerrar")}
+                onPress={() => setOpen(false)}>
+                <X size={16} />
               </Button>
-
-              {/* Dropdown flotante inline */}
-              {isMenuOpen && (
-                <div className="absolute right-0 top-9 z-50 w-56 rounded-xl border border-default-200/60 dark:border-default-100/20 bg-content1 p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-100">
-                  <button
-                    disabled={unreadCount === 0}
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      void markAllRead();
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs rounded-lg text-left text-foreground hover:bg-default-100 disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed">
-                    <CheckCheck size={14} className="text-primary shrink-0" />
-                    <span className="font-medium">{t("notifications.markAllRead", "Marcar todas como leídas")}</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      void syncWithCloud();
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs rounded-lg text-left text-foreground hover:bg-default-100 transition-colors cursor-pointer">
-                    <RefreshCw size={14} className="text-primary shrink-0" />
-                    <span className="font-medium">{t("notifications.syncNow", "Sincronizar con la nube")}</span>
-                  </button>
-
-                  <div className="h-px bg-default-200/60 dark:bg-default-100/10 my-1" />
-
-                  <button
-                    disabled={items.length === 0}
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      void dismissAll();
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs rounded-lg text-left text-danger hover:bg-danger/10 disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed">
-                    <Trash2 size={14} className="shrink-0" />
-                    <span className="font-medium">{t("notifications.clearAll", "Eliminar todas")}</span>
-                  </button>
-                </div>
-              )}
             </div>
-
-            {/* Botón cerrar (✕) */}
-            <Button
-              isIconOnly
-              size="sm"
-              variant="light"
-              className="h-7.5 w-7.5 min-w-0 rounded-lg text-default-500 hover:text-foreground hover:bg-default-100"
-              aria-label={t("notifications.close", "Cerrar")}
-              onPress={() => setOpen(false)}>
-              <X size={16} />
-            </Button>
           </div>
-        </div>
 
-        {/* Barra cápsula con switch: "Mostrar solo los no leídos" */}
-        <div className="w-full px-4 pt-3 pb-2 shrink-0">
-          <div className="bg-default-100/70 dark:bg-default-100/30 border border-default-200/50 dark:border-default-100/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-xs">
-            <span className="text-xs sm:text-[13px] font-medium text-foreground/90">
-              {t("notifications.showUnreadOnly", "Mostrar solo los no leídos")}
-            </span>
-            <Switch
-              size="sm"
-              color="primary"
-              isSelected={showUnreadOnly}
-              onValueChange={setShowUnreadOnly}
-              aria-label={t("notifications.showUnreadOnly", "Mostrar solo los no leídos")}
-            />
+          {/* Barra cápsula con switch: "Mostrar solo los no leídos" */}
+          <div className="w-full px-4 pt-3 pb-2 shrink-0">
+            <div className="bg-default-100/70 dark:bg-default-100/30 border border-default-200/50 dark:border-default-100/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-xs">
+              <span className="text-xs sm:text-[13px] font-medium text-foreground/90">
+                {t("notifications.showUnreadOnly", "Mostrar solo los no leídos")}
+              </span>
+              <Switch
+                size="sm"
+                isSelected={showUnreadOnly}
+                onChange={setShowUnreadOnly}
+                aria-label={t("notifications.showUnreadOnly", "Mostrar solo los no leídos")}>
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                </Switch.Content>
+              </Switch>
+            </div>
           </div>
-        </div>
 
-        {/* Tarjeta destacada (Hero Card si existe) */}
-        {featuredNotification && (
-          <div className="shrink-0">
-            <FeaturedNotificationCard
-              n={featuredNotification}
+          {/* Tarjeta destacada (Hero Card si existe) */}
+          {featuredNotification && (
+            <div className="shrink-0">
+              <FeaturedNotificationCard
+                n={featuredNotification}
+                onRead={(id) => void markRead(id)}
+                onDismiss={(id) => void dismiss(id)}
+              />
+            </div>
+          )}
+
+          {/* Lista alargada de notificaciones con ScrollShadow flexible */}
+          {loading ? (
+            <ScrollShadow className="flex-1 min-h-0 w-full px-3 pb-3">
+              <div className="flex justify-center py-16">
+                <Spinner size="md" color="accent" />
+              </div>
+            </ScrollShadow>
+          ) : filteredItems.length === 0 ? (
+            <ScrollShadow className="flex-1 min-h-0 w-full px-3 pb-3">
+              <div className="flex flex-col items-center justify-center gap-2.5 py-16 text-center px-4">
+                {showUnreadOnly ? (
+                  <>
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-1">
+                      <CheckCheck size={24} strokeWidth={1.5} />
+                    </div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {t("notifications.allCaughtUp", "Estás al día")}
+                    </p>
+                    <p className="text-xs text-default-400 max-w-60">
+                      {t("notifications.noUnread", "No tienes notificaciones sin leer.")}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-12 h-12 rounded-2xl bg-default-100 border border-default-200/60 dark:border-default-100/20 flex items-center justify-center text-default-400 mb-1">
+                      <Bell size={24} strokeWidth={1.5} />
+                    </div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {t("notifications.empty", "Sin notificaciones pendientes")}
+                    </p>
+                    <p className="text-xs text-default-400 max-w-60">
+                      {t("notifications.emptyDesc", "Te avisaremos cuando haya actividad o sincronizaciones.")}
+                    </p>
+                  </>
+                )}
+              </div>
+            </ScrollShadow>
+          ) : (
+            <VirtualizedNotificationList
+              items={regularItems}
               onRead={(id) => void markRead(id)}
               onDismiss={(id) => void dismiss(id)}
+              resetKey={showUnreadOnly}
             />
-          </div>
-        )}
-
-        {/* Lista alargada de notificaciones con ScrollShadow flexible */}
-        {loading ? (
-          <ScrollShadow className="flex-1 min-h-0 w-full px-3 pb-3">
-            <div className="flex justify-center py-16">
-              <Spinner size="md" color="primary" />
-            </div>
-          </ScrollShadow>
-        ) : filteredItems.length === 0 ? (
-          <ScrollShadow className="flex-1 min-h-0 w-full px-3 pb-3">
-            <div className="flex flex-col items-center justify-center gap-2.5 py-16 text-center px-4">
-              {showUnreadOnly ? (
-                <>
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-1">
-                    <CheckCheck size={24} strokeWidth={1.5} />
-                  </div>
-                  <p className="text-sm font-semibold text-foreground">
-                    {t("notifications.allCaughtUp", "Estás al día")}
-                  </p>
-                  <p className="text-xs text-default-400 max-w-60">
-                    {t("notifications.noUnread", "No tienes notificaciones sin leer.")}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="w-12 h-12 rounded-2xl bg-default-100 border border-default-200/60 dark:border-default-100/20 flex items-center justify-center text-default-400 mb-1">
-                    <Bell size={24} strokeWidth={1.5} />
-                  </div>
-                  <p className="text-sm font-semibold text-foreground">
-                    {t("notifications.empty", "Sin notificaciones pendientes")}
-                  </p>
-                  <p className="text-xs text-default-400 max-w-60">
-                    {t("notifications.emptyDesc", "Te avisaremos cuando haya actividad o sincronizaciones.")}
-                  </p>
-                </>
-              )}
-            </div>
-          </ScrollShadow>
-        ) : (
-          <VirtualizedNotificationList
-            items={regularItems}
-            onRead={(id) => void markRead(id)}
-            onDismiss={(id) => void dismiss(id)}
-            resetKey={showUnreadOnly}
-          />
-        )}
-      </PopoverContent>
+          )}
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 }

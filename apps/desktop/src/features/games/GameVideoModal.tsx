@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { initHls, isHlsUrl } from "@utils/hls";
 import type { HlsType } from "@utils/hls";
-import { Button, Modal, ModalContent } from "@heroui/react";
+import { Button, Modal } from "@heroui/react";
 import { X } from "lucide-react";
 import { useAppVisibility } from "@hooks/useAppVisibility";
 import { VideoQualitySelector } from "@/components/video/VideoQualitySelector";
@@ -139,51 +139,45 @@ export function GameVideoModal({ isOpen, onClose, videoUrl }: GameVideoModalProp
   if (!videoUrl?.trim()) return null;
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      placement="center"
-      size="5xl"
-      classNames={{
-        base: "max-w-[95vw] w-full",
-        wrapper: "items-center",
-      }}>
-      <ModalContent className="bg-black/95 p-0 overflow-hidden">
-        <div className="relative flex items-center justify-center bg-black min-h-[60vh] aspect-video max-h-[92vh] w-full">
-          <video
-            ref={videoRef}
-            src={useHls ? undefined : videoUrl}
-            className="max-h-[92vh] w-full object-contain cursor-pointer"
-            muted
-            loop
-            playsInline
-            controls
-            controlsList="nofullscreen"
-            preload="auto"
-            onClick={handleVideoClick}
-          />
-          <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
-            {qualities.length > 0 && (
-              <VideoQualitySelector
-                qualities={qualities}
-                currentQuality={currentQuality}
-                onSelectQuality={selectQuality}
-                placement="bottom-end"
-                buttonSize="md"
-              />
-            )}
-            <Button
-              isIconOnly
-              size="sm"
-              variant="flat"
-              className="min-w-9 w-9 h-9 rounded-lg bg-black/60 text-white backdrop-blur-sm hover:bg-black/80"
-              aria-label="Cerrar"
-              onPress={onClose}>
-              <X size={18} strokeWidth={2} />
-            </Button>
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()} variant="blur">
+      <Modal.Container placement="center" size="cover">
+        <Modal.Dialog className="max-w-[95vw] w-full bg-black/95 p-0 overflow-hidden">
+          <div className="relative flex items-center justify-center bg-black min-h-[60vh] aspect-video max-h-[92vh] w-full">
+            <video
+              ref={videoRef}
+              src={useHls ? undefined : videoUrl}
+              className="max-h-[92vh] w-full object-contain cursor-pointer"
+              muted
+              loop
+              playsInline
+              controls
+              controlsList="nofullscreen"
+              preload="auto"
+              onClick={handleVideoClick}
+            />
+            <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
+              {qualities.length > 0 && (
+                <VideoQualitySelector
+                  qualities={qualities}
+                  currentQuality={currentQuality}
+                  onSelectQuality={selectQuality}
+                  placement="bottom-end"
+                  buttonSize="md"
+                />
+              )}
+              <Button
+                isIconOnly
+                size="sm"
+                variant="tertiary"
+                className="min-w-9 w-9 h-9 rounded-lg bg-black/60 text-white backdrop-blur-sm hover:bg-black/80"
+                aria-label="Cerrar"
+                onPress={onClose}>
+                <X size={18} strokeWidth={2} />
+              </Button>
+            </div>
           </div>
-        </div>
-      </ModalContent>
-    </Modal>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

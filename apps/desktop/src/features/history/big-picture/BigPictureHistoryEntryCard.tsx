@@ -1,4 +1,4 @@
-import { Card, CardBody, Chip } from "@heroui/react";
+import { Card, Chip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import type { OperationLogEntry } from "@services/tauri";
 import { formatGameDisplayName } from "@utils/gameImage";
@@ -15,10 +15,17 @@ interface BigPictureHistoryEntryCardProps {
   entry: OperationLogEntry;
 }
 
+function toV3ChipColor(color: string): "default" | "accent" | "success" | "warning" | "danger" {
+  if (color === "primary") return "accent";
+  if (color === "secondary") return "default";
+  if (color === "accent" || color === "success" || color === "warning" || color === "danger") return color;
+  return "default";
+}
+
 export function BigPictureHistoryEntryCard({ entry }: BigPictureHistoryEntryCardProps) {
   const { t } = useTranslation();
   const Icon = OPERATION_LOG_KIND_ICON[entry.kind];
-  const chipColor = OPERATION_LOG_KIND_CHIP_COLOR[entry.kind];
+  const chipColor = toV3ChipColor(OPERATION_LOG_KIND_CHIP_COLOR[entry.kind]);
   const hasErrors = entry.errCount > 0;
   const relative = formatOperationLogRelativeTime(entry.timestamp);
   const displayName = formatGameDisplayName(entry.gameId);
@@ -30,7 +37,7 @@ export function BigPictureHistoryEntryCard({ entry }: BigPictureHistoryEntryCard
           ? "border-white/20 bg-zinc-900/80 shadow-lg backdrop-blur-md ring-1 ring-white/10"
           : "border-white/10 bg-zinc-900/60 shadow-lg backdrop-blur-md ring-1 ring-white/5"
       }`}>
-      <CardBody className="flex flex-col gap-3 p-4 sm:p-5">
+      <Card.Content className="flex flex-col gap-3 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <PlayingGameThumbnail gameId={entry.gameId} size="lg" />
@@ -44,12 +51,8 @@ export function BigPictureHistoryEntryCard({ entry }: BigPictureHistoryEntryCard
                 )}
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-sm">
-                <Chip
-                  size="md"
-                  color={chipColor}
-                  variant="flat"
-                  startContent={<Icon size={16} className="ml-1" />}
-                  className="gap-1.5 font-medium">
+                <Chip size="md" color={chipColor} variant="soft" className="gap-1.5 font-medium">
+                  <Icon size={16} className="ml-1" />
                   {formatOperationLogKind(entry.kind)}
                 </Chip>
                 <span className="text-default-400">·</span>
@@ -59,7 +62,7 @@ export function BigPictureHistoryEntryCard({ entry }: BigPictureHistoryEntryCard
                 {hasErrors ? (
                   <>
                     <span className="text-default-400">·</span>
-                    <Chip size="md" color="danger" variant="flat" className="font-semibold">
+                    <Chip size="md" color="danger" variant="soft" className="font-semibold">
                       {t("history.entry.errors", { count: entry.errCount })}
                     </Chip>
                   </>
@@ -72,7 +75,7 @@ export function BigPictureHistoryEntryCard({ entry }: BigPictureHistoryEntryCard
             <span className="text-xs text-default-400 font-mono">{formatOperationLogTimestamp(entry.timestamp)}</span>
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

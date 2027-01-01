@@ -21,7 +21,7 @@ export function ConnectionStatusIndicator({ status }: ConnectionStatusIndicatorP
       case "connecting":
         return {
           color: "default" as const,
-          icon: <Spinner size="sm" color="primary" />,
+          icon: <Spinner size="sm" color="accent" />,
           text: t("common.connection.connecting"),
         };
       case "error":

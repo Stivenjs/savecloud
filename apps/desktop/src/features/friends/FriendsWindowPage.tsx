@@ -42,7 +42,6 @@ export function FriendsWindowPage() {
           onRemoveMember={handleRemoveMember}
           onCancelMemberDeletion={handleCancelMemberDeletion}
           onLeaveMembership={handleLeaveMembership}
-          draggable={false}
           showCloseButton={false}
         />
       </div>

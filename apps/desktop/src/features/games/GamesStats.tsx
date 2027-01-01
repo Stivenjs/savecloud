@@ -1,19 +1,4 @@
-import {
-  Button,
-  Card,
-  CardBody,
-  Code,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Spinner,
-  useDisclosure,
-} from "@heroui/react";
+import { Button, Card, Modal, Popover, Spinner, useOverlayState } from "@heroui/react";
 import { Cloud, CloudOff, Gamepad2, HardDrive, Info, Clock } from "lucide-react";
 import { formatGameDisplayName } from "@utils/gameImage";
 import { formatLastSync, formatPlaytime, formatSize } from "@utils/format";
@@ -59,7 +44,7 @@ export function GamesStats({
   const showCloudSection = hasSyncConfig;
   const hasCloudGames = cloudGames.length > 0;
   const useModal = cloudGames.length > 8;
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { isOpen, open: onOpen, setOpen: setIsOpen, close: onClose } = useOverlayState();
 
   // Contenido compartido para el detalle de la nube (Popover o Modal)
   const cloudDetailContent = (
@@ -75,19 +60,18 @@ export function GamesStats({
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <Code size="sm" className="max-w-50 truncate text-[10px]">
+              <code className="max-w-50 truncate rounded bg-default-200/70 px-1.5 py-0.5 font-mono text-[10px]">
                 {g.gameId}
-              </Code>
+              </code>
               {onRestoreFromCloud &&
                 (inLibrary ? (
                   <span className="text-xs text-default-400">{t("library.gamesStats.alreadyInLibrary")}</span>
                 ) : (
                   <Button
                     size="sm"
-                    variant="flat"
-                    color="primary"
+                    variant="secondary"
                     className="h-7 text-xs"
-                    title={t("library.gamesStats.bringToDeviceTooltip")}
+                    aria-label={t("library.gamesStats.bringToDeviceTooltip")}
                     onPress={() => onRestoreFromCloud(g.gameId)}>
                     {t("library.gamesStats.bringToDeviceButton")}
                   </Button>
@@ -106,7 +90,7 @@ export function GamesStats({
         className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${showCloudSection ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         {/* CARD: Juegos Locales */}
         <Card className="border border-default-200 shadow-sm">
-          <CardBody className="flex flex-row items-center gap-4 py-5">
+          <Card.Content className="flex flex-row items-center gap-4 py-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <Gamepad2 size={24} className="text-primary" />
             </div>
@@ -114,12 +98,12 @@ export function GamesStats({
               <p className="text-sm text-default-500">{t("library.gamesStats.localGamesCard")}</p>
               <p className="text-2xl font-semibold text-foreground">{gamesCount}</p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
 
         {/* CARD: Tiempo Total  */}
         <Card className="border border-default-200 shadow-sm">
-          <CardBody className="flex flex-row items-center gap-4 py-5">
+          <Card.Content className="flex flex-row items-center gap-4 py-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-warning/10">
               {playtimeLoading ? <Spinner size="sm" color="warning" /> : <Clock size={24} className="text-warning" />}
             </div>
@@ -129,15 +113,15 @@ export function GamesStats({
                 {playtimeLoading ? "..." : formatPlaytime(totalPlaytimeSeconds)}
               </p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
 
         {/* CARD: Última Sincronización */}
         <Card className="border border-default-200 shadow-sm">
-          <CardBody className="flex flex-row items-center gap-4 py-5">
+          <Card.Content className="flex flex-row items-center gap-4 py-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-default-100">
               {lastSyncLoading ? (
-                <Spinner size="sm" color="primary" />
+                <Spinner size="sm" color="accent" />
               ) : lastSyncAt ? (
                 <Cloud size={24} className="text-primary" />
               ) : (
@@ -157,16 +141,16 @@ export function GamesStats({
                 <p className="truncate text-xs text-default-400">{formatGameDisplayName(lastSyncGameId)}</p>
               )}
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
 
         {/* CARD: Espacio en la Nube */}
         {showCloudSection && (
           <Card className="border border-default-200 shadow-sm">
-            <CardBody className="flex flex-row items-center gap-4 py-5">
+            <Card.Content className="flex flex-row items-center gap-4 py-5">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10">
                 {lastSyncLoading ? (
-                  <Spinner size="sm" color="secondary" />
+                  <Spinner size="sm" color="accent" />
                 ) : (
                   <HardDrive size={24} className="text-secondary" />
                 )}
@@ -192,58 +176,66 @@ export function GamesStats({
                     <Button
                       isIconOnly
                       size="sm"
-                      variant="light"
+                      variant="ghost"
                       onPress={onOpen}
                       className="text-default-400 hover:text-foreground">
                       <Info size={18} />
                     </Button>
                   ) : (
-                    <Popover placement="bottom-end" showArrow>
-                      <PopoverTrigger>
-                        <Button isIconOnly size="sm" variant="light" className="text-default-400 hover:text-foreground">
+                    <Popover>
+                      <Popover.Trigger>
+                        <Button isIconOnly size="sm" variant="ghost" className="text-default-400 hover:text-foreground">
                           <Info size={18} />
                         </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-80 p-0">
-                        <div className="border-b border-default-200 px-4 py-3">
-                          <p className="text-sm font-medium text-foreground">
-                            {t("library.gamesStats.cloudDetailTitle")}
-                          </p>
-                        </div>
-                        <div className="max-h-72 overflow-y-auto p-3">{cloudDetailContent}</div>
-                      </PopoverContent>
+                      </Popover.Trigger>
+                      <Popover.Content placement="bottom end" className="w-80 p-0">
+                        <Popover.Dialog className="p-0">
+                          <Popover.Arrow />
+                          <div className="border-b border-default-200 px-4 py-3">
+                            <p className="text-sm font-medium text-foreground">
+                              {t("library.gamesStats.cloudDetailTitle")}
+                            </p>
+                          </div>
+                          <div className="max-h-72 overflow-y-auto p-3">{cloudDetailContent}</div>
+                        </Popover.Dialog>
+                      </Popover.Content>
                     </Popover>
                   )}
                 </div>
               )}
-            </CardBody>
+            </Card.Content>
           </Card>
         )}
       </div>
 
       {/* Modal para cuando hay muchos juegos en la nube */}
       {useModal && (
-        <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="2xl" scrollBehavior="inside" backdrop="blur">
-          <ModalContent>
-            <ModalHeader className="flex flex-col gap-1">
-              <p className="text-lg font-medium">{t("library.gamesStats.cloudGamesModalTitle")}</p>
-              <p className="text-xs font-normal text-default-500">
-                {t("library.gamesStats.totalFilesAndWeight", {
-                  count: cloudGames.reduce((acc, curr) => acc + curr.fileCount, 0 as number),
-                  size: formatSize(totalCloudSize),
-                })}
-              </p>
-            </ModalHeader>
-            <ModalBody>
-              <div className="pb-4">{cloudDetailContent}</div>
-            </ModalBody>
-            <ModalFooter>
-              <Button variant="flat" onPress={() => onOpenChange()}>
-                {t("library.gamesStats.close")}
-              </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+        <Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
+          <Modal.Container placement="center" size="lg" scroll="inside">
+            <Modal.Dialog className="sm:max-w-2xl">
+              <Modal.CloseTrigger />
+              <Modal.Header className="flex flex-col gap-1">
+                <Modal.Heading className="text-lg font-medium">
+                  {t("library.gamesStats.cloudGamesModalTitle")}
+                </Modal.Heading>
+                <p className="text-xs font-normal text-default-500">
+                  {t("library.gamesStats.totalFilesAndWeight", {
+                    count: cloudGames.reduce((acc, curr) => acc + curr.fileCount, 0 as number),
+                    size: formatSize(totalCloudSize),
+                  })}
+                </p>
+              </Modal.Header>
+              <Modal.Body>
+                <div className="pb-4">{cloudDetailContent}</div>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button variant="tertiary" onPress={onClose}>
+                  {t("library.gamesStats.close")}
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
       )}
     </div>
   );

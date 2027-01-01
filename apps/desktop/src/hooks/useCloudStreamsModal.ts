@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
-import { useDraggable } from "@heroui/react";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { sendCloudStreamSignal } from "@services/tauri";
 import { useRegisterGlobalBack } from "@hooks/useRegisterGlobalBack";
@@ -55,11 +54,8 @@ export function useCloudStreamsModal({ isOpen, onClose, modalRef }: UseCloudStre
 
   const sortedStreams = useMemo(() => [...streams].sort((a, b) => b.startedAt - a.startedAt), [streams]);
 
-  const { moveProps } = useDraggable({
-    targetRef: modalRef,
-    canOverflow: false,
-    isDisabled: !isOpen,
-  });
+  void modalRef;
+  const moveProps: Record<string, unknown> = {};
 
   useRegisterGlobalBack(() => {
     if (!isOpen) return false;

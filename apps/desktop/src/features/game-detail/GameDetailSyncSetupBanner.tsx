@@ -1,4 +1,4 @@
-import { Button, Card, CardBody } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
 import { CloudOff, Settings } from "lucide-react";
 import { openOrFocusSettingsWindow } from "@/windows/settingsWindow";
 
@@ -6,7 +6,7 @@ import { openOrFocusSettingsWindow } from "@/windows/settingsWindow";
 export function GameDetailSyncSetupBanner() {
   return (
     <Card className="border border-primary-200/50 bg-primary-50/30 dark:border-primary-500/20 dark:bg-primary-500/5">
-      <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card.Content className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-3">
           <CloudOff className="mt-0.5 shrink-0 text-primary" size={22} aria-hidden />
           <div>
@@ -19,16 +19,15 @@ export function GameDetailSyncSetupBanner() {
           </div>
         </div>
         <Button
-          color="primary"
-          variant="flat"
+          variant="secondary"
           className="shrink-0 self-start sm:self-auto"
-          startContent={<Settings size={18} />}
           onPress={() => {
             void openOrFocusSettingsWindow();
           }}>
+          <Settings size={18} />
           Ir a configuración
         </Button>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

@@ -17,7 +17,7 @@ export function PresenceStatusChip({ status, loading = false }: PresenceStatusCh
 
   if (status === "playing") {
     return (
-      <Chip size="sm" variant="flat" color="success">
+      <Chip size="sm" variant="soft" color="success">
         {t("friends.presence.playing")}
       </Chip>
     );
@@ -25,7 +25,7 @@ export function PresenceStatusChip({ status, loading = false }: PresenceStatusCh
 
   if (status === "online") {
     return (
-      <Chip size="sm" variant="flat" color="primary">
+      <Chip size="sm" variant="soft" color="accent">
         {t("friends.presence.online")}
       </Chip>
     );
@@ -33,14 +33,14 @@ export function PresenceStatusChip({ status, loading = false }: PresenceStatusCh
 
   if (status === "offline") {
     return (
-      <Chip size="sm" variant="flat" color="default">
+      <Chip size="sm" variant="soft" color="default">
         {t("friends.presence.noConnection")}
       </Chip>
     );
   }
 
   return (
-    <Chip size="sm" variant="flat" color="default">
+    <Chip size="sm" variant="soft" color="default">
       {t("friends.presence.unknown")}
     </Chip>
   );

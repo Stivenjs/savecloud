@@ -1,4 +1,4 @@
-import { Button, Modal, ModalBody, ModalContent, ModalHeader, Spinner } from "@heroui/react";
+import { Button, Modal, Spinner } from "@heroui/react";
 import { Eye, Radio, RadioTower, Square, Video, X } from "lucide-react";
 import { useCloudStreamsModal } from "@hooks/useCloudStreamsModal";
 import { StreamQualityControls } from "@features/friends/StreamQualityControls";
@@ -35,36 +35,29 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
   } = useCloudStreamsModal({ isOpen, onClose, modalRef });
 
   return (
-    <Modal
-      ref={modalRef}
+    <Modal.Backdrop
       isOpen={isOpen}
       onOpenChange={handleModalOpenChange}
+      variant="transparent"
       isDismissable
       isKeyboardDismissDisabled={false}
-      hideCloseButton
-      backdrop="transparent"
-      placement="center"
-      classNames={{
-        wrapper: "z-[9999]",
-        base: "flex h-[min(82dvh,760px)] w-[min(90vw,460px)] flex-col overflow-hidden rounded-[18px] border border-default-200/80 bg-background/65 shadow-2xl backdrop-blur-md",
-      }}>
-      <ModalContent>
-        {() => (
-          <div className="relative h-full">
+      className="z-[9999]">
+      <Modal.Container placement="center">
+        <Modal.Dialog className="flex h-[min(82dvh,760px)] w-[min(90vw,460px)] flex-col overflow-hidden rounded-[18px] border border-default-200/80 bg-background/65 p-0 shadow-2xl backdrop-blur-md">
+          <div className="relative flex h-full flex-col">
             <Button
               isIconOnly
               size="sm"
-              variant="light"
-              color="default"
+              variant="ghost"
               className="absolute right-2 top-2 z-20"
               aria-label={t("friends.cloudStreams.closeAria")}
               onPress={onClose}>
               <X className="h-4 w-4" />
             </Button>
 
-            <ModalHeader
+            <Modal.Header
               {...moveProps}
-              className="flex items-center justify-between gap-2 border-b border-default-200/70 pr-12">
+              className="flex flex-row items-center justify-between gap-2 border-b border-default-200/70 px-4 py-3 pr-12">
               <div className="flex items-center gap-2">
                 <Radio className="h-4 w-4 text-danger" />
                 <span className="text-sm font-semibold">{t("friends.cloudStreams.activeStreams")}</span>
@@ -74,38 +67,31 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
                   <>
                     <Button
                       size="sm"
-                      variant="flat"
-                      color="default"
-                      startContent={<Eye className="h-4 w-4" />}
+                      variant="secondary"
                       isDisabled={isLoading}
                       onPress={() => setPreviewEnabled((prev) => !prev)}>
+                      <Eye className="h-4 w-4" />
                       {previewEnabled ? t("friends.cloudStreams.hidePreview") : t("friends.cloudStreams.showPreview")}
                     </Button>
                     <Button
                       size="sm"
-                      variant="flat"
-                      color="danger"
-                      startContent={<Square className="h-4 w-4" />}
+                      variant="danger-soft"
                       isDisabled={isLoading}
                       onPress={() => handleStopStream(myStream.streamId)}>
+                      <Square className="h-4 w-4" />
                       {t("friends.cloudStreams.stop")}
                     </Button>
                   </>
                 ) : (
-                  <Button
-                    size="sm"
-                    variant="solid"
-                    color="primary"
-                    startContent={<RadioTower className="h-4 w-4" />}
-                    isDisabled={isLoading}
-                    onPress={handleStartStream}>
+                  <Button size="sm" variant="primary" isDisabled={isLoading} onPress={handleStartStream}>
+                    <RadioTower className="h-4 w-4" />
                     {t("friends.cloudStreams.start")}
                   </Button>
                 )}
               </div>
-            </ModalHeader>
+            </Modal.Header>
 
-            <ModalBody className="h-full overflow-y-auto px-3 py-3">
+            <Modal.Body className="flex-1 overflow-y-auto px-3 py-3">
               {!myStream ? (
                 <StreamQualityControls
                   resolution={selectedResolution}
@@ -124,7 +110,7 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
 
               {isLoading ? (
                 <div className="flex items-center gap-2 text-default-500">
-                  <Spinner size="sm" color="primary" />
+                  <Spinner size="sm" color="accent" />
                   <span className="text-sm">{t("friends.cloudStreams.processing")}</span>
                 </div>
               ) : null}
@@ -178,8 +164,8 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
                           ) : (
                             <Button
                               size="sm"
-                              variant="flat"
-                              color="primary"
+                              variant="secondary"
+                              className="bg-accent/15 text-accent"
                               isDisabled={stream.viewerCount >= stream.maxViewers}
                               onPress={() => handleJoinStream(stream.streamId, stream.hostUserId)}>
                               {stream.viewerCount >= stream.maxViewers
@@ -193,10 +179,10 @@ export function CloudStreamsModal({ isOpen, onClose, modalRef }: CloudStreamsMod
                   })}
                 </div>
               )}
-            </ModalBody>
+            </Modal.Body>
           </div>
-        )}
-      </ModalContent>
-    </Modal>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

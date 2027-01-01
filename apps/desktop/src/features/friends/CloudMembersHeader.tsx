@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Button, Input, Tooltip } from "@heroui/react";
+import { Button, CloseButton, InputGroup, Spinner, TextField, Tooltip } from "@heroui/react";
 import { Cloud, RefreshCcw, Search, SquareArrowOutUpRight, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +10,6 @@ interface CloudMembersHeaderProps {
   onClose: () => void;
   searchValue: string;
   onSearchChange: (value: string) => void;
-  moveProps?: Record<string, any>;
   onDetachToWindow?: () => void;
   showCloseButton?: boolean;
 }
@@ -21,7 +20,6 @@ export function CloudMembersHeader({
   onClose,
   searchValue,
   onSearchChange,
-  moveProps = {},
   onDetachToWindow,
   showCloseButton = true,
 }: CloudMembersHeaderProps) {
@@ -50,9 +48,7 @@ export function CloudMembersHeader({
   return (
     <div className="flex w-full flex-col gap-2 border-b border-default-200/80 px-3 py-2.5">
       {/* Fila principal: icon + title + actions */}
-      <div
-        {...moveProps}
-        className="flex cursor-grab items-center justify-between gap-2 touch-none active:cursor-grabbing">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-default-100/75 text-default-700">
             <Cloud size={16} />
@@ -63,51 +59,46 @@ export function CloudMembersHeader({
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <Tooltip
-            content={isSearchOpen ? t("friends.cloudMembers.hideSearch") : t("friends.cloudMembers.search")}
-            placement="bottom">
-            <Button
-              isIconOnly
-              size="sm"
-              variant="light"
-              onPointerDown={(event) => event.preventDefault()}
-              onPointerDownCapture={(event) => event.stopPropagation()}
-              onPress={handleToggleSearch}>
-              <Search className="h-4 w-4" />
-            </Button>
+          <Tooltip>
+            <Tooltip.Trigger>
+              <Button isIconOnly size="sm" variant="ghost" onPress={handleToggleSearch}>
+                <Search className="h-4 w-4" />
+              </Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content placement="bottom">
+              {isSearchOpen ? t("friends.cloudMembers.hideSearch") : t("friends.cloudMembers.search")}
+            </Tooltip.Content>
           </Tooltip>
-          <Tooltip content={t("friends.cloudMembers.refresh")} placement="bottom">
-            <Button
-              isIconOnly
-              size="sm"
-              variant="light"
-              isLoading={isRefreshing}
-              isDisabled={isRefreshing}
-              onPointerDownCapture={(event) => event.stopPropagation()}
-              onPress={async () => await onRefresh()}>
-              {!isRefreshing && <RefreshCcw className="h-4 w-4" />}
-            </Button>
-          </Tooltip>
-          {onDetachToWindow ? (
-            <Tooltip content={t("friends.cloudMembers.detach")} placement="bottom">
+          <Tooltip>
+            <Tooltip.Trigger>
               <Button
                 isIconOnly
                 size="sm"
-                variant="light"
-                onPointerDownCapture={(event) => event.stopPropagation()}
-                onPress={onDetachToWindow}>
-                <SquareArrowOutUpRight className="h-4 w-4" />
+                variant="ghost"
+                isPending={isRefreshing}
+                isDisabled={isRefreshing}
+                onPress={async () => await onRefresh()}>
+                {isRefreshing ? <Spinner size="sm" color="current" /> : <RefreshCcw className="h-4 w-4" />}
               </Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content placement="bottom">{t("friends.cloudMembers.refresh")}</Tooltip.Content>
+          </Tooltip>
+          {onDetachToWindow ? (
+            <Tooltip>
+              <Tooltip.Trigger>
+                <Button isIconOnly size="sm" variant="ghost" onPress={onDetachToWindow}>
+                  <SquareArrowOutUpRight className="h-4 w-4" />
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content placement="bottom">{t("friends.cloudMembers.detach")}</Tooltip.Content>
             </Tooltip>
           ) : null}
           {showCloseButton ? (
             <Button
               isIconOnly
               size="sm"
-              variant="light"
-              color="danger"
+              variant="danger-soft"
               aria-label={t("friends.cloudMembers.close")}
-              onPointerDownCapture={(event) => event.stopPropagation()}
               onPress={onClose}>
               <X className="h-4 w-4" />
             </Button>
@@ -119,28 +110,35 @@ export function CloudMembersHeader({
         layout
         initial={false}
         animate={{
-          height: isSearchOpen ? 40 : 0,
+          height: isSearchOpen ? 44 : 0,
           opacity: isSearchOpen ? 1 : 0,
           y: isSearchOpen ? 0 : -4,
         }}
         transition={{ type: "spring", stiffness: 320, damping: 30 }}
         className="origin-top overflow-hidden">
-        <Input
-          ref={inputRef}
-          isClearable
-          size="sm"
-          radius="md"
-          placeholder={t("friends.cloudMembers.searchPlaceholder")}
-          startContent={<Search className="h-4 w-4 text-default-400" />}
-          value={searchValue}
-          onValueChange={onSearchChange}
-          onPointerDownCapture={(event) => event.stopPropagation()}
-          classNames={{
-            input: "text-sm",
-            inputWrapper: "h-8",
-          }}
-          style={{ pointerEvents: isSearchOpen ? "auto" : "none" }}
-        />
+        <div className="p-1">
+          <TextField
+            value={searchValue}
+            onChange={onSearchChange}
+            aria-label={t("friends.cloudMembers.searchPlaceholder")}
+            style={{ pointerEvents: isSearchOpen ? "auto" : "none" }}>
+            <InputGroup className="h-8 rounded-lg">
+              <InputGroup.Prefix>
+                <Search className="h-4 w-4 text-default-400" />
+              </InputGroup.Prefix>
+              <InputGroup.Input
+                ref={inputRef}
+                placeholder={t("friends.cloudMembers.searchPlaceholder")}
+                className="text-sm"
+              />
+              {searchValue ? (
+                <InputGroup.Suffix>
+                  <CloseButton onPress={() => onSearchChange("")} />
+                </InputGroup.Suffix>
+              ) : null}
+            </InputGroup>
+          </TextField>
+        </div>
       </motion.div>
     </div>
   );

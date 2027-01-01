@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Chip, Input, Spinner } from "@heroui/react";
+import { Button, Chip, Description, Input, InputGroup, Label, Spinner, TextField } from "@heroui/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CloudUpload, Download, FileUp, FolderOpen, Link, Magnet, RefreshCw, Trash2 } from "lucide-react";
@@ -169,21 +169,21 @@ export function GameDrawerTorrentTab({
           {t("library.gameDrawerTorrent.downloadPathTitle")}
         </p>
         <div className="flex gap-2">
-          <Input
-            label={t("library.gameDrawerTorrent.downloadFolderLabel")}
-            placeholder={effectiveSavePath || t("library.gameDrawerTorrent.downloadFolderPlaceholder")}
-            value={torrentDownloadPath}
-            isReadOnly
-            variant="bordered"
-            classNames={{ input: "cursor-pointer" }}
-            onClick={handleSelectDownloadPath}
-            description={
-              !torrentDownloadPath && effectiveSavePath ? t("library.gameDrawerTorrent.defaultSavePathHint") : undefined
-            }
-          />
+          <TextField value={torrentDownloadPath} isReadOnly className="flex-1">
+            <Label>{t("library.gameDrawerTorrent.downloadFolderLabel")}</Label>
+            <Input
+              placeholder={effectiveSavePath || t("library.gameDrawerTorrent.downloadFolderPlaceholder")}
+              variant="secondary"
+              className="cursor-pointer"
+              onClick={handleSelectDownloadPath}
+            />
+            {!torrentDownloadPath && effectiveSavePath && (
+              <Description>{t("library.gameDrawerTorrent.defaultSavePathHint")}</Description>
+            )}
+          </TextField>
           <Button
             isIconOnly
-            variant="flat"
+            variant="tertiary"
             aria-label={t("library.gameDrawerTorrent.selectFolder")}
             onPress={handleSelectDownloadPath}>
             <FolderOpen size={18} />
@@ -196,22 +196,18 @@ export function GameDrawerTorrentTab({
           <Magnet size={14} className="text-default-400" />
           {t("library.gameDrawerTorrent.magnetLinkTitle")}
         </p>
-        <Input
-          label={t("library.gameDrawerTorrent.magnetLinkLabel")}
-          placeholder={t("library.gameDrawerTorrent.magnetLinkPlaceholder")}
-          value={form.magnetLink}
-          onValueChange={(v) => setField("magnetLink", v)}
-          variant="bordered"
-          startContent={<Link size={16} className="text-default-400" />}
-        />
+        <TextField value={form.magnetLink} onChange={(v) => setField("magnetLink", v)}>
+          <Label>{t("library.gameDrawerTorrent.magnetLinkLabel")}</Label>
+          <InputGroup variant="secondary">
+            <InputGroup.Prefix>
+              <Link size={16} className="text-default-400" />
+            </InputGroup.Prefix>
+            <InputGroup.Input placeholder={t("library.gameDrawerTorrent.magnetLinkPlaceholder")} />
+          </InputGroup>
+        </TextField>
         {form.magnetLink.trim() && effectiveDownloadPath && (
-          <Button
-            size="sm"
-            color="secondary"
-            variant="flat"
-            startContent={<Download size={14} />}
-            onPress={handleStartMagnet}
-            isLoading={startingMagnet}>
+          <Button size="sm" variant="secondary" onPress={handleStartMagnet} isPending={startingMagnet}>
+            {startingMagnet ? <Spinner size="sm" color="current" /> : <Download size={14} />}
             {t("library.gameDrawerTorrent.startMagnetDownload")}
           </Button>
         )}
@@ -223,18 +219,21 @@ export function GameDrawerTorrentTab({
           {t("library.gameDrawerTorrent.localTorrentTitle")}
         </p>
         <div className="flex gap-2">
-          <Input
-            label={t("library.gameDrawerTorrent.torrentFileLabel")}
-            placeholder={t("library.gameDrawerTorrent.torrentFilePlaceholder")}
+          <TextField
             value={localTorrentPath ? (localTorrentPath.split(/[\\/]/).pop() ?? "") : ""}
             isReadOnly
-            variant="bordered"
-            classNames={{ input: "cursor-pointer" }}
-            onClick={handleSelectTorrentFile}
-          />
+            className="flex-1">
+            <Label>{t("library.gameDrawerTorrent.torrentFileLabel")}</Label>
+            <Input
+              placeholder={t("library.gameDrawerTorrent.torrentFilePlaceholder")}
+              variant="secondary"
+              className="cursor-pointer"
+              onClick={handleSelectTorrentFile}
+            />
+          </TextField>
           <Button
             isIconOnly
-            variant="flat"
+            variant="tertiary"
             aria-label={t("library.gameDrawerTorrent.selectTorrent")}
             onPress={handleSelectTorrentFile}>
             <FileUp size={18} />
@@ -243,24 +242,14 @@ export function GameDrawerTorrentTab({
         {localTorrentPath && (
           <div className="flex gap-2">
             {effectiveDownloadPath && (
-              <Button
-                size="sm"
-                color="secondary"
-                variant="flat"
-                startContent={<Download size={14} />}
-                onPress={handleStartFile}
-                isLoading={startingFile}>
+              <Button size="sm" variant="secondary" onPress={handleStartFile} isPending={startingFile}>
+                {startingFile ? <Spinner size="sm" color="current" /> : <Download size={14} />}
                 {t("library.gameDrawerTorrent.downloadContent")}
               </Button>
             )}
             {effectiveGameId && (
-              <Button
-                size="sm"
-                color="primary"
-                variant="flat"
-                startContent={<CloudUpload size={14} />}
-                onPress={handleUploadToCloud}
-                isLoading={uploading}>
+              <Button size="sm" variant="secondary" onPress={handleUploadToCloud} isPending={uploading}>
+                {uploading ? <Spinner size="sm" color="current" /> : <CloudUpload size={14} />}
                 {t("library.gameDrawerTorrent.uploadToCloud")}
               </Button>
             )}
@@ -268,8 +257,7 @@ export function GameDrawerTorrentTab({
               <Button
                 isIconOnly
                 size="sm"
-                variant="light"
-                color="danger"
+                variant="danger-soft"
                 aria-label={t("library.gameDrawerTorrent.clearSelection")}
                 onPress={() => setLocalTorrentPath("")}>
                 <Trash2 size={14} />
@@ -289,7 +277,7 @@ export function GameDrawerTorrentTab({
             <Button
               isIconOnly
               size="sm"
-              variant="light"
+              variant="ghost"
               aria-label={t("library.gameDrawerTorrent.refresh")}
               onPress={() => refetchCloud()}>
               <RefreshCw size={14} />
@@ -313,7 +301,7 @@ export function GameDrawerTorrentTab({
                     <p className="truncate text-xs font-medium text-foreground">{torrent.filename}</p>
                     <div className="flex items-center gap-2 mt-0.5">
                       {torrent.size != null && (
-                        <Chip size="sm" variant="flat" className="h-4 text-[10px]">
+                        <Chip size="sm" variant="soft" className="h-4 text-[10px]">
                           {formatBytes(torrent.size)}
                         </Chip>
                       )}
@@ -325,23 +313,21 @@ export function GameDrawerTorrentTab({
                   <div className="flex gap-1.5">
                     <Button
                       size="sm"
-                      color="secondary"
-                      variant="flat"
-                      startContent={<Download size={14} />}
+                      variant="secondary"
                       onPress={() => handleDownloadFromCloud(torrent.key)}
-                      isLoading={downloadingKey === torrent.key}
+                      isPending={downloadingKey === torrent.key}
                       isDisabled={!effectiveDownloadPath}>
+                      {downloadingKey === torrent.key ? <Spinner size="sm" color="current" /> : <Download size={14} />}
                       {t("library.gameDrawerTorrent.download")}
                     </Button>
                     <Button
                       isIconOnly
                       size="sm"
-                      variant="light"
-                      color="danger"
+                      variant="danger-soft"
                       aria-label={t("library.gameDrawerTorrent.deleteCloudTorrent")}
                       onPress={() => handleDeleteFromCloud(torrent.key)}
-                      isLoading={deletingKey === torrent.key}>
-                      <Trash2 size={14} />
+                      isPending={deletingKey === torrent.key}>
+                      {deletingKey === torrent.key ? <Spinner size="sm" color="current" /> : <Trash2 size={14} />}
                     </Button>
                   </div>
                 </div>

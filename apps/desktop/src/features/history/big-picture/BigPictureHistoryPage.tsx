@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, CardBody, Spinner, Tab, Tabs } from "@heroui/react";
+import { Card, Spinner, Tabs } from "@heroui/react";
 import { History } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { listOperationHistory, type OperationLogEntry } from "@services/tauri";
@@ -54,43 +54,53 @@ export function BigPictureHistoryPage() {
         <Tabs
           selectedKey={filter}
           onSelectionChange={(k) => setFilter((k as HistoryFilter) ?? "all")}
-          variant="underlined"
-          size="lg"
-          classNames={{
-            tabList: "gap-6",
-            tab: "text-base md:text-lg font-semibold px-1 py-3",
-            cursor: "h-[3px]",
-          }}>
-          <Tab key="all" title={t("history.tabs.all")} />
-          <Tab key="upload" title={t("history.tabs.upload")} />
-          <Tab key="download" title={t("history.tabs.download")} />
-          <Tab key="copy_friend" title={t("history.tabs.copyFriend")} />
+          variant="secondary">
+          <Tabs.ListContainer>
+            <Tabs.List aria-label={t("history.title")} className="gap-6">
+              <Tabs.Tab id="all" className="text-base md:text-lg font-semibold px-1 py-3">
+                {t("history.tabs.all")}
+                <Tabs.Indicator className="h-[3px]" />
+              </Tabs.Tab>
+              <Tabs.Tab id="upload" className="text-base md:text-lg font-semibold px-1 py-3">
+                {t("history.tabs.upload")}
+                <Tabs.Indicator className="h-[3px]" />
+              </Tabs.Tab>
+              <Tabs.Tab id="download" className="text-base md:text-lg font-semibold px-1 py-3">
+                {t("history.tabs.download")}
+                <Tabs.Indicator className="h-[3px]" />
+              </Tabs.Tab>
+              <Tabs.Tab id="copy_friend" className="text-base md:text-lg font-semibold px-1 py-3">
+                {t("history.tabs.copyFriend")}
+                <Tabs.Indicator className="h-[3px]" />
+              </Tabs.Tab>
+            </Tabs.List>
+          </Tabs.ListContainer>
         </Tabs>
       ) : null}
 
       {isLoading ? (
         <div className="flex min-h-[20vh] flex-col items-center justify-center gap-4">
-          <Spinner size="lg" color="primary" />
+          <Spinner size="lg" color="accent" />
           <p className="text-base text-default-500">{t("history.loading")}</p>
         </div>
       ) : null}
 
       {error && !isLoading ? (
         <Card>
-          <CardBody>
+          <Card.Content>
             <p className="text-base text-danger">
               {t("history.error")}: {getUnknownErrorMessage(error, t("history.unknownError"))}
             </p>
-          </CardBody>
+          </Card.Content>
         </Card>
       ) : null}
 
       {!isLoading && !error && entries.length === 0 && allEntries.length === 0 ? (
         <Card>
-          <CardBody className="flex flex-col items-center gap-4 py-12 text-center">
+          <Card.Content className="flex flex-col items-center gap-4 py-12 text-center">
             <History size={48} className="text-default-400" />
             <p className="text-base text-default-500">{t("history.emptyDetailed")}</p>
-          </CardBody>
+          </Card.Content>
         </Card>
       ) : null}
 
@@ -118,7 +128,9 @@ export function BigPictureHistoryPage() {
 
       {!isLoading && !error && allEntries.length > 0 && entries.length === 0 ? (
         <Card>
-          <CardBody className="py-10 text-center text-base text-default-500">{t("history.emptyFilter")}</CardBody>
+          <Card.Content className="py-10 text-center text-base text-default-500">
+            {t("history.emptyFilter")}
+          </Card.Content>
         </Card>
       ) : null}
     </div>

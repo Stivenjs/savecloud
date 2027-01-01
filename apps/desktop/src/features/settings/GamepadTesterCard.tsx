@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Button, Card, CardBody, Select, SelectItem } from "@heroui/react";
+import { Button, Card, Label, ListBox, Select, Spinner } from "@heroui/react";
 import { Gamepad2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { GamepadDiagram } from "@/features/settings/GamepadDiagram";
@@ -83,20 +83,20 @@ export function GamepadTesterCard() {
   if (!isDesktop) {
     return (
       <Card>
-        <CardBody className="gap-3">
+        <Card.Content className="gap-3">
           <div className="flex items-center gap-2">
             <Gamepad2 size={20} className="text-default-500" />
             <h2 className="text-base font-semibold text-foreground">{t("settings.gamepadTester.title")}</h2>
           </div>
           <p className="text-sm text-default-500">{t("settings.gamepadTester.desktopOnlyDesc")}</p>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
 
   return (
     <Card>
-      <CardBody className="gap-4">
+      <Card.Content className="gap-4">
         <div className="flex items-center gap-2">
           <Gamepad2 size={20} className="text-default-500" />
           <h2 className="text-base font-semibold text-foreground">{t("settings.gamepadTester.title")}</h2>
@@ -121,36 +121,42 @@ export function GamepadTesterCard() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-4">
           {gamepads.length > 0 && (
             <Select
-              label={t("settings.gamepadTester.selectLabel")}
-              selectedKeys={selectedKey ? new Set([selectedKey]) : new Set()}
-              onSelectionChange={(keys) => {
-                const k = Array.from(keys)[0];
-                if (k != null) setSelectedId(Number(k));
+              value={selectedKey || null}
+              onChange={(key) => {
+                if (key != null) setSelectedId(Number(key));
               }}
               className="max-w-md w-full"
-              size="sm"
-              variant="bordered"
               aria-label={t("settings.gamepadTester.selectLabel")}>
-              {gamepads.map((g) => (
-                <SelectItem key={String(g.id)} textValue={g.name}>
-                  {g.name}
-                </SelectItem>
-              ))}
+              <Label>{t("settings.gamepadTester.selectLabel")}</Label>
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {gamepads.map((g) => (
+                    <ListBox.Item key={String(g.id)} id={String(g.id)} textValue={g.name}>
+                      {g.name}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
             </Select>
           )}
           <Button
             size="sm"
-            variant="flat"
-            isLoading={listRefreshing}
+            variant="tertiary"
+            isPending={listRefreshing}
             onPress={() => void refreshList({ showLoading: true })}
             aria-label={t("settings.gamepadTester.searchButton")}>
+            {listRefreshing && <Spinner size="sm" color="current" />}
             {t("settings.gamepadTester.searchButton")}
           </Button>
           {gamepads.length > 0 && (
             <Button
               size="sm"
-              variant="flat"
-              color="primary"
+              variant="secondary"
               isDisabled={selectedId == null || rumbleBusy}
               onPress={() => void triggerRumble()}
               aria-label={t("settings.gamepadTester.rumbleButton")}>
@@ -160,12 +166,12 @@ export function GamepadTesterCard() {
           {isWindowsDesktop ? (
             <Button
               size="sm"
-              color="secondary"
-              variant="flat"
-              isLoading={driverInstallBusy}
+              variant="secondary"
+              isPending={driverInstallBusy}
               isDisabled={driverInstallBusy}
               onPress={() => void installGamepadDriver()}
               aria-label={t("settings.gamepadTester.installDriversButton")}>
+              {driverInstallBusy && <Spinner size="sm" color="current" />}
               {t("settings.gamepadTester.installDriversButton")}
             </Button>
           ) : null}
@@ -180,11 +186,9 @@ export function GamepadTesterCard() {
                     {t("settings.gamepadTester.diagramViewTitle")}
                   </p>
                   <Select
-                    label={t("settings.gamepadTester.visualLayoutLabel")}
-                    selectedKeys={new Set([diagramLayoutChoice])}
-                    onSelectionChange={(keys) => {
-                      const raw = Array.from(keys)[0];
-                      const k = raw != null ? String(raw) : "";
+                    value={diagramLayoutChoice}
+                    onChange={(key) => {
+                      const k = key != null ? String(key) : "";
                       if (k === "auto") {
                         void setPreferredLayoutKind(null);
                         return;
@@ -194,14 +198,22 @@ export function GamepadTesterCard() {
                       }
                     }}
                     className="min-w-[min(100%,280px)] sm:max-w-xs"
-                    size="sm"
-                    variant="bordered"
                     aria-label={t("settings.gamepadTester.visualLayoutLabel")}>
-                    {DIAGRAM_LAYOUT_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.id} textValue={opt.label}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
+                    <Label>{t("settings.gamepadTester.visualLayoutLabel")}</Label>
+                    <Select.Trigger>
+                      <Select.Value />
+                      <Select.Indicator />
+                    </Select.Trigger>
+                    <Select.Popover>
+                      <ListBox>
+                        {DIAGRAM_LAYOUT_OPTIONS.map((opt) => (
+                          <ListBox.Item key={opt.id} id={opt.id} textValue={opt.label}>
+                            {opt.label}
+                            <ListBox.ItemIndicator />
+                          </ListBox.Item>
+                        ))}
+                      </ListBox>
+                    </Select.Popover>
                   </Select>
                 </div>
                 <p className="mb-3 text-center text-[11px] text-default-400 sm:text-left">
@@ -284,7 +296,7 @@ export function GamepadTesterCard() {
             )}
           </>
         ) : null}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

@@ -102,27 +102,35 @@ export function TorrentProgressBar({ progress }: TorrentProgressBarProps) {
                 |
               </span>
               <span className="flex shrink-0 gap-1 pointer-events-auto">
-                <Tooltip content={isPaused ? t("sync.resume") : t("sync.pauseTorrent")} placement="top">
-                  <button
-                    type="button"
-                    onClick={onTogglePause}
-                    disabled={toggling || !hasInfoHash}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-foreground hover:bg-default-200 transition-colors disabled:opacity-50"
-                    aria-label={isPaused ? t("sync.resumeTorrent") : t("sync.pauseTorrent")}
-                    onPointerDownCapture={(e) => e.stopPropagation()}>
-                    {isPaused ? <Play size={14} /> : <Pause size={14} />}
-                  </button>
+                <Tooltip>
+                  <Tooltip.Trigger>
+                    <button
+                      type="button"
+                      onClick={onTogglePause}
+                      disabled={toggling || !hasInfoHash}
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-foreground hover:bg-default-200 transition-colors disabled:opacity-50"
+                      aria-label={isPaused ? t("sync.resumeTorrent") : t("sync.pauseTorrent")}
+                      onPointerDownCapture={(e) => e.stopPropagation()}>
+                      {isPaused ? <Play size={14} /> : <Pause size={14} />}
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content placement="top">
+                    {isPaused ? t("sync.resume") : t("sync.pauseTorrent")}
+                  </Tooltip.Content>
                 </Tooltip>
-                <Tooltip content={t("sync.cancelTorrent")} placement="top">
-                  <button
-                    type="button"
-                    onClick={onCancel}
-                    disabled={!hasInfoHash}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
-                    aria-label={t("sync.cancelTorrent")}
-                    onPointerDownCapture={(e) => e.stopPropagation()}>
-                    <X size={14} />
-                  </button>
+                <Tooltip>
+                  <Tooltip.Trigger>
+                    <button
+                      type="button"
+                      onClick={onCancel}
+                      disabled={!hasInfoHash}
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
+                      aria-label={t("sync.cancelTorrent")}
+                      onPointerDownCapture={(e) => e.stopPropagation()}>
+                      <X size={14} />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content placement="top">{t("sync.cancelTorrent")}</Tooltip.Content>
                 </Tooltip>
               </span>
             </>

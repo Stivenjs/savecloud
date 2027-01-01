@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, Skeleton } from "@heroui/react";
+import { Button, Card, Skeleton } from "@heroui/react";
 import { AlertCircle, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getUnknownErrorMessage } from "@utils/errorMessage";
@@ -20,7 +20,7 @@ export function EmulatorCatalogError({ error, onRetry }: EmulatorCatalogErrorPro
           {t("settings.emulators.statusError")}: {getUnknownErrorMessage(error)}
         </span>
       </p>
-      <Button size="sm" variant="flat" color="warning" onPress={onRetry}>
+      <Button size="sm" variant="secondary" className="bg-warning/15 text-warning" onPress={onRetry}>
         {t("settings.emulators.retry")}
       </Button>
     </div>
@@ -47,12 +47,12 @@ export function EmulatorCatalogSkeleton() {
       {[0, 1].map((item) => (
         <Card key={item} className="overflow-hidden border border-default-200/70 dark:border-default-100/15">
           <Skeleton className="h-36 w-full rounded-none sm:h-40" />
-          <CardBody className="space-y-4 p-4 sm:p-5">
+          <Card.Content className="space-y-4 p-4 sm:p-5">
             <Skeleton className="h-5 w-36 rounded-md" />
             <Skeleton className="h-3 w-full rounded-md" />
             <Skeleton className="h-3 w-2/3 rounded-md" />
             <Skeleton className="h-8 w-32 rounded-lg" />
-          </CardBody>
+          </Card.Content>
         </Card>
       ))}
     </div>
