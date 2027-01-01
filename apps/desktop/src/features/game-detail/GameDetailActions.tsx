@@ -1,5 +1,5 @@
 import { Button, Dropdown, Spinner, Tooltip } from "@heroui/react";
-import { Download, Ellipsis, Film, Gamepad2, Network, Play } from "lucide-react";
+import { DotsThree, DownloadSimple, FilmStrip, GameController, Graph, Play } from "@phosphor-icons/react";
 import type { ConfiguredGame } from "@app-types/config";
 import type { GameActionsMenuModelProps } from "@features/games/game-actions";
 import { GameActionsDropdownMenu } from "@features/games/game-actions";
@@ -42,7 +42,7 @@ export function GameDetailActions({
     if (!canPlay && onInstall) {
       return {
         label: t("library.detail.install", "Instalar"),
-        icon: <Download size={20} />,
+        icon: <DownloadSimple size={20} weight="light" />,
         isLoading: false,
         variant: "primary" as const,
         extraClassName: "",
@@ -62,7 +62,7 @@ export function GameDetailActions({
     if (isGameRunning) {
       return {
         label: t("library.running"),
-        icon: <Gamepad2 size={20} />,
+        icon: <GameController size={20} weight="light" />,
         isLoading: false,
         variant: "secondary" as const,
         extraClassName: "bg-success/15 text-success",
@@ -71,7 +71,7 @@ export function GameDetailActions({
     }
     return {
       label: t("library.launch"),
-      icon: <Play size={20} />,
+      icon: <Play size={18} weight="fill" />,
       isLoading: false,
       variant: "primary" as const,
       extraClassName: "",
@@ -126,7 +126,7 @@ export function GameDetailActions({
                 size="sm"
                 className="text-default-500 hover:text-foreground"
                 onPress={() => menuProps.onOpenClips?.(game)}>
-                <Film size={17} strokeWidth={1.5} />
+                <FilmStrip size={19} weight="light" />
               </Button>
             </Tooltip.Trigger>
             <Tooltip.Content>{t("library.clips")}</Tooltip.Content>
@@ -142,7 +142,7 @@ export function GameDetailActions({
                 size="sm"
                 className="text-default-500 hover:text-foreground"
                 onPress={() => onOpenGraph(game)}>
-                <Network size={17} strokeWidth={1.5} />
+                <Graph size={19} weight="light" />
               </Button>
             </Tooltip.Trigger>
             <Tooltip.Content>{t("library.viewMap")}</Tooltip.Content>
@@ -153,7 +153,7 @@ export function GameDetailActions({
         {hasActions && (
           <Dropdown>
             <Button variant="ghost" isIconOnly size="sm" className="text-default-500 hover:text-foreground">
-              <Ellipsis size={18} strokeWidth={1.5} />
+              <DotsThree size={20} weight="bold" />
             </Button>
             <Dropdown.Popover placement="bottom end">
               <GameActionsDropdownMenu

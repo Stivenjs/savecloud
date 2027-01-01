@@ -142,7 +142,7 @@ export function GameInventorySettingsCard() {
   const canRegister = Boolean(selectedSteam && folderPath && sharing);
 
   return (
-    <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
+    <Card className="-default-200/70 dark:-default-100/15">
       <Card.Content className="gap-4 p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/10">

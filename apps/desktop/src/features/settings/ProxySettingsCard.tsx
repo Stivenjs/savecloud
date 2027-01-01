@@ -30,7 +30,7 @@ export function ProxySettingsCard({ proxyUrl, onProxyUrlChange, onSave, busy = f
   const isSaveDisabled = localBusy || busy;
 
   return (
-    <Card className="shadow-sm">
+    <Card>
       <Card.Content className="gap-5 p-5">
         {/* Header */}
         <div className="flex items-start gap-3">

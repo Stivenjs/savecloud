@@ -180,8 +180,8 @@ export function SteamCatalogFilters({
     return (
       <div
         className={cn(
-          "space-y-3 rounded-xl border border-default-200/80 bg-content1 p-4 dark:border-default-100/15",
-          consoleMode && "border-none bg-transparent p-1 shadow-none"
+          "space-y-3 rounded-2xl bg-content1 p-4 sc-elevated",
+          consoleMode && "bg-transparent p-1 shadow-none"
         )}>
         <Skeleton className="h-4 w-32 rounded-lg" />
         <Skeleton className="h-9 w-full rounded-lg" />
@@ -196,14 +196,10 @@ export function SteamCatalogFilters({
   return (
     <div
       className={cn(
-        "space-y-3 rounded-xl border border-default-200/80 bg-content1 p-3 shadow-sm dark:border-default-100/15",
-        consoleMode && "border-none bg-transparent p-1 shadow-none space-y-4"
+        "space-y-3 rounded-2xl bg-content1 p-3.5 sc-elevated",
+        consoleMode && "bg-transparent p-1 shadow-none space-y-4"
       )}>
-      <div
-        className={cn(
-          "flex items-center justify-between gap-2 pb-1 border-b border-default-200/60 dark:border-default-100/10",
-          consoleMode && "pb-2"
-        )}>
+      <div className={cn("flex items-center justify-between gap-2 pb-1.5", consoleMode && "pb-2")}>
         <p
           className={cn(
             "font-bold uppercase tracking-widest text-default-400",

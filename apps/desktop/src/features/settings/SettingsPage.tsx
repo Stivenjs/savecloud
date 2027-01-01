@@ -4,16 +4,16 @@ import { Tabs } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   AppWindow,
+  ArrowsClockwise,
   Bell,
-  Blocks,
   Cloud,
-  Download,
-  FlaskConical,
-  Gamepad2,
+  DownloadSimple,
+  Flask,
+  GameController,
   Monitor,
-  RefreshCw,
+  PuzzlePiece,
   User,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { AutostartCard } from "@features/settings/AutostartCard";
 import { BigPictureModeCard } from "@features/settings/BigPictureModeCard";
 import { ConfigSection } from "@features/settings/ConfigSection";
@@ -114,17 +114,17 @@ const SETTINGS_TABS: Array<{
   label: string;
   icon: ReactNode;
 }> = [
-  { key: "account", label: "Cuenta", icon: <User size={17} className="opacity-90" /> },
-  { key: "cloud", label: "Nube", icon: <Cloud size={17} className="opacity-90" /> },
-  { key: "app", label: "Inicio y app", icon: <AppWindow size={17} className="opacity-90" /> },
-  { key: "big-picture", label: "Big Picture", icon: <Monitor size={17} className="opacity-90" /> },
-  { key: "sources", label: "Fuentes", icon: <Download size={17} className="opacity-90" /> },
-  { key: "integrations", label: "Integraciones", icon: <Bell size={17} className="opacity-90" /> },
-  { key: "emulators", label: "Emuladores", icon: <Gamepad2 size={17} className="opacity-90" /> },
-  { key: "gamepad", label: "Mando", icon: <Gamepad2 size={17} className="opacity-90" /> },
-  { key: "plugins", label: "Plugins", icon: <Blocks size={17} className="opacity-90" /> },
-  { key: "updates", label: "Versiones", icon: <RefreshCw size={17} className="opacity-90" /> },
-  { key: "advanced", label: "Avanzado", icon: <FlaskConical size={17} className="opacity-90" /> },
+  { key: "account", label: "Cuenta", icon: <User size={18} weight="light" className="opacity-90" /> },
+  { key: "cloud", label: "Nube", icon: <Cloud size={18} weight="light" className="opacity-90" /> },
+  { key: "app", label: "Inicio y app", icon: <AppWindow size={18} weight="light" className="opacity-90" /> },
+  { key: "big-picture", label: "Big Picture", icon: <Monitor size={18} weight="light" className="opacity-90" /> },
+  { key: "sources", label: "Fuentes", icon: <DownloadSimple size={18} weight="light" className="opacity-90" /> },
+  { key: "integrations", label: "Integraciones", icon: <Bell size={18} weight="light" className="opacity-90" /> },
+  { key: "emulators", label: "Emuladores", icon: <GameController size={18} weight="light" className="opacity-90" /> },
+  { key: "gamepad", label: "Mando", icon: <GameController size={18} weight="light" className="opacity-90" /> },
+  { key: "plugins", label: "Plugins", icon: <PuzzlePiece size={18} weight="light" className="opacity-90" /> },
+  { key: "updates", label: "Versiones", icon: <ArrowsClockwise size={18} weight="light" className="opacity-90" /> },
+  { key: "advanced", label: "Avanzado", icon: <Flask size={18} weight="light" className="opacity-90" /> },
 ];
 
 interface SettingsPageProps {

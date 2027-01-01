@@ -30,7 +30,7 @@ export function CloudMembersModal({
       isDismissable
       className="z-[9999]">
       <Modal.Container placement="center">
-        <Modal.Dialog className="flex h-[min(82dvh,760px)] w-[min(86vw,340px)] flex-col overflow-hidden rounded-[18px] border border-default-200/80 bg-background/85 p-0 shadow-2xl backdrop-blur-md">
+        <Modal.Dialog className="flex h-[min(82dvh,760px)] w-[min(86vw,340px)] flex-col overflow-hidden rounded-[20px] bg-content1/90 p-0 sc-overlay-elevated backdrop-blur-xl">
           <CloudMembersPanel
             isOpen={isOpen}
             onClose={onClose}

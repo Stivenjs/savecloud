@@ -63,7 +63,7 @@ export function SourceInstallSettingsCard(props: Props) {
   const totalDownloads = props.sources.reduce((acc, s) => acc + s.downloadsCount, 0);
 
   return (
-    <Card className="shadow-sm">
+    <Card>
       <Card.Content className="gap-5 p-5">
         {/* Header */}
         <div className="flex items-start gap-3">

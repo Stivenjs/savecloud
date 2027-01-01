@@ -753,7 +753,7 @@ export function GameDetailPage() {
           </Tabs>
         </div>
       ) : (
-        <section className="rounded-2xl border border-default-200/60 bg-content1 px-5 py-6 shadow-sm dark:border-default-100/20 dark:bg-content1/80 sm:px-7 sm:py-8">
+        <section className="rounded-2xl bg-content1 px-5 py-6 sc-elevated sm:px-7 sm:py-8">
           <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
             {t("library.detail.tabSummary")}
           </h2>

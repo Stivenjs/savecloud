@@ -55,7 +55,7 @@ export function PluginsSettingsSection() {
   return (
     <div className="space-y-4">
       {/* Tarjeta de Encabezado y Acciones Rápidas */}
-      <Card className="p-3 bg-linear-to-br from-default-100/70 to-default-50/30 border border-default-200/60 dark:border-default-100/15">
+      <Card className="p-3 bg-linear-to-br from-default-100/70 to-default-50/30 -default-200/60 dark:-default-100/15">
         <Card.Header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-primary/10 text-primary">
@@ -337,7 +337,7 @@ export function PluginsSettingsSection() {
       )}
 
       {/* Tarjeta SDK para desarrolladores integrada */}
-      <Card className="p-3 border border-default-200/60 dark:border-default-100/15">
+      <Card className="p-3 -default-200/60 dark:-default-100/15">
         <Card.Header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
           <div className="flex items-center gap-2">
             <Code2 size={18} className="text-primary" />

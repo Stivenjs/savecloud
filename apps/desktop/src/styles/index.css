@@ -23,8 +23,8 @@
   --default-foreground: oklch(0.16 0 0);
   --field-background: oklch(1 0 0);
   --field-foreground: oklch(0.145 0 0);
-  --border: oklch(0.89 0 0);
-  --separator: oklch(0.91 0 0);
+  --border: oklch(0.91 0 0);
+  --separator: oklch(0.92 0 0);
   --accent: oklch(0.18 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --focus: oklch(0.32 0 0);
@@ -35,8 +35,13 @@
   --danger: oklch(0.57 0.20 25);
   --danger-foreground: oklch(0.99 0 0);
 
+  /* Tinted ambient elevation shadows (Light: diffused ink shadow, no hard box borders) */
+  --surface-shadow: 0 1px 2px oklch(0.2 0 0 / 0.04), 0 8px 24px -12px oklch(0.18 0 0 / 0.08);
+  --overlay-shadow: 0 4px 12px oklch(0.18 0 0 / 0.06), 0 24px 48px -16px oklch(0.16 0 0 / 0.14);
+  --field-shadow: inset 0 1px 2px oklch(0.18 0 0 / 0.04);
+
   /* SaveCloud Tailwind bridge tokens */
-  --sc-divider: rgba(0, 0, 0, 0.1);
+  --sc-divider: rgba(0, 0, 0, 0.07);
   --sc-content1: #ffffff;
   --sc-content2: #f5f5f5;
   --sc-content3: #e5e5e5;
@@ -109,8 +114,8 @@
   --default-foreground: oklch(0.93 0 0);
   --field-background: oklch(0.175 0 0);
   --field-foreground: oklch(0.945 0 0);
-  --border: oklch(0.26 0 0);
-  --separator: oklch(0.24 0 0);
+  --border: oklch(0.23 0 0);
+  --separator: oklch(0.21 0 0);
   --accent: oklch(0.95 0 0);
   --accent-foreground: oklch(0.13 0 0);
   --focus: oklch(0.75 0 0);
@@ -121,8 +126,13 @@
   --danger: oklch(0.63 0.19 24);
   --danger-foreground: oklch(0.99 0 0);
 
+  /* Tinted ambient elevation shadows (Dark: carbon-tinted depth + subtle top-edge light refraction) */
+  --surface-shadow: inset 0 1px 0 oklch(1 0 0 / 0.055), 0 12px 30px -16px oklch(0.05 0 0 / 0.72);
+  --overlay-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 24px 60px -16px oklch(0.04 0 0 / 0.85);
+  --field-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+
   /* SaveCloud Tailwind bridge tokens */
-  --sc-divider: rgba(255, 255, 255, 0.1);
+  --sc-divider: rgba(255, 255, 255, 0.065);
   --sc-content1: #111111;
   --sc-content2: #191919;
   --sc-content3: #222222;
@@ -542,4 +552,18 @@ img {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Uniform refined icon stroke weight (replaces chunky 2.0 default Lucide strokes across the app) */
+svg.lucide {
+  stroke-width: 1.5;
+}
+
+/* Tinted ambient elevation utilities (avoid harsh pure-black drop shadows and double 1px borders) */
+.sc-elevated {
+  box-shadow: var(--surface-shadow);
+}
+
+.sc-overlay-elevated {
+  box-shadow: var(--overlay-shadow);
 }

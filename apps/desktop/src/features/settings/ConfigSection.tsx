@@ -142,7 +142,7 @@ export function ConfigSection({
   const canManageSteamSeed = steamSeedControlQuery.data?.canManage === true;
 
   return (
-    <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
+    <Card className="-default-200/70 dark:-default-100/15">
       <Card.Content className="flex flex-col gap-0 p-5">
         <div className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">

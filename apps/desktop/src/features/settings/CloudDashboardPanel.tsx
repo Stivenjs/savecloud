@@ -115,7 +115,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
 
   if (!hasSyncConfig) {
     return (
-      <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
+      <Card className="-default-200/70 dark:-default-100/15">
         <Card.Content className="gap-3 p-5">
           <p className="text-sm text-default-600">
             {t(
@@ -228,7 +228,7 @@ export function CloudDashboardPanel({ onSelectAccountTab }: CloudDashboardPanelP
         </div>
       </div>
 
-      <Card className="border border-default-200/70 shadow-sm dark:border-default-100/15">
+      <Card className="-default-200/70 dark:-default-100/15">
         <Card.Content className="flex flex-col gap-3 p-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default-200/70 px-4 py-3 dark:border-default-100/15">
             <div>

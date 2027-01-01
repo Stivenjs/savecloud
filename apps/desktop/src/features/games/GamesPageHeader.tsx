@@ -185,7 +185,7 @@ export function GamesPageHeader({
             aria-haspopup="menu"
             aria-expanded={isUnifiedMenuOpen}
             aria-busy={isRefreshing}
-            className={`h-10 min-h-10 gap-2 rounded-lg border border-default-200/55 bg-default-100/40 px-4 font-semibold tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-sm dark:border-white/8 dark:bg-default-50/10 ${getGamepadFocusClass(
+            className={`h-10 min-h-10 gap-2 rounded-lg bg-content1/85 px-4 font-semibold tracking-tight sc-elevated backdrop-blur-sm transition-colors hover:bg-content2 ${getGamepadFocusClass(
               navUnifiedTrigger.isFocused,
               navUnifiedTrigger.inputMode
             )}`}
