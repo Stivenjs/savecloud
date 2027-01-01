@@ -190,7 +190,7 @@ export function GameDrawerLaunchTab({ form, setField, setError, isOpen }: GameDr
         }}
         variant="blur">
         <Modal.Container placement="center" size="lg" scroll="inside">
-          <Modal.Dialog className="sm:max-w-2xl">
+          <Modal.Dialog className="sm:max-w-2xl sc-overlay-elevated">
             <Modal.CloseTrigger />
             <Modal.Header className="flex flex-col gap-1">
               <Modal.Heading>{t("library.gameDrawerLaunch.processModalTitle")}</Modal.Heading>
@@ -198,12 +198,14 @@ export function GameDrawerLaunchTab({ form, setField, setError, isOpen }: GameDr
                 {t("library.gameDrawerLaunch.processModalSubtitle")}
               </span>
             </Modal.Header>
-            <Modal.Body className="gap-3">
-              <TextField value={filter} onChange={setFilter}>
-                <Label>{t("library.gameDrawerLaunch.filterLabel")}</Label>
+            <Modal.Body className="flex flex-col gap-4 pt-1">
+              <TextField value={filter} onChange={setFilter} className="flex flex-col gap-1.5">
+                <Label className="text-xs font-medium text-default-500">
+                  {t("library.gameDrawerLaunch.filterLabel")}
+                </Label>
                 <Input placeholder={t("library.gameDrawerLaunch.filterPlaceholder")} variant="secondary" />
               </TextField>
-              <div className="max-h-72 overflow-y-auto rounded-medium border border-default-200 p-2">
+              <div className="max-h-72 overflow-y-auto rounded-xl bg-content2/60 p-2">
                 {runningLoading ? (
                   <div className="flex justify-center py-8">
                     <Spinner size="sm" />
@@ -220,22 +222,22 @@ export function GameDrawerLaunchTab({ form, setField, setError, isOpen }: GameDr
                       <li key={row.name}>
                         <button
                           type="button"
-                          className="flex w-full items-center gap-2 rounded-medium px-3 py-2 text-left text-sm transition-colors hover:bg-default-100"
+                          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-content2"
                           onClick={() => handleSelectProcess(row.name)}>
                           {row.iconPngBase64 ? (
                             <img
                               src={`data:image/png;base64,${row.iconPngBase64}`}
                               alt=""
-                              className="h-7 w-7 shrink-0 rounded-medium object-contain"
+                              className="h-7 w-7 shrink-0 rounded-lg object-contain"
                               draggable={false}
                               loading="lazy"
                             />
                           ) : (
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-medium bg-default-100">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-content3/70">
                               <AppWindow className="h-4 w-4 text-default-400" aria-hidden />
                             </span>
                           )}
-                          <span className="min-w-0 truncate">{row.name}</span>
+                          <span className="min-w-0 truncate font-medium text-foreground">{row.name}</span>
                         </button>
                       </li>
                     ))}

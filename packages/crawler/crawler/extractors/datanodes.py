@@ -66,7 +66,12 @@ class DataNodesExtractor(BaseExtractor):
     CAPTURE_WAIT_SECONDS: int = 10
 
     # URL exclusions for network response sniffer
-    EXCLUDED_RESPONSE_URLS: tuple[str, ...] = ("datanodes.to/theme",)
+    EXCLUDED_RESPONSE_URLS: tuple[str, ...] = (
+        "datanodes.to/theme",
+        "datanodes.to/images/",
+        "favicon",
+        ".webmanifest",
+    )
 
     def matches(self, url: str) -> bool:
         host = extract_host(url)
@@ -94,7 +99,7 @@ class DataNodesExtractor(BaseExtractor):
                         route.abort()
                         return
 
-                if res_type in ("image", "media", "font"):
+                if res_type in ("image", "media", "font", "manifest"):
                     route.abort()
                     return
 

@@ -362,7 +362,7 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
         {/* Botones rápidos de Favorito y Colecciones (solo biblioteca) */}
         {!isCatalog && !featured && (
           <div
-            className="absolute left-2 top-2 z-30 flex items-center gap-1"
+            className="absolute right-2 top-2 z-30 flex items-center gap-1"
             onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}>
             <button
@@ -394,7 +394,7 @@ export const GameCard = memo(function GameCard(props: GameCardProps) {
                   <FolderSimplePlus size={14} weight="light" />
                 </button>
               </Popover.Trigger>
-              <Popover.Content placement="bottom start" className="w-52 p-0">
+              <Popover.Content placement="bottom end" className="w-52 p-0">
                 <Popover.Dialog className="flex flex-col gap-1.5 p-2.5 outline-none">
                   <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-default-400">
                     Colecciones

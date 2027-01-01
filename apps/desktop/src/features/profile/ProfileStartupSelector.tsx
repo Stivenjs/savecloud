@@ -157,17 +157,20 @@ export function ProfileStartupSelector({
                   </button>
 
                   <Popover isOpen={isMenuOpen} onOpenChange={(open) => setOpenMenuId(open ? option.id : null)}>
-                    <Popover.Trigger>
+                    <Popover.Trigger className="absolute top-21 right-6 z-10">
                       <button
                         type="button"
                         aria-label={t("profile.selector.optionsAria")}
-                        className="absolute top-21 right-6 z-10 flex size-6 items-center justify-center rounded-md bg-content1/90 text-foreground/80 opacity-0 sc-elevated transition duration-150 hover:bg-content2 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
+                        className={`flex size-6 cursor-pointer items-center justify-center rounded-md bg-content1/90 text-foreground/80 sc-elevated transition duration-150 hover:bg-content2 hover:text-foreground focus-visible:opacity-100 ${
+                          isMenuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                        }`}
                         disabled={selectingId != null || creatingProfile || isDeleting}>
                         <span className="-translate-y-px text-[14px] leading-none tracking-tight">•••</span>
                       </button>
                     </Popover.Trigger>
                     <Popover.Content
                       placement="bottom end"
+                      offset={6}
                       className="min-w-48 rounded-xl border-0 bg-content1 px-4 py-3 text-foreground sc-overlay-elevated">
                       <Popover.Dialog className="p-0">
                         <div className="space-y-3">
