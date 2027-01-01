@@ -13,6 +13,8 @@ pub fn build_webview_hardening_script(allowed_root_domains: &[String]) -> String
 
     format!(
         r#"(() => {{
+  if (window.top !== window.self) return;
+
   const ALLOWED_ROOTS = {serialized_domains};
 
   const isAllowedIframeUrl = (rawSrc) => {{

@@ -10,7 +10,8 @@ const envEnableGamepadNavigation =
   import.meta.env.VITE_ENABLE_GAMEPAD_NAVIGATION === undefined ||
   parseBooleanFlag(import.meta.env.VITE_ENABLE_GAMEPAD_NAVIGATION);
 
-const envEnableGofileHoster = parseBooleanFlag(import.meta.env.VITE_ENABLE_GOFILE);
+const envEnableGofileHoster =
+  import.meta.env.VITE_ENABLE_GOFILE === undefined || parseBooleanFlag(import.meta.env.VITE_ENABLE_GOFILE);
 
 /**
  * Flags globales para funcionalidades experimentales.

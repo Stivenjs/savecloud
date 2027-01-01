@@ -20,6 +20,7 @@ pub fn attach_network_adblocker(
     source_url: String,
 ) {
     use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2Profile3, ICoreWebView2_13, COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_NONE,
         COREWEBVIEW2_WEB_RESOURCE_CONTEXT, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
         COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_FONT,
         COREWEBVIEW2_WEB_RESOURCE_CONTEXT_IMAGE, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_MEDIA,
@@ -27,7 +28,7 @@ pub fn attach_network_adblocker(
         COREWEBVIEW2_WEB_RESOURCE_CONTEXT_XML_HTTP_REQUEST,
     };
     use webview2_com::{take_pwstr, WebResourceRequestedEventHandler};
-    use windows_core::{w, PWSTR};
+    use windows_core::{w, Interface, PWSTR};
 
     use super::adblock_engine::should_block_network_request;
 
@@ -57,6 +58,25 @@ pub fn attach_network_adblocker(
             return;
         };
         let env = webview.environment();
+
+        // Desactivar Tracking Prevention en el perfil InPrivate aislado de esta ventana
+        // para que WebView2 no bloquee el storage de widgets de verificación embebidos
+        // (p. ej. challenges.cloudflare.com). El bloqueo real de trackers/anuncios corre
+        // en Brave Adblock (EasyList + EasyPrivacy) a nivel de red.
+        if let Ok(core13) = core.cast::<ICoreWebView2_13>() {
+            if let Ok(profile) = core13.Profile() {
+                if let Ok(profile3) = profile.cast::<ICoreWebView2Profile3>() {
+                    if let Err(err) = profile3.SetPreferredTrackingPreventionLevel(
+                        COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_NONE,
+                    ) {
+                        log::warn!(
+                            "[adblock] No se pudo desactivar Tracking Prevention en WebView2: {}",
+                            err
+                        );
+                    }
+                }
+            }
+        }
 
         let _ = core.AddWebResourceRequestedFilter(w!("*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL);
 
@@ -90,15 +110,28 @@ pub fn attach_network_adblocker(
                 }
 
                 let res_type = map_resource_context(ctx);
+                let parsed_req_url = tauri::Url::parse(&req_url).ok();
+
+                // Evitar evaluar 130k reglas de EasyList en el hilo UI de WebView2 para
+                // recursos estáticos first-party del propio hoster (CSS/fuentes/imágenes).
+                if matches!(res_type, "stylesheet" | "font" | "image" | "media")
+                    && parsed_req_url
+                        .as_ref()
+                        .is_some_and(|u| nav_policy.is_first_party_host(u))
+                {
+                    return;
+                }
+
                 let blocked_by_brave =
                     should_block_network_request(&engine, &req_url, &source_url, res_type);
 
                 // Defensa adicional: para scripts de terceros fuera de los dominios permitidos
-                // del hoster + Cloudflare, bloquear también aunque usen un dominio nuevo rotativo.
+                // del hoster, verificación humana o CDNs JS confiables, bloquear aunque usen
+                // dominios rotativos no listados aún en EasyList.
                 let blocked_third_party_script = res_type == "script"
-                    && tauri::Url::parse(&req_url)
-                        .map(|u| !nav_policy.is_navigation_allowed(&u))
-                        .unwrap_or(false);
+                    && parsed_req_url
+                        .as_ref()
+                        .is_some_and(|u| !nav_policy.is_script_allowed(u));
 
                 if blocked_by_brave || blocked_third_party_script {
                     log::debug!(

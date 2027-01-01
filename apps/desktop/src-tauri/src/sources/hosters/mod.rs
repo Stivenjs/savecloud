@@ -28,6 +28,33 @@ use crate::network::{get_hoster_download_client, DownloadProfile, ProfilePreset}
 
 pub use error::HosterError;
 
+/// Hosters que siempre requieren verificación interactiva cuando el POST/GET rápido falla,
+/// evitando quemar ~60-90s en Scrapling antes de abrir la ventana visible de verificación manual.
+fn requires_direct_interactive_fallback(uri: &str) -> bool {
+    let Ok(parsed) = reqwest::Url::parse(uri) else {
+        return false;
+    };
+    let host = normalized_host(&parsed);
+    host == "datanodes.to" || host.ends_with(".datanodes.to")
+}
+
+/// Hosters cuyo resolver interno ya invoca a Scrapling cuando recibe `app: Some(...)`.
+/// Evita ejecutar Scrapling una segunda vez en el fallback genérico si el resolver ya falló.
+fn hoster_runs_scrapling_internally(uri: &str) -> bool {
+    let Ok(parsed) = reqwest::Url::parse(uri) else {
+        return false;
+    };
+    let host = normalized_host(&parsed);
+    host.contains("gofile.io")
+        || host.contains("1fichier.com")
+        || host.contains("akirabox.com")
+        || host.contains("akirabox.to")
+        || host.contains("filekeeper.net")
+        || host.contains("rootz.so")
+        || buzzheavier::is_supported_domain(uri)
+        || vikingfile::is_vikingfile_url(uri)
+}
+
 /// Tiempo durante el cual un hoster donde Scrapling falló salta directo a la ventana interactiva.
 const SCRAPLING_FAILURE_COOLDOWN: Duration = Duration::from_secs(30 * 60);
 
@@ -129,15 +156,6 @@ pub async fn resolve_download_url_with_client_and_progress<'a>(
     cancel_flag: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
     on_event: Option<crate::sources::commands::fetch::CrawlerEventCallback>,
 ) -> Result<ResolvedDownload<'a>, HosterError> {
-    if let Ok(parsed) = reqwest::Url::parse(uri) {
-        let host = normalized_host(&parsed);
-        if host.contains("gofile.io") {
-            return Err(HosterError::ResolutionFailed(
-                "Las descargas de Gofile están temporalmente deshabilitadas. Por favor, selecciona otro servidor.".into(),
-            ));
-        }
-    }
-
     match resolve_hoster_url_internal(app, client, uri, cancel_flag.clone(), on_event.clone()).await
     {
         Ok(res) => Ok(res),
@@ -151,7 +169,24 @@ pub async fn resolve_download_url_with_client_and_progress<'a>(
 
             if let Some(app) = app {
                 let mut scrapling_cancelled = false;
-                if is_scrapling_in_cooldown(uri) {
+                if requires_direct_interactive_fallback(uri) {
+                    log::info!(
+                        "Hoster {} requiere verificación interactiva tras fallo directo ({:?}). Abriendo ventana interactiva sin esperar a Scrapling.",
+                        uri,
+                        e
+                    );
+                } else if hoster_runs_scrapling_internally(uri) {
+                    let err_text = e.to_string();
+                    scrapling_cancelled = err_text.contains("stopped_by_user");
+                    if !scrapling_cancelled {
+                        record_scrapling_failure(uri);
+                        log::info!(
+                            "El resolver de {} ya intentó Scrapling internamente y falló ({:?}). Pasando directo a ventana interactiva sin repetir Scrapling.",
+                            uri,
+                            e
+                        );
+                    }
+                } else if is_scrapling_in_cooldown(uri) {
                     log::info!(
                         "Scrapling en cooldown para {} (falló recientemente). Saltando directo a ventana interactiva.",
                         uri
@@ -383,6 +418,7 @@ async fn resolve_hoster_url_internal<'a>(
 #[cfg(test)]
 mod tests {
     use super::gofile::generate_website_token_at;
+    use super::{hoster_runs_scrapling_internally, requires_direct_interactive_fallback};
 
     #[test]
     fn gofile_token_slotted() {
@@ -391,5 +427,20 @@ mod tests {
         assert_eq!(a, b);
         let c = generate_website_token_at("tok", 6, "5d4f7g8sd45fsd");
         assert_ne!(a, c);
+    }
+
+    #[test]
+    fn datanodes_skips_scrapling_and_opens_interactive_fallback_directly() {
+        assert!(requires_direct_interactive_fallback("https://datanodes.to/aep433smy891"));
+        assert!(requires_direct_interactive_fallback("https://www.datanodes.to/download?f=123"));
+        assert!(!requires_direct_interactive_fallback("https://mediafire.com/file/abc"));
+    }
+
+    #[test]
+    fn internal_scrapling_hosters_are_detected_to_avoid_duplicate_runs() {
+        assert!(hoster_runs_scrapling_internally("https://akirabox.com/Z9dzBKqQlGk1/file"));
+        assert!(hoster_runs_scrapling_internally("https://gofile.io/d/AbCdEf"));
+        assert!(hoster_runs_scrapling_internally("https://1fichier.com/?abc123"));
+        assert!(!hoster_runs_scrapling_internally("https://www.mediafire.com/file/abc"));
     }
 }
